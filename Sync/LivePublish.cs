@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using HarmonyLib;
 using Il2CppScheduleOne.DevUtilities;
@@ -66,7 +67,7 @@ namespace SideHustle.Sync
                 if (_button != null)
                 {
                     _button.gameObject.SetActive(true);
-                    if (_label != null) _label.text = _published ? "Unpublish" : "Publish (Sync)";
+                    if (_label != null) _label.text = _published ? L10n.T("Unpublish") : L10n.T("Publish (Sync)");
                 }
             }
             catch (Exception e)

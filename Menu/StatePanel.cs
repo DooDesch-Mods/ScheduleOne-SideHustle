@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Globalization;
 using Sideload.Api;
@@ -282,7 +283,7 @@ namespace SideHustle.Menu
             try
             {
                 string v = typeof(Core).Assembly.GetName().Version?.ToString(3) ?? "";
-                return v == "" || v == "0.0.0" ? "dev build" : v;
+                return v == "" || v == "0.0.0" ? L10n.T("dev build") : v;
             }
             catch (Exception e) { Safe.Report("reading the mod version", e); return ""; }
         }

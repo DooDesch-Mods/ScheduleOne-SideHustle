@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -61,10 +62,10 @@ namespace SideHustle.Menu
             if (resolved.Count > 0)
             {
                 if (resolved.Count <= 3)
-                    foreach (var e in resolved) ShowToast($"{Label(e)} - found and verified.", Severity.Success);
+                    foreach (var e in resolved) ShowToast(L10n.T("{0} - found and verified.", Label(e)), Severity.Success);
                 else
-                    ShowToast($"{resolved.Count} mods found and verified.", Severity.Success);
-                if (!_pending.Any(Pending)) ShowToast("All mods are in.", Severity.Success);
+                    ShowToast(L10n.T("{0} mods found and verified.", resolved.Count), Severity.Success);
+                if (!_pending.Any(Pending)) ShowToast(L10n.T("All mods are in."), Severity.Success);
             }
             if (resolved.Count > 0 || rowsChanged) _refresh?.Invoke();
         }
@@ -110,17 +111,17 @@ namespace SideHustle.Menu
             int done = _pending.Count(e => !Pending(e));
             bool anyPending = _pending.Any(Pending);
             var chat = ChatPanel.Possible(hostSteamId, hostAcceptsMessages)
-                ? pv.Btn("Chat", () => ChatPanel.Toggle(hostSteamId, hostName), "sm", "chat")
+                ? pv.Btn(L10n.T("Chat"), () => ChatPanel.Toggle(hostSteamId, hostName), "sm", "chat")
                 : null;
-            pv.Add(pv.Head(title, total > 0 ? $"Install these manually - {done} of {total} ready" : "Install these manually",
+            pv.Add(pv.Head(title, total > 0 ? L10n.T("Install these manually - {0} of {1} ready", done, total) : L10n.T("Install these manually"),
                 backLabel, onBack == null ? (Action)null : () => { _active = false; onBack(); }, chat));
-            pv.Add(pv.Quiet("Side Hustle picks up downloads from " + _folders + "."));
+            pv.Add(pv.Quiet(L10n.T("Side Hustle picks up downloads from {0}.", _folders)));
             if (anyPending)
                 pv.Add(pv.Row(new[]
                 {
-                    pv.Btn("Open next link", OpenNext, "go", "link"),
-                    pv.Btn("Open all in browser", OpenAll),
-                    pv.Btn("Open the drop folder", OpenStaging, "", "folder"),
+                    pv.Btn(L10n.T("Open next link"), OpenNext, "go", "link"),
+                    pv.Btn(L10n.T("Open all in browser"), OpenAll),
+                    pv.Btn(L10n.T("Open the drop folder"), OpenStaging, "", "folder"),
                     pv.Sp(),
                 }));
 
@@ -129,7 +130,7 @@ namespace SideHustle.Menu
             {
                 var entry = e;
                 bool ready = !Pending(entry);
-                string state = ready ? "ready" : entry.ManualNote ?? "waiting for the download...";
+                string state = ready ? L10n.T("ready") : entry.ManualNote ?? L10n.T("waiting for the download...");
                 string tone = ready ? "ok" : entry.ManualNote != null ? "need" : "";
                 Json link = null;
                 if (!ready)
@@ -138,9 +139,9 @@ namespace SideHustle.Menu
                     // page once the name lookup has identified it, else a Nexus search for the name.
                     bool hasDirect = DownloadLink.IsAllowed(LinkUrl(entry));
                     string page = hasDirect ? null : DownloadLink.PageFor(entry.Mod);
-                    string label = hasDirect ? "Open link"
-                        : page == null ? "Find online"
-                        : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? "Open page" : "Open Nexus";
+                    string label = hasDirect ? L10n.T("Open link")
+                        : page == null ? L10n.T("Find online")
+                        : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? L10n.T("Open page") : L10n.T("Open Nexus");
                     link = pv.Btn(label, () => OpenFor(entry), "sm", "link");
                 }
                 rows.Add(pv.Item(Label(entry), null, state, tone, acts: link != null ? new[] { link } : null));
@@ -150,7 +151,7 @@ namespace SideHustle.Menu
             // While anything is still missing, giving up is not the primary action - "Open next link" is.
             pv.Add(pv.Foot(null, null, new[]
             {
-                pv.Btn(anyPending ? "Skip missing and continue" : "Continue", () =>
+                pv.Btn(anyPending ? L10n.T("Skip missing and continue") : L10n.T("Continue"), () =>
                 {
                     _active = false;
                     ChatPanel.Hide();
@@ -176,20 +177,20 @@ namespace SideHustle.Menu
                 UIFactory.ClearChildren(content);
                 int total = _pending.Count;
                 int done = _pending.Count(e => !Pending(e));
-                Components.SectionHeader(content, total > 0 ? $"Install these manually - {done} of {total} ready" : "Install these manually");
-                Scaffold.Note(content, "Side Hustle picks up downloads from " + _folders + ".");
+                Components.SectionHeader(content, total > 0 ? L10n.T("Install these manually - {0} of {1} ready", done, total) : L10n.T("Install these manually"));
+                Scaffold.Note(content, L10n.T("Side Hustle picks up downloads from {0}.", _folders));
 
                 if (_pending.Any(Pending))
                 {
                     var allRow = UIFactory.Panel("openAll", content, Theme.Clear);
                     var arle = allRow.AddComponent<LayoutElement>();
                     arle.minHeight = 44f; arle.preferredHeight = 44f; arle.flexibleWidth = 1;
-                    var (nextGO, nextBtn, _n) = UIFactory.ButtonWithLabel("openNextBtn", "Open next link", allRow.transform, Theme.Accent, 170f, 36f);
+                    var (nextGO, nextBtn, _n) = UIFactory.ButtonWithLabel("openNextBtn", L10n.T("Open next link"), allRow.transform, Theme.Accent, 170f, 36f);
                     var nrt = nextGO.GetComponent<RectTransform>();
                     nrt.anchorMin = new Vector2(0, 0.5f); nrt.anchorMax = new Vector2(0, 0.5f); nrt.pivot = new Vector2(0, 0.5f);
                     nrt.anchoredPosition = new Vector2(12f, 0f);
                     nextBtn.onClick.AddListener((UnityEngine.Events.UnityAction)(OpenNext));
-                    var (allGO, allBtn, _a) = UIFactory.ButtonWithLabel("openAllBtn", "Open all in browser", allRow.transform, Theme.Button, 200f, 36f);
+                    var (allGO, allBtn, _a) = UIFactory.ButtonWithLabel("openAllBtn", L10n.T("Open all in browser"), allRow.transform, Theme.Button, 200f, 36f);
                     var art = allGO.GetComponent<RectTransform>();
                     art.anchorMin = new Vector2(0, 0.5f); art.anchorMax = new Vector2(0, 0.5f); art.pivot = new Vector2(0, 0.5f);
                     art.anchoredPosition = new Vector2(194f, 0f);
@@ -198,7 +199,7 @@ namespace SideHustle.Menu
                     // One folder button for the screen, not one per row: OpenStaging takes no argument, so all four
                     // opened the same folder while eating the width the mod's version needed. 190f, because the
                     // label needs about 152 and a button's own Text wraps and truncates - which is this exact bug.
-                    var (fGO, fBtn, _f) = UIFactory.ButtonWithLabel("folder", "Open the drop folder", allRow.transform, Theme.Button, 190f, 36f);
+                    var (fGO, fBtn, _f) = UIFactory.ButtonWithLabel("folder", L10n.T("Open the drop folder"), allRow.transform, Theme.Button, 190f, 36f);
                     var frt = fGO.GetComponent<RectTransform>();
                     frt.anchorMin = new Vector2(0, 0.5f); frt.anchorMax = new Vector2(0, 0.5f); frt.pivot = new Vector2(0, 0.5f);
                     frt.anchoredPosition = new Vector2(402f, 0f);
@@ -222,7 +223,7 @@ namespace SideHustle.Menu
                     title.verticalOverflow = VerticalWrapMode.Truncate;
                     Place(title, new Vector2(12, -RowPad), new Vector2(0.8f, 1f), bottom: 26f);
 
-                    string statusText = done2 ? "ready" : entry.ManualNote ?? "waiting for the download...";
+                    string statusText = done2 ? L10n.T("ready") : entry.ManualNote ?? L10n.T("waiting for the download...");
                     var status = UIFactory.Text("status", statusText, row.transform, Theme.Body, TextAnchor.LowerLeft);
                     status.color = done2 ? Theme.Success : entry.ManualNote != null ? Theme.WarningText : Theme.TextMuted;
                     status.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -235,9 +236,9 @@ namespace SideHustle.Menu
                         // page once the name lookup has identified it, else a Nexus search for the name.
                         bool hasDirect = DownloadLink.IsAllowed(LinkUrl(entry));
                         string page = hasDirect ? null : DownloadLink.PageFor(entry.Mod);
-                        string label = hasDirect ? "Open link"
-                            : page == null ? "Find online"
-                            : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? "Open page" : "Open Nexus";
+                        string label = hasDirect ? L10n.T("Open link")
+                            : page == null ? L10n.T("Find online")
+                            : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? L10n.T("Open page") : L10n.T("Open Nexus");
                         var (linkGO, linkBtn, _) = UIFactory.ButtonWithLabel("link", label, row.transform, Theme.Button, 110f, 34f);
                         var lrt2 = linkGO.GetComponent<RectTransform>();
                         lrt2.anchorMin = new Vector2(1, 0.5f); lrt2.anchorMax = new Vector2(1, 0.5f); lrt2.pivot = new Vector2(1, 0.5f);
@@ -250,7 +251,7 @@ namespace SideHustle.Menu
                 if (continueBtn != null)
                 {
                     var lbl = continueBtn.GetComponentInChildren<Text>();
-                    if (lbl != null) lbl.text = anyPending ? "Skip missing and continue" : "Continue";
+                    if (lbl != null) lbl.text = anyPending ? L10n.T("Skip missing and continue") : L10n.T("Continue");
 
                     // While anything is still missing, giving up is not the primary action - "Open next link" is.
                     // Rewritten each Render rather than once, which also stops PolishButtons stacking its lighten.
@@ -267,11 +268,11 @@ namespace SideHustle.Menu
             // move, so a one-way X here would be the worst place to have one. Toggles, like the card's button.
             if (ChatPanel.Possible(hostSteamId, hostAcceptsMessages))
             {
-                Scaffold.FooterButton(page.Footer, "Chat", Theme.Button, left: true, onClick: () => ChatPanel.Toggle(hostSteamId, hostName),
+                Scaffold.FooterButton(page.Footer, L10n.T("Chat"), Theme.Button, left: true, onClick: () => ChatPanel.Toggle(hostSteamId, hostName),
                     offsetX: Scaffold.SecondaryWidth + 8f, width: 120f);
             }
 
-            continueBtn = Scaffold.FooterButton(page.Footer, "Continue", Theme.Accent, left: false,
+            continueBtn = Scaffold.FooterButton(page.Footer, L10n.T("Continue"), Theme.Accent, left: false,
                 onClick: () => { _active = false; ChatPanel.Hide(); onContinue?.Invoke(); }, width: 220f);
 
             Render();

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using UnityEngine;
 
@@ -73,7 +74,7 @@ namespace SideHustle.Multiplayer
                 Core.Log?.Msg($"[mp] cancel ignored in state {_state}.");
                 return;
             }
-            AbortToHub("cancelled by the player", notice: false);
+            AbortToHub(L10n.N("cancelled by the player"), notice: false);
         }
 
         // --- entry points (called by the Hub UI) ---
@@ -84,13 +85,13 @@ namespace SideHustle.Multiplayer
         {
             if (_state != State.Idle)
             {
-                LastRefusal = "A session is already starting.";
+                LastRefusal = L10n.T("A session is already starting.");
                 Core.Log?.Warning($"[mp] {what} of '{desc?.Id}' refused: a gamemode session is already {_state}.");
                 return false;
             }
             if (Sync.SyncCoordinator.IsBusy)
             {
-                LastRefusal = "A vanilla co-op session is already starting.";
+                LastRefusal = L10n.T("A vanilla co-op session is already starting.");
                 Core.Log?.Warning($"[mp] {what} of '{desc?.Id}' refused: a vanilla co-op session is in progress.");
                 return false;
             }
@@ -104,7 +105,7 @@ namespace SideHustle.Multiplayer
             if (desc.OnHostMultiplayer == null)
             {
                 Core.Log?.Warning($"Gamemode '{desc.Id}' has no host callback; cannot host.");
-                LastRefusal = "This gamemode cannot be hosted.";
+                LastRefusal = L10n.T("This gamemode cannot be hosted.");
                 return false;
             }
             if (!CanStart("host", desc)) return false;
@@ -123,7 +124,7 @@ namespace SideHustle.Multiplayer
             Mods.LateLoader.LoadAll("hosting a gamemode lobby");   // before the lobby: a mod that hooks the lobby has to exist by then
 
             Core.Log?.Msg($"[mp] hosting '{desc.DisplayName}' (max {_hostOpts.MaxPlayers}, {_hostOpts.Visibility})...");
-            if (!LobbyCoordinator.CreateLobby(_hostOpts.MaxPlayers, _hostOpts.Visibility)) { AbortToHub("could not create a lobby"); return false; }
+            if (!LobbyCoordinator.CreateLobby(_hostOpts.MaxPlayers, _hostOpts.Visibility)) { AbortToHub(L10n.N("could not create a lobby")); return false; }
             return true;
         }
 
@@ -133,7 +134,7 @@ namespace SideHustle.Multiplayer
             if (desc.OnJoinMultiplayer == null)
             {
                 Core.Log?.Warning($"Gamemode '{desc.Id}' has no join callback; cannot join.");
-                LastRefusal = "This gamemode cannot be joined.";
+                LastRefusal = L10n.T("This gamemode cannot be joined.");
                 return false;
             }
             if (!CanStart("join", desc)) return false;
@@ -153,7 +154,7 @@ namespace SideHustle.Multiplayer
             Mods.LateLoader.LoadAll("joining a gamemode lobby");
 
             Core.Log?.Msg($"[mp] joining '{desc.DisplayName}' lobby {row.LobbyId}...");
-            if (!LobbyCoordinator.JoinLobby(row.LobbyId)) { AbortToHub("could not ask Steam to join the lobby"); return false; }
+            if (!LobbyCoordinator.JoinLobby(row.LobbyId)) { AbortToHub(L10n.N("could not ask Steam to join the lobby")); return false; }
             return true;
         }
 
@@ -164,7 +165,7 @@ namespace SideHustle.Multiplayer
             if (desc.OnLaunchSingleplayer == null)
             {
                 Core.Log?.Warning($"Gamemode '{desc.Id}' has no singleplayer callback.");
-                LastRefusal = "This gamemode has no singleplayer mode.";
+                LastRefusal = L10n.T("This gamemode has no singleplayer mode.");
                 return false;
             }
             if (!CanStart("singleplayer start", desc)) return false;
@@ -176,7 +177,7 @@ namespace SideHustle.Multiplayer
             ResetPhase();
             GamemodeHygiene.Apply(desc);
             Core.Log?.Msg($"[mp] booting singleplayer world for '{desc.DisplayName}'...");
-            if (!WorldBoot.BootHostWorld(SessionOrgName())) { AbortToHub("world boot failed"); return false; }
+            if (!WorldBoot.BootHostWorld(SessionOrgName())) { AbortToHub(L10n.N("world boot failed")); return false; }
             return true;
         }
 
@@ -200,10 +201,10 @@ namespace SideHustle.Multiplayer
                 case State.HostCreatingLobby:
                     if (LobbyCoordinator.IsHost)
                     {
-                        if (!LobbyCoordinator.TagLobby(_desc, _hostOpts)) { AbortToHub("could not set up the lobby"); break; }
+                        if (!LobbyCoordinator.TagLobby(_desc, _hostOpts)) { AbortToHub(L10n.N("could not set up the lobby")); break; }
                         if (_desc.Surface == GamemodeSurface.World)
                         {
-                            if (!WorldBoot.BootHostWorld(SessionOrgName())) { AbortToHub("world boot failed"); break; }
+                            if (!WorldBoot.BootHostWorld(SessionOrgName())) { AbortToHub(L10n.N("world boot failed")); break; }
                             ResetPhase();
                             _state = State.HostBootingWorld;
                         }
@@ -212,7 +213,7 @@ namespace SideHustle.Multiplayer
                             FireHost();
                         }
                     }
-                    else if (_timer > 10f) AbortToHub("lobby did not open within 10s");   // re-host: allow Steam to finish tearing down the previous lobby first
+                    else if (_timer > 10f) AbortToHub(L10n.N("lobby did not open within 10s"));   // re-host: allow Steam to finish tearing down the previous lobby first
                     break;
 
                 case State.HostBootingWorld:
@@ -258,7 +259,7 @@ namespace SideHustle.Multiplayer
             if (!_loadStarted)
             {
                 if (_timer > NeverStartedSeconds)
-                    AbortToHub("the host's lobby never started the game - it is not marked ready for players");
+                    AbortToHub(L10n.N("the host's lobby never started the game - it is not marked ready for players"));
             }
             else if (_watchdog.HasGivenUp(out string joinWhy)) AbortToHub("join did not complete - " + joinWhy);
         }
@@ -314,8 +315,7 @@ namespace SideHustle.Multiplayer
             string localBuild = LobbyCoordinator.BuildIdOf(_desc);
             if (!string.IsNullOrEmpty(info.BuildId) && !string.IsNullOrEmpty(localBuild)
                 && !string.Equals(info.BuildId, localBuild, StringComparison.Ordinal))
-                Core.Log?.Warning($"[mp] VERSION MISMATCH: host runs a different build of '{_desc.DisplayName}' " +
-                                  $"(host {Short(info.BuildId)} vs local {Short(localBuild)}). Everyone must use the same version - expect bugs.");
+                Core.Log?.Warning($"[mp] VERSION MISMATCH: host runs a different build of '{_desc.DisplayName}' (host {Short(info.BuildId)} vs local {Short(localBuild)}). Everyone must use the same version - expect bugs.");
 
             SafeInvoke(_desc.OnJoinMultiplayer, _ctx);
             Internal.SessionEvents.RaiseStarted(_ctx);
@@ -429,7 +429,7 @@ namespace SideHustle.Multiplayer
             if (_backAtMenuFor < 3f) return;
             _backAtMenuFor = 0f;
 
-            AbortToHub("the session stopped unexpectedly");
+            AbortToHub(L10n.N("the session stopped unexpectedly"));
         }
 
         private static void AbortToHub(string reason, bool notice = true)
@@ -476,7 +476,7 @@ namespace SideHustle.Multiplayer
             catch (Exception e)
             {
                 Core.Log?.Error($"Gamemode '{_desc?.Id}' multiplayer callback threw: {e}");
-                AbortToHub("gamemode callback threw");
+                AbortToHub(L10n.N("gamemode callback threw"));
             }
         }
     }

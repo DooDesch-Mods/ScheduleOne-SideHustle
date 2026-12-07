@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.IO;
 using SideHustle.Config;
@@ -46,7 +47,7 @@ namespace SideHustle.Mods
                 ["ActiveGamemodeId"] = desc.Id,
             };
             RelaunchIntoAltBase(desc.Id, plan.KeepFiles, tokens, prefsOverlay: null,
-                $"launching '{desc.DisplayName}' with {plan.KeepFiles.Count} mod(s)");
+                string.Format("launching '{0}' with {1} mod(s)", desc.DisplayName, plan.KeepFiles.Count));
         }
 
         /// <summary>

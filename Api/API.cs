@@ -227,7 +227,7 @@ namespace SideHustle
         /// <param name="text">The notice text, e.g. "Round starts in 10 seconds".</param>
         /// <param name="seconds">How long the world popup stays, in seconds. 0, a negative value or NaN uses 4. The menu
         /// toast ignores it.</param>
-        public static void ShowNotice(string text, float seconds = 4f) => Notices.Show(text, seconds);
+        public static void ShowNotice(string text, float seconds = 4f) => Notices.Show(text, seconds, System.Reflection.Assembly.GetCallingAssembly());
 
         // --- Gamemode messages (since 3.0.0) -----------------------------------------------------------------
 

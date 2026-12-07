@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -181,9 +182,7 @@ namespace SideHustle.Menu
                     MainThread.Post(() =>
                     {
                         if (diff == null) return;
-                        Core.Log?.Msg($"[selftest] vanillajoin: diff present={diff.Count(DiffStatus.Present)} " +
-                                      $"cached={diff.Count(DiffStatus.Cached)} download={diff.Count(DiffStatus.Download)} " +
-                                      $"manual={diff.Count(DiffStatus.Manual)} dropped={diff.Count(DiffStatus.Dropped)} localOnly={diff.LocalOnly.Count}");
+                        Core.Log?.Msg($"[selftest] vanillajoin: diff present={diff.Count(DiffStatus.Present)} cached={diff.Count(DiffStatus.Cached)} download={diff.Count(DiffStatus.Download)} manual={diff.Count(DiffStatus.Manual)} dropped={diff.Count(DiffStatus.Dropped)} localOnly={diff.LocalOnly.Count}");
                         StartSyncAndJoin(row, manifest, diff, mhash);
                     });
                 });
@@ -196,8 +195,7 @@ namespace SideHustle.Menu
             ulong id = LobbyCoordinator.CurrentLobbyId;
             var summary = VanillaLobby.ReadSummary(id);
             bool readable = VanillaLobby.TryReadPayloads(id, out var manifest, out var prefs, out var mhash);
-            Core.Log?.Msg($"[selftest] vanillahost: lobby={id} org='{summary.Org}' summary='{summary.ModSummary}' " +
-                          $"payloadReadable={readable} mods={manifest?.Mods.Count ?? -1} mhash={mhash} prefsLen={prefs?.Length ?? -1}");
+            Core.Log?.Msg($"[selftest] vanillahost: lobby={id} org='{summary.Org}' summary='{summary.ModSummary}' payloadReadable={readable} mods={manifest?.Mods.Count ?? -1} mhash={mhash} prefsLen={prefs?.Length ?? -1}");
         }
 #endif
 
@@ -273,9 +271,9 @@ namespace SideHustle.Menu
 
         private static Row BuildVanillaRow() => new Row
         {
-            Name = "Vanilla co-op",
-            Subtitle = "Host a save or join a lobby - mods sync on join.",
-            Corner = "Sync",
+            Name = L10n.T("Vanilla co-op"),
+            Subtitle = L10n.T("Host a save or join a lobby - mods sync on join."),
+            Corner = L10n.T("Sync"),
             OnClick = ShowVanillaChoice
         };
 
@@ -378,7 +376,7 @@ namespace SideHustle.Menu
                     if (_flow != null && _flow.Error == null && HubReady)
                     {
                         ClearFormHost();
-                        HubFlowFail("Couldn't prepare your mod list.");
+                        HubFlowFail(L10n.T("Couldn't prepare your mod list."));
                         _hubView = true;
                         return;
                     }
@@ -387,7 +385,7 @@ namespace SideHustle.Menu
                         ClearFormHost();
                         ProfilesViews.BuildInstalling(CreateFormHost("SH_VanillaHost"), "Couldn't prepare your mod list.", ShowVanillaChoice);
                     }
-                    else ShowToast("Couldn't prepare your mod list.", DooDesch.UI.Severity.Warning);
+                    else ShowToast(L10n.T("Couldn't prepare your mod list."), DooDesch.UI.Severity.Warning);
                     return;
                 }
                 // The player left the screen while the list was built: that is a cancel, not a host.
@@ -417,7 +415,7 @@ namespace SideHustle.Menu
                 catch (Exception e) { org = "Your save"; Core.Log?.Warning("[sync] host again: could not read the organisation name: " + e.Message); }
                 rows.Add(new Row
                 {
-                    Name = "Host again",
+                    Name = L10n.T("Host again"),
                     Subtitle = $"{org} - {HostAgainSummary(again)}",
                     OnClick = () => HostVanillaDirect(againSave, again)
                 });
@@ -426,19 +424,19 @@ namespace SideHustle.Menu
             {
                 new Row
                 {
-                    Name = "Host a lobby",
-                    Subtitle = "Open one of your saves as a lobby.",
+                    Name = L10n.T("Host a lobby"),
+                    Subtitle = L10n.T("Open one of your saves as a lobby."),
                     OnClick = ShowVanillaSavePicker
                 },
                 new Row
                 {
-                    Name = "Join a lobby",
-                    Subtitle = "Browse open lobbies.",
+                    Name = L10n.T("Join a lobby"),
+                    Subtitle = L10n.T("Browse open lobbies."),
                     OnClick = ShowVanillaBrowser
                 },
-                new Row { Name = "Back", Subtitle = "Back to the gamemode list.", OnClick = ShowGamemodeList }
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             });
-            ShowRows("Vanilla co-op", rows, aliasForGamemodeId: "vanilla");
+            ShowRows(L10n.T("Vanilla co-op"), rows, aliasForGamemodeId: "vanilla");
         }
 
         private static void ShowVanillaSavePicker()
@@ -475,15 +473,15 @@ namespace SideHustle.Menu
             if (ShowOnPage("vanilla.saves", "play", pv =>
             {
                 pv.Frame = "board";
-                pv.Add(pv.Head("Host a lobby", "Open one of your saves as a lobby.", "Play", ShowVanillaChoice));
+                pv.Add(pv.Head(L10n.T("Host a lobby"), L10n.T("Open one of your saves as a lobby."), L10n.T("Play"), ShowVanillaChoice));
                 var list = new List<SideHustle.Phone.Json>();
-                if (canCreate) list.Add(pv.Save("+", "New game", "Create a save and host it.", null, false, PromptNewGame));
+                if (canCreate) list.Add(pv.Save("+", L10n.T("New game"), L10n.T("Create a save and host it."), null, false, PromptNewGame));
                 foreach (var s in saves)
                 {
                     var save = s.Save;
-                    list.Add(pv.Save((s.Slot + 1).ToString(), s.Org, $"Slot {s.Slot + 1}", $"${s.Worth:n0}", false, () => ShowVanillaHostForm(save)));
+                    list.Add(pv.Save((s.Slot + 1).ToString(), s.Org, L10n.T("Slot {0}", s.Slot + 1), $"${s.Worth:n0}", false, () => ShowVanillaHostForm(save)));
                 }
-                if (list.Count == 0) list.Add(pv.Quiet("All save slots are full. Delete a save in the main menu first."));
+                if (list.Count == 0) list.Add(pv.Quiet(L10n.T("All save slots are full. Delete a save in the main menu first.")));
                 pv.Add(pv.Saves(list));
             })) return;
 
@@ -494,29 +492,29 @@ namespace SideHustle.Menu
                 rows.Add(new Row
                 {
                     Name = s.Org,
-                    Subtitle = $"Slot {s.Slot + 1} - net worth ${s.Worth:n0}",
-                    Corner = "Save",
+                    Subtitle = L10n.T("Slot {0} - net worth ${1:n0}", s.Slot + 1, s.Worth),
+                    Corner = L10n.T("Save"),
                     OnClick = () => ShowVanillaHostForm(save)
                 });
             }
             if (canCreate)
                 rows.Insert(0, new Row
                 {
-                    Name = "New game",
-                    Subtitle = "Create a save and host it.",
-                    Corner = "New",
+                    Name = L10n.T("New game"),
+                    Subtitle = L10n.T("Create a save and host it."),
+                    Corner = L10n.T("New"),
                     OnClick = PromptNewGame
                 });
-            rows.Add(new Row { Name = "Back", Subtitle = "Back to Vanilla co-op.", OnClick = ShowVanillaChoice });
-            ShowRows("Host a lobby", rows);
+            rows.Add(new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to Vanilla co-op."), OnClick = ShowVanillaChoice });
+            ShowRows(L10n.T("Host a lobby"), rows);
         }
 
         // Name the organisation (like the vanilla New Game setup screen), then create + host a fresh save.
         private static void PromptNewGame()
         {
-            AskText("New game", "Name your organisation.", "Organisation name", "", "Create and host", name =>
+            AskText(L10n.T("New game"), L10n.T("Name your organisation."), L10n.T("Organisation name"), "", L10n.T("Create and host"), name =>
             {
-                if (string.IsNullOrWhiteSpace(name)) return "Enter an organisation name.";
+                if (string.IsNullOrWhiteSpace(name)) return L10n.T("Enter an organisation name.");
                 HostNewGame(name.Trim());
                 return null;
             });
@@ -526,10 +524,10 @@ namespace SideHustle.Menu
         {
             if (FirstFreeSaveSlot() < 0)
             {
-                ShowRows("Host a lobby", new List<Row>
+                ShowRows(L10n.T("Host a lobby"), new List<Row>
                 {
-                    new Row { Name = "All save slots are full", Subtitle = "Delete a save in the main menu first.", Disabled = true },
-                    new Row { Name = "Back", Subtitle = "Back to your saves.", OnClick = ShowVanillaSavePicker }
+                    new Row { Name = L10n.T("All save slots are full"), Subtitle = L10n.T("Delete a save in the main menu first."), Disabled = true },
+                    new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to your saves."), OnClick = ShowVanillaSavePicker }
                 });
                 return;
             }
@@ -564,7 +562,7 @@ namespace SideHustle.Menu
                     if (target == null)
                     {
                         Core.Log?.Error(slot < 0 ? "[sync] new game: no free save slot." : $"[sync] new game: creating the save in slot {slot + 1} failed.");
-                        fail(slot < 0 ? "All save slots are full. Delete one to start a new game." : "Couldn't create the new save.");
+                        fail(slot < 0 ? L10n.T("All save slots are full. Delete one to start a new game.") : L10n.T("Couldn't create the new save."));
                         return;
                     }
                 }
@@ -584,7 +582,7 @@ namespace SideHustle.Menu
                 ClearFormHost();
                 SetTmp(_clone.transform, "Title", VanillaHostView.HostLabel(form.Visibility));
                 var host = CreateFormHost("SH_VanillaHost");
-                ProfilesViews.BuildInstalling(host, "Preparing your mod list...");
+                ProfilesViews.BuildInstalling(host, L10n.T("Preparing your mod list..."));
             }
 
             // The mod list needs the Thunderstore index (source resolution) + a hash of every mod DLL - both off
@@ -606,7 +604,7 @@ namespace SideHustle.Menu
                 var h = CreateFormHost("SH_VanillaHost");
                 if (plan == null)
                 {
-                    ProfilesViews.BuildInstalling(h, "Couldn't prepare your mod list.", ShowVanillaSavePicker);
+                    ProfilesViews.BuildInstalling(h, L10n.T("Couldn't prepare your mod list."), ShowVanillaSavePicker);
                     return;
                 }
                 VanillaHostView.Build(h, plan, prefsCats, LobbyCaps.MaxClients(),
@@ -622,8 +620,8 @@ namespace SideHustle.Menu
         {
             if (save == null)
             {
-                form.Title = string.IsNullOrWhiteSpace(newGameOrg) ? "New game" : newGameOrg;
-                form.Sub = "New game";
+                form.Title = string.IsNullOrWhiteSpace(newGameOrg) ? L10n.T("New game") : newGameOrg;
+                form.Sub = L10n.T("New game");
                 form.Mono = Initials(form.Title);
                 return;
             }
@@ -636,8 +634,8 @@ namespace SideHustle.Menu
             catch (Exception e) { Core.Log?.Warning("[sync] host form: could not read the net worth: " + e.Message); }
             try { slot = save.SaveSlotNumber; }
             catch (Exception e) { Core.Log?.Warning("[sync] host form: could not read the save slot: " + e.Message); }
-            form.Title = string.IsNullOrEmpty(org) ? "Your save" : org;
-            form.Sub = slot >= 0 ? $"Slot {slot + 1} - net worth ${worth:n0}" : $"Net worth ${worth:n0}";
+            form.Title = string.IsNullOrEmpty(org) ? L10n.T("Your save") : org;
+            form.Sub = slot >= 0 ? L10n.T("Slot {0} - net worth ${1:n0}", slot + 1, worth) : L10n.T("Net worth ${0:n0}", worth);
             form.Mono = Initials(form.Title);
         }
 
@@ -655,7 +653,7 @@ namespace SideHustle.Menu
             _back = ShowVanillaChoice;
             if (RouteToHub("lobbies", "vanilla", false)) return;
             ClearFormHost();
-            SetTmp(_clone.transform, "Title", "Join a lobby");
+            SetTmp(_clone.transform, "Title", L10n.T("Join a lobby"));
 
             var host = CreateFormHost("SH_VanillaBrowser");
             JoinBrowserView.Build(host, new JoinBrowserView.Options
@@ -696,8 +694,8 @@ namespace SideHustle.Menu
             // "Locked" flag): just the save name plus a compact synced-only marker. The full published mod breakdown
             // is shown on the sync-consent screen after the player picks the lobby. No "Vanilla Co-op" label - the
             // screen title above every card already says "Join a lobby".
-            string extra = $"save '{r.Org}'";
-            if (r.Enforced) extra += "  ·  synced players only";
+            string extra = L10n.T("save '{0}'", r.Org);
+            if (r.Enforced) extra += L10n.T("  ·  synced players only");
             return new LobbyRow
             {
                 LobbyId = r.LobbyId,
@@ -733,7 +731,7 @@ namespace SideHustle.Menu
         /// carries "" rather than null, so ?? alone printed an empty name.</summary>
         private static string LobbyLabel(VanillaLobbyRow row) =>
             !string.IsNullOrWhiteSpace(row?.LobbyName) ? row.LobbyName
-            : !string.IsNullOrWhiteSpace(row?.HostName) ? row.HostName : "the host";
+            : !string.IsNullOrWhiteSpace(row?.HostName) ? row.HostName : L10n.T("the host");
 
         private static void StartVanillaJoin(VanillaLobbyRow row)
         {
@@ -751,11 +749,10 @@ namespace SideHustle.Menu
                 var gate = DialogRoot();
                 if (gate != null)
                 {
-                    DooDesch.UI.Components.ConfirmDialog(gate, "Not accepting joiners",
-                        $"{(string.IsNullOrEmpty(row.HostName) ? "This host" : row.HostName)}'s lobby never told the game it is ready for players. "
-                        + "Joining would install their mods, restart your game and leave you in the menu.\n\n"
-                        + "Ask the host to unpublish and publish again, or try anyway if they just finished loading.",
-                        "Try anyway", () => StartVanillaJoinChecked(row));
+                    DooDesch.UI.Components.ConfirmDialog(gate, L10n.T("Not accepting joiners"),
+                        L10n.T("{0}'s lobby never told the game it is ready for players. Joining would install their mods, restart your game and leave you in the menu.\n\nAsk the host to unpublish and publish again, or try anyway if they just finished loading.",
+                            string.IsNullOrEmpty(row.HostName) ? L10n.T("This host") : row.HostName),
+                        L10n.T("Try anyway"), () => StartVanillaJoinChecked(row));
                     return;
                 }
             }
@@ -772,9 +769,9 @@ namespace SideHustle.Menu
                 var root = DialogRoot();
                 if (root != null)
                 {
-                    DooDesch.UI.Components.PromptDialog(root, "Password required",
-                        $"Enter the password for {(string.IsNullOrEmpty(row.HostName) ? "this" : row.HostName + "'s")} lobby.",
-                        "password", "Continue",
+                    DooDesch.UI.Components.PromptDialog(root, L10n.T("Password required"),
+                        (string.IsNullOrEmpty(row.HostName) ? L10n.T("Enter the password for this lobby.") : L10n.T("Enter the password for {0}'s lobby.", row.HostName)),
+                        "password", L10n.T("Continue"),
                         entered => string.Equals(LobbyCoordinator.HashPassword(entered ?? ""), row.PwHash, StringComparison.Ordinal)
                                    ? VanillaJoinAccepted(row)
                                    : "Incorrect password.");
@@ -799,7 +796,7 @@ namespace SideHustle.Menu
             // The browse read the card off Steam's lobby-LIST snapshot, which delivers big values (the chunked
             // manifest) late and unreliably - so a first read can miss the manifest entirely, producing a false
             // "Sync unavailable". Request the full lobby data and retry a few times before declaring it unsyncable.
-            ShowManifestWait("Reading the host's mods...", "Reading the host's mod list...", 0, ShowVanillaBrowser);
+            ShowManifestWait(L10n.T("Reading the host's mods..."), L10n.T("Reading the host's mod list..."), 0, ShowVanillaBrowser);
             ChatPanel.Keep(row.OwnerSteamId, row.HostName, row.AcceptsMessages);
             RequestLobbyData(row.LobbyId);
             WaitForManifest(row, 0, _joinGen);
@@ -823,7 +820,7 @@ namespace SideHustle.Menu
                 TryDirectoryFallback(row, gen);
                 return;
             }
-            if (attempt > 0) ShowManifestWait("Reading the host's mods...", "Reading the host's mod list...", attempt, ShowVanillaBrowser);
+            if (attempt > 0) ShowManifestWait(L10n.T("Reading the host's mods..."), L10n.T("Reading the host's mod list..."), attempt, ShowVanillaBrowser);
             ChatPanel.Keep(row.OwnerSteamId, row.HostName, row.AcceptsMessages);
             RequestLobbyData(row.LobbyId);
             System.Threading.Tasks.Task.Run(async () =>
@@ -839,12 +836,12 @@ namespace SideHustle.Menu
         private static void TryDirectoryFallback(VanillaLobbyRow row, int gen)
         {
             Core.Log?.Msg("[sync] Steam manifest unavailable; trying the backend fallback...");
-            ShowRows("Reading the host's mods...", new List<Row>
+            ShowRows(L10n.T("Reading the host's mods..."), new List<Row>
             {
-                new Row { Name = "Reading the host's mod list...", Subtitle = "Steam couldn't share it, trying another way.", Disabled = true },
-                new Row { Name = "Cancel", Subtitle = "Back to the lobby list.", OnClick = () => { InvalidateJoinChecks(); ShowVanillaBrowser(); } }
+                new Row { Name = L10n.T("Reading the host's mod list..."), Subtitle = L10n.T("Steam couldn't share it, trying another way."), Disabled = true },
+                new Row { Name = L10n.T("Cancel"), Subtitle = L10n.T("Back to the lobby list."), OnClick = () => { InvalidateJoinChecks(); ShowVanillaBrowser(); } }
             });
-            HubFlowWait("Mods compared", "Trying another way");
+            HubFlowWait("Mods compared", L10n.T("Trying another way"));
             ChatPanel.Keep(row.OwnerSteamId, row.HostName, row.AcceptsMessages);
             System.Threading.Tasks.Task.Run(async () =>
             {
@@ -860,7 +857,7 @@ namespace SideHustle.Menu
                     else
                     {
                         Core.Log?.Warning("[sync] manifest unreadable via Steam AND backend: " + VanillaLobby.DescribeReadFailure(row.LobbyId));
-                        ShowUnsyncableJoin(row, "Couldn't read the host's mod list. The host may run a different Side Hustle version.");
+                        ShowUnsyncableJoin(row, L10n.T("Couldn't read the host's mod list. The host may run a different Side Hustle version."));
                     }
                 });
             });
@@ -868,11 +865,11 @@ namespace SideHustle.Menu
 
         private static void BeginSyncCompare(VanillaLobbyRow row, SyncManifest manifest, string hostPrefs, string mhash, int gen)
         {
-            ShowRows("Comparing mods...", new List<Row>
+            ShowRows(L10n.T("Comparing mods..."), new List<Row>
             {
-                new Row { Name = "Comparing the host's mods with yours...", Subtitle = "Checking your installed mods.", Disabled = true }
+                new Row { Name = L10n.T("Comparing the host's mods with yours..."), Subtitle = L10n.T("Checking your installed mods."), Disabled = true }
             });
-            HubFlowWait("Mods compared", "Comparing");
+            HubFlowWait("Mods compared", L10n.T("Comparing"));
             ChatPanel.Keep(row.OwnerSteamId, row.HostName, row.AcceptsMessages);
 
             System.Threading.Tasks.Task.Run(() =>
@@ -883,7 +880,7 @@ namespace SideHustle.Menu
                 MainThread.Post(() =>
                 {
                     if (JoinStale(gen)) return;
-                    if (diff == null) { ShowUnsyncableJoin(row, "Couldn't compare the mod lists."); return; }
+                    if (diff == null) { ShowUnsyncableJoin(row, L10n.T("Couldn't compare the mod lists.")); return; }
 
                     bool nothingToFetch = diff.Count(DiffStatus.Download) == 0 && diff.Count(DiffStatus.Manual) == 0;
                     if (!diff.NeedsRestart && !diff.AnyVersionWarn && string.IsNullOrEmpty(hostPrefs))
@@ -922,9 +919,9 @@ namespace SideHustle.Menu
             Action onSyncJoin = () => StartSyncAndJoin(row, manifest, diff, mhash, hostPrefs);
             Action onPlainJoin = () => { ChatPanel.Hide(); CloseHubScreen(); LobbyCoordinator.JoinLobby(row.LobbyId); };
             Action onBack = () => { ChatPanel.Hide(); ShowVanillaBrowser(); };
-            string title = string.IsNullOrEmpty(row.LobbyName) ? "Sync check" : row.LobbyName;
+            string title = string.IsNullOrEmpty(row.LobbyName) ? L10n.T("Sync check") : row.LobbyName;
             bool onPage = ShowConsentOnPage("lobbies", title, manifest, diff, row.Enforced, !string.IsNullOrEmpty(hostPrefs),
-                row.OwnerSteamId, row.HostName, row.AcceptsMessages, onSyncJoin, onPlainJoin, onBack, "Lobbies");
+                row.OwnerSteamId, row.HostName, row.AcceptsMessages, onSyncJoin, onPlainJoin, onBack, L10n.T("Lobbies"));
 
             // The question this screen raises - "can I actually get all of that?" - has one answer nobody here can
             // give, and it belongs to the host. So the conversation is already open beside it rather than behind a
@@ -944,20 +941,20 @@ namespace SideHustle.Menu
             _back = ShowVanillaBrowser;
             var rows = new List<Row>
             {
-                new Row { Name = "Sync unavailable", Subtitle = why, Disabled = true },
+                new Row { Name = L10n.T("Sync unavailable"), Subtitle = why, Disabled = true },
                 new Row
                 {
-                    Name = "Join without syncing",
+                    Name = L10n.T("Join without syncing"),
                     Subtitle = row.Enforced
-                        ? "The host removes players who are not synced."
-                        : "Join with your current mods - gameplay may desync.",
-                    Corner = "Join",
+                        ? L10n.T("The host removes players who are not synced.")
+                        : L10n.T("Join with your current mods - gameplay may desync."),
+                    Corner = L10n.T("Join"),
                     OnClick = () => { CloseHubScreen(); LobbyCoordinator.JoinLobby(row.LobbyId); }
                 },
-                new Row { Name = "Try again", Subtitle = "Read the host's mod list again.", OnClick = () => { InvalidateJoinChecks(); ShowVanillaSyncCheck(row); } },
-                new Row { Name = "Back", Subtitle = "Back to the lobby list.", OnClick = ShowVanillaBrowser }
+                new Row { Name = L10n.T("Try again"), Subtitle = L10n.T("Read the host's mod list again."), OnClick = () => { InvalidateJoinChecks(); ShowVanillaSyncCheck(row); } },
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the lobby list."), OnClick = ShowVanillaBrowser }
             };
-            ShowRows(string.IsNullOrEmpty(row.LobbyName) ? "Lobby" : row.LobbyName, rows);
+            ShowRows(string.IsNullOrEmpty(row.LobbyName) ? L10n.T("Lobby") : row.LobbyName, rows);
         }
 
         /// <summary>Consent given: download what's missing, build the session profile from the EXACT resolved
@@ -980,10 +977,10 @@ namespace SideHustle.Menu
                 Action onBack = () => ShowVanillaConsent(row, manifest, diff, mhash, hostPrefs);
                 // The owner id the browser already read from the lobby - what turns "you cannot get this mod" into
                 // "ask the person who has it".
-                if (ShowManualOnPage("lobbies", "Manual installs", diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
-                        row?.AcceptsMessages ?? false, "Sync check", onContinue, onBack)) return;
+                if (ShowManualOnPage("lobbies", L10n.T("Manual installs"), diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
+                        row?.AcceptsMessages ?? false, L10n.T("Sync check"), onContinue, onBack)) return;
                 ClearFormHost();
-                SetTmp(_clone.transform, "Title", "Manual installs");
+                SetTmp(_clone.transform, "Title", L10n.T("Manual installs"));
                 var mh = CreateFormHost("SH_ManualInstall");
                 SyncManualInstallView.Build(mh, diff,
                     row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false, onContinue, onBack);
@@ -1006,14 +1003,14 @@ namespace SideHustle.Menu
             {
                 _back = null;
                 // Same reasoning as the gamemode join: the wait IS the download, so the screen shows the download.
-                _syncUi = ShowDownloadOnPage("lobbies", "Joining the host", LobbyLabel(row), "Matching the host's mods",
+                _syncUi = ShowDownloadOnPage("lobbies", L10n.T("Joining the host"), LobbyLabel(row), L10n.T("Matching the host's mods"),
                     SyncDownloadProgress.PlanFrom(diff), diff.Unresolved, () => StopSyncDownload("cancel button"));
                 if (_syncUi == null)
                 {
                     ClearFormHost();
-                    SetTmp(_clone.transform, "Title", "Joining the host");
+                    SetTmp(_clone.transform, "Title", L10n.T("Joining the host"));
                     var host = CreateFormHost("SH_Syncing");
-                    _syncUi = InstallProgressView.Build(host, "Matching the host's mods",
+                    _syncUi = InstallProgressView.Build(host, L10n.T("Matching the host's mods"),
                         SyncDownloadProgress.PlanFrom(diff), diff.Unresolved, onCancel: () => StopSyncDownload("cancel button"));
                 }
             }
@@ -1054,10 +1051,10 @@ namespace SideHustle.Menu
                         SyncManualInstallView.PrefetchLinks(diff);
                         _back = null;
                         Action retry = () => BuildAndRestart(row, diff, mhash, hostPrefs, cancelBack);
-                        if (ShowManualOnPage("lobbies", "Still missing", diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
-                                row?.AcceptsMessages ?? false, "Lobbies", retry, ShowVanillaBrowser)) return;
+                        if (ShowManualOnPage("lobbies", L10n.T("Still missing"), diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
+                                row?.AcceptsMessages ?? false, L10n.T("Lobbies"), retry, ShowVanillaBrowser)) return;
                         ClearFormHost();
-                        SetTmp(_clone.transform, "Title", "Still missing");
+                        SetTmp(_clone.transform, "Title", L10n.T("Still missing"));
                         var mh = CreateFormHost("SH_SyncRetry");
                         SyncManualInstallView.Build(mh, diff,
                             row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false,
@@ -1110,12 +1107,12 @@ namespace SideHustle.Menu
                         ? null
                         : cfg => PrefsSync.ApplyOverlay(cfg, hostPrefs);
                     string libNote = userLibInputs.Count + pluginInputs.Count > 0
-                        ? $" + {userLibInputs.Count + pluginInputs.Count} library files" : "";
+                        ? L10n.T(" + {0} library files", userLibInputs.Count + pluginInputs.Count) : "";
                     // Same commit point as the gamemode join. This path used to relaunch with nothing on screen,
                     // which is the whole reason the notice looked intermittent between runs.
                     CommittedRestart.Then(LobbyLabel(row), () =>
                         Mods.ModSwitcher.RelaunchIntoSyncProfile("sync-" + row.OwnerSteamId, inputs, tokens,
-                            overlay, $"syncing {inputs.Count} mod(s){libNote} for '{LobbyLabel(row)}'",
+                            overlay, string.Format("syncing {0} mod(s){1} for '{2}'", inputs.Count, libNote, LobbyLabel(row)),
                             pluginInputs, userLibInputs),
                         onCancel: cancelBack ?? ShowVanillaBrowser);
                 });

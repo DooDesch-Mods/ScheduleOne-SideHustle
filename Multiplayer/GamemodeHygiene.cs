@@ -57,8 +57,7 @@ namespace SideHustle.Multiplayer
             _allowedQuestTitles.Clear();
             if (desc.AllowedQuestTitles != null)
                 foreach (var t in desc.AllowedQuestTitles) if (!string.IsNullOrEmpty(t)) _allowedQuestTitles.Add(t);
-            Core.Log?.Msg($"[hygiene] applied for '{desc.DisplayName}' (skipIntro={SkipIntroActive}, blockQuests={BlockQuestsActive}, " +
-                          $"blockSave={BlockSaveActive}, npcCombatOff={SuppressNpcCombatActive}, noDeath={DisablePlayerDeathActive}, allowed={_allowedQuestTitles.Count}).");
+            Core.Log?.Msg($"[hygiene] applied for '{desc.DisplayName}' (skipIntro={SkipIntroActive}, blockQuests={BlockQuestsActive}, blockSave={BlockSaveActive}, npcCombatOff={SuppressNpcCombatActive}, noDeath={DisablePlayerDeathActive}, allowed={_allowedQuestTitles.Count}).");
         }
 
         /// <summary>Deactivate (call on session teardown). The patches stay installed but become inert.</summary>

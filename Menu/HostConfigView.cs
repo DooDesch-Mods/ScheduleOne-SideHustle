@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using DooDesch.UI;
@@ -16,9 +17,14 @@ namespace SideHustle.Menu
     /// </summary>
     internal static class HostConfigView
     {
+        // The mod that registered the gamemode whose form is open: its settings text is translated from its own tables.
+        private static System.Reflection.Assembly _owner;
+        private static string Tx(string text) => L10n.TFor(_owner, text);
+
         internal static void Build(Transform formHost, GamemodeDescriptor desc, Mods.ModPlan plan, int maxClients,
                                    Action onBack, Action<HostOptions, int> onStart)
         {
+            _owner = desc.OwnerAssembly;
             int cap = Mathf.Max(2, maxClients);
             // What the host chose last time for this gamemode (never the password).
             var saved = SideHustle.Config.Preferences.GetHost(desc.Id);
@@ -67,35 +73,35 @@ namespace SideHustle.Menu
             if (desc.Presets != null && desc.Presets.Length > 0)
                 BuildPresetPicker(content, desc.Presets, players, applyPresetValues, out applyPresetDefault, out selectedPreset);
 
-            Components.SectionHeader(content, "Lobby");
+            Components.SectionHeader(content, L10n.T("Lobby"));
 
             // --- Lobby name (shown to joiners in the lobby browser) ---
-            Components.FormRow(content, "Lobby name", "Shown in the lobby browser.", out var lnSlot, stacked: true);
+            Components.FormRow(content, L10n.T("Lobby name"), L10n.T("Shown in the lobby browser."), out var lnSlot, stacked: true);
             // Default lobby title uses the host's chosen display name for THIS gamemode when set. At config time the
             // session has not started, so the alias is not yet "active" - read it straight from the stored preference;
             // fall back to the real Steam persona name when no alias is set.
             string startName = saved != null && !string.IsNullOrWhiteSpace(saved.LobbyName) ? saved.LobbyName : DefaultLobbyName(desc);
-            lobbyNameField = Components.TextInput(lnSlot, startName, null, "lobby name", 40);
+            lobbyNameField = Components.TextInput(lnSlot, startName, null, L10n.T("lobby name"), 40);
             Fill(lobbyNameField.gameObject, 6f);
 
             // --- Players ---
-            Components.FormRow(content, "Players", $"2 to {cap}.", out var pSlot);
+            Components.FormRow(content, L10n.T("Players"), L10n.T("2 to {0}.", cap), out var pSlot);
             BuildSlider(pSlot, 2, cap, players, true, 1f, "players", v => players = Mathf.RoundToInt(v));
 
             // --- Lobby visibility ---
-            Components.FormRow(content, "Visibility", "Private = friends only, not listed.", out var vSlot);
-            var vis = Components.Segmented(vSlot, new[] { "Public", "Private" }, visibility,
+            Components.FormRow(content, L10n.T("Visibility"), L10n.T("Private = friends only, not listed."), out var vSlot);
+            var vis = Components.Segmented(vSlot, new[] { L10n.T("Public"), L10n.T("Private") }, visibility,
                 i => { visibility = i; if (passwordRow != null) passwordRow.SetActive(i == 0); }, out _);
             Fill(vis);
 
             // --- Password (public only) ---
-            passwordRow = Components.FormRow(content, "Password", "Empty = open lobby.", out var pwSlot);
-            passwordField = Components.TextInput(pwSlot, "", null, "no password", 32);
+            passwordRow = Components.FormRow(content, L10n.T("Password"), L10n.T("Empty = open lobby."), out var pwSlot);
+            passwordField = Components.TextInput(pwSlot, "", null, L10n.T("no password"), 32);
             Fill(passwordField.gameObject, 6f);
             if (visibility == 1) passwordRow.SetActive(false);
 
             // --- Discord invite (optional; only the code is published) ---
-            Components.FormRow(content, "Discord invite", "Optional. Shown with your lobby.", out var dcSlot, stacked: true);
+            Components.FormRow(content, L10n.T("Discord invite"), L10n.T("Optional. Shown with your lobby."), out var dcSlot, stacked: true);
             discordField = Components.TextInput(dcSlot, saved != null && DiscordInvite.IsCode(saved.DiscordCode) ? DiscordInvite.LinkFor(saved.DiscordCode) : "", null, "discord.gg/invite", 80);
             Fill(discordField.gameObject, 6f);
 
@@ -103,10 +109,10 @@ namespace SideHustle.Menu
             if (hasPolicy)
             {
                 string hint = blocked
-                    ? "Missing required mods: " + string.Join(", ", plan.MissingRequired) + "."
-                    : $"Required mods only pauses {Words.Plural(plan.ToDisable.Count, "mod", "mods")}, enables {plan.ToEnable.Count} and restarts the game.";
-                Components.FormRow(content, "Mods", hint, out var mSlot, stacked: true);
-                var seg = Components.Segmented(mSlot, new[] { "Current installed mods", "Required mods only" }, policyMode,
+                    ? L10n.T("Missing required mods: {0}.", string.Join(", ", plan.MissingRequired))
+                    : L10n.T("Required mods only pauses {0}, enables {1} and restarts the game.", Words.Plural(plan.ToDisable.Count, L10n.T("mod"), L10n.T("mods")), plan.ToEnable.Count);
+                Components.FormRow(content, L10n.T("Mods"), hint, out var mSlot, stacked: true);
+                var seg = Components.Segmented(mSlot, new[] { L10n.T("Current installed mods"), L10n.T("Required mods only") }, policyMode,
                     i => policyMode = i, out var mbtns);
                 Fill(seg);
                 if (blocked && mbtns.Length > 1 && mbtns[1] != null) mbtns[1].interactable = false;   // can't apply with a missing mod
@@ -121,7 +127,7 @@ namespace SideHustle.Menu
                     if (s == null || string.IsNullOrEmpty(s.Key)) continue;
                     if (!string.IsNullOrEmpty(s.Category) && s.Category != lastCategory)
                     {
-                        Components.SectionHeader(content, s.Category);
+                        Components.SectionHeader(content, Tx(s.Category));
                         lastCategory = s.Category;
                     }
                     values[s.Key] = s.Default ?? "";
@@ -133,9 +139,9 @@ namespace SideHustle.Menu
             applyPresetDefault?.Invoke();
 
             // --- footer: Back / Start ---
-            Scaffold.FooterButton(page.Footer, "Back", Theme.Button, left: true, onClick: onBack);
+            Scaffold.FooterButton(page.Footer, L10n.T("Back"), Theme.Button, left: true, onClick: onBack);
 
-            Scaffold.FooterButton(page.Footer, "Start hosting", Theme.Accent, left: false, onClick: () =>
+            Scaffold.FooterButton(page.Footer, L10n.T("Start hosting"), Theme.Accent, left: false, onClick: () =>
             {
                 foreach (var kv in textInputs) values[kv.Key] = Sanitize(kv.Value != null ? kv.Value.text : "");
                 int mode = hasPolicy ? policyMode : 0;
@@ -150,6 +156,8 @@ namespace SideHustle.Menu
                 }
                 string modeLabel = null;
                 var sel = selectedPreset != null ? selectedPreset() : null;
+                // Published as the lobby's mode (KeyMode) and shown by every joiner in their own language: stays English here,
+                // JoinBrowserView translates it.
                 if (sel != null) modeLabel = settingsDirty ? "Custom - " + (sel.Mode ?? sel.Name) : sel.Name;
                 var opts = new HostOptions
                 {
@@ -181,7 +189,7 @@ namespace SideHustle.Menu
         {
             string hostDisplay = SideHustle.Config.Preferences.GetAlias(desc.Id);
             if (string.IsNullOrEmpty(hostDisplay)) hostDisplay = LobbyCoordinator.LocalPersonaName();
-            return hostDisplay + " Lobby";
+            return L10n.T("{0} Lobby", hostDisplay);
         }
 
         // --- control builders ---
@@ -193,10 +201,10 @@ namespace SideHustle.Menu
             {
                 case SettingType.Slider:
                 {
-                    Components.FormRow(content, s.Label, s.Hint, out var slot);
+                    Components.FormRow(content, Tx(s.Label), Tx(s.Hint), out var slot);
                     float val = ParseFloat(s.Default, s.Min);
                     float step = s.Step > 0f ? s.Step : (s.WholeNumbers ? 1f : 0f);
-                    var slider = BuildSlider(slot, s.Min, s.Max, val, s.WholeNumbers, step, s.Unit, v =>
+                    var slider = BuildSlider(slot, s.Min, s.Max, val, s.WholeNumbers, step, Tx(s.Unit), v =>
                     {
                         values[s.Key] = s.WholeNumbers ? Mathf.RoundToInt(v).ToString(ci) : v.ToString("0.##", ci);
                         markDirty();
@@ -207,7 +215,7 @@ namespace SideHustle.Menu
                 }
                 case SettingType.Toggle:
                 {
-                    Components.FormRow(content, s.Label, s.Hint, out var slot);
+                    Components.FormRow(content, Tx(s.Label), Tx(s.Hint), out var slot);
                     bool on = s.Default == "1" || string.Equals(s.Default, "true", StringComparison.OrdinalIgnoreCase);
                     var tg = Components.Toggle(slot, on, v => { values[s.Key] = v ? "1" : "0"; markDirty(); });
                     var trt = tg.GetComponent<RectTransform>(); trt.anchorMin = new Vector2(1, 0.5f); trt.anchorMax = new Vector2(1, 0.5f); trt.pivot = new Vector2(1, 0.5f); trt.anchoredPosition = new Vector2(-2, 0);
@@ -216,17 +224,18 @@ namespace SideHustle.Menu
                 }
                 case SettingType.Segmented:
                 {
-                    string[] opts = s.Options ?? new[] { "Off", "On" };
-                    string[] vals = s.Values ?? opts;
+                    string[] rawOpts = s.Options ?? new[] { "Off", "On" };
+                    string[] vals = s.Values ?? rawOpts;
+                    string[] opts = Array.ConvertAll(rawOpts, Tx);
                     int active = Math.Max(0, Array.IndexOf(vals, s.Default));
-                    Components.FormRow(content, s.Label, s.Hint, out var slot, stacked: opts.Length > 2);
-                    var seg = Components.Segmented(slot, opts, active, i => { values[s.Key] = i >= 0 && i < vals.Length ? vals[i] : opts[i]; markDirty(); }, out var segButtons);
+                    Components.FormRow(content, Tx(s.Label), Tx(s.Hint), out var slot, stacked: opts.Length > 2);
+                    var seg = Components.Segmented(slot, opts, active, i => { values[s.Key] = i >= 0 && i < vals.Length ? vals[i] : rawOpts[i]; markDirty(); }, out var segButtons);
                     Fill(seg);
                     setters[s.Key] = v =>
                     {
                         int idx = Array.IndexOf(vals, v); if (idx < 0) idx = 0;
                         Components.SetSegmentedActive(segButtons, idx);
-                        values[s.Key] = idx < vals.Length ? vals[idx] : opts[idx];
+                        values[s.Key] = idx < vals.Length ? vals[idx] : rawOpts[idx];
                     };
                     break;
                 }
@@ -234,10 +243,11 @@ namespace SideHustle.Menu
                 {
                     // A compact "< Name >" cycler: a dropdown selector that fits one row and styles like the rest of
                     // the form (a native uGUI popup is fragile to skin here). Stored value tracks the chosen option.
-                    string[] opts = s.Options ?? new[] { "Off", "On" };
-                    string[] vals = s.Values ?? opts;
+                    string[] rawOpts = s.Options ?? new[] { "Off", "On" };
+                    string[] vals = s.Values ?? rawOpts;
+                    string[] opts = Array.ConvertAll(rawOpts, Tx);
                     int idx = Math.Max(0, Array.IndexOf(vals, s.Default));
-                    Components.FormRow(content, s.Label, s.Hint, out var slot);
+                    Components.FormRow(content, Tx(s.Label), Tx(s.Hint), out var slot);
 
                     var holder = new GameObject("dropdown"); holder.transform.SetParent(slot, false); holder.AddComponent<RectTransform>();
                     Fill(holder);
@@ -256,7 +266,7 @@ namespace SideHustle.Menu
                     {
                         idx = ((i % opts.Length) + opts.Length) % opts.Length;
                         lbl.text = opts[idx];
-                        values[s.Key] = idx < vals.Length ? vals[idx] : opts[idx];
+                        values[s.Key] = idx < vals.Length ? vals[idx] : rawOpts[idx];
                     };
                     set(idx);   // seed the stored value from the default
                     prevBtn.onClick.AddListener((UnityEngine.Events.UnityAction)(() => { set(idx - 1); markDirty(); }));
@@ -266,7 +276,7 @@ namespace SideHustle.Menu
                 }
                 case SettingType.Text:
                 {
-                    Components.FormRow(content, s.Label, s.Hint, out var slot, stacked: true);
+                    Components.FormRow(content, Tx(s.Label), Tx(s.Hint), out var slot, stacked: true);
                     var input = Components.TextInput(slot, s.Default ?? "", _t => markDirty(), null, 64);
                     Fill(input.gameObject, 6f);
                     textInputs.Add(new KeyValuePair<string, InputField>(s.Key, input));
@@ -295,7 +305,7 @@ namespace SideHustle.Menu
             // settings, so it says so - but the moment they cycle to a named preset that sentence would be a lie, and
             // then the useful thing to say is what picking one does to the rows underneath. The old text,
             // "(new host? pick one, then Start)", said neither.
-            var title = UIFactory.Text("title", "Preset", block.transform, Theme.Label, TextAnchor.MiddleLeft, FontStyle.Bold);
+            var title = UIFactory.Text("title", L10n.T("Preset"), block.transform, Theme.Label, TextAnchor.MiddleLeft, FontStyle.Bold);
             title.color = Theme.TextPrimary; title.raycastTarget = false;
             var tle = title.gameObject.AddComponent<LayoutElement>(); tle.minHeight = 20; tle.preferredHeight = 20;
 
@@ -306,14 +316,14 @@ namespace SideHustle.Menu
             var (prevGO, prevBtn, _p) = UIFactory.ButtonWithLabel("prev", "<", row.transform, Theme.Button, 44, 36);
             var ple = prevGO.AddComponent<LayoutElement>(); ple.minWidth = 44; ple.preferredWidth = 44; ple.flexibleWidth = 0;
 
-            var nameTxt = UIFactory.Text("name", presets[0].Name ?? "", row.transform, Theme.H3, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var nameTxt = UIFactory.Text("name", Tx(presets[0].Name ?? ""), row.transform, Theme.H3, TextAnchor.MiddleCenter, FontStyle.Bold);
             nameTxt.color = Theme.Accent; nameTxt.raycastTarget = false;
             var nle = nameTxt.gameObject.AddComponent<LayoutElement>(); nle.flexibleWidth = 1; nle.minWidth = 120;
 
             var (nextGO, nextBtn, _nx) = UIFactory.ButtonWithLabel("next", ">", row.transform, Theme.Button, 44, 36);
             var nxle = nextGO.AddComponent<LayoutElement>(); nxle.minWidth = 44; nxle.preferredWidth = 44; nxle.flexibleWidth = 0;
 
-            var descTxt = UIFactory.Text("desc", presets[0].Hint ?? "", block.transform, Theme.Caption, TextAnchor.UpperLeft);
+            var descTxt = UIFactory.Text("desc", Tx(presets[0].Hint ?? ""), block.transform, Theme.Caption, TextAnchor.UpperLeft);
             descTxt.color = Theme.TextMuted; descTxt.raycastTarget = false;
             descTxt.horizontalOverflow = HorizontalWrapMode.Wrap; descTxt.verticalOverflow = VerticalWrapMode.Truncate;
             var dle = descTxt.gameObject.AddComponent<LayoutElement>(); dle.minHeight = 32; dle.preferredHeight = 32; dle.flexibleWidth = 1;
@@ -325,11 +335,11 @@ namespace SideHustle.Menu
                 // DefaultSelected marks the entry a gamemode rebuilt from the host's last session - the only entry
                 // that is not a fixed preset, and the only one the title can claim was "loaded".
                 title.text = p.DefaultSelected
-                    ? "Preset - your last settings are loaded"
-                    : "Preset - fills in every setting below";
-                nameTxt.text = p.Experimental ? (p.Name ?? "") + "   - experimental" : (p.Name ?? "");
+                    ? L10n.T("Preset - your last settings are loaded")
+                    : L10n.T("Preset - fills in every setting below");
+                nameTxt.text = p.Experimental ? L10n.T("{0}   - experimental", Tx(p.Name ?? "")) : Tx(p.Name ?? "");
                 nameTxt.color = p.Experimental ? Theme.WarningText : Theme.Accent;   // amber badge for not-yet-built mechanics
-                descTxt.text = string.IsNullOrEmpty(p.Recommended) ? (p.Hint ?? "") : (p.Recommended + "  -  " + (p.Hint ?? ""));
+                descTxt.text = string.IsNullOrEmpty(p.Recommended) ? Tx(p.Hint ?? "") : (Tx(p.Recommended) + "  -  " + Tx(p.Hint ?? ""));
                 applyValues?.Invoke(p.Values);   // cascade into the controls (dirty stays clean - this is a preset pick)
             }
 

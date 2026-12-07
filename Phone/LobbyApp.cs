@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Globalization;
 using Sideload.Api;
@@ -32,8 +33,8 @@ namespace SideHustle.Phone
                 _app = Apps.Register(
                     id: AppId,
                     bundlePrefix: "SideHustle.Assets.lobby",
-                    title: "Lobby",
-                    iconLabel: "Lobby");
+                    title: L10n.T("Lobby"),
+                    iconLabel: L10n.T("Lobby"));
 
                 _app.Orientation("landscape", "portrait")
                     .OnCall("lobby.state", _ => State())

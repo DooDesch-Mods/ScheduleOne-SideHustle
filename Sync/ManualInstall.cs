@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -64,7 +65,7 @@ namespace SideHustle.Sync
         /// <summary>The folders the checklist tells the player it is watching.</summary>
         internal static string WatchedFoldersLabel()
         {
-            var parts = new List<string> { "your Downloads folder" };
+            var parts = new List<string> { L10n.T("your Downloads folder") };
             if (VortexDownloadsDir() != null) parts.Add("Vortex downloads");
             parts.Add("the drop folder");
             return string.Join(", ", parts);
@@ -207,10 +208,10 @@ namespace SideHustle.Sync
             {
                 if (!IsAwaiting(e) || !ManualScan.NameLooksLike(fileName, e.Mod.Name, e.Mod.File)) continue;
                 string note = unreadableArchive
-                    ? $"'{shortName}': can't read this archive - extract it and drop the .dll in."
+                    ? L10n.T("'{0}': can't read this archive - extract it and drop the .dll in.", shortName)
                     : string.IsNullOrEmpty(e.Mod.Version)
-                        ? $"'{shortName}' doesn't match the host's file."
-                        : $"'{shortName}' is a different version - host needs {e.Mod.Version}.";
+                        ? L10n.T("'{0}' doesn't match the host's file.", shortName)
+                        : L10n.T("'{0}' is a different version - host needs {1}.", shortName, e.Mod.Version);
                 if (e.ManualNote != note) { e.ManualNote = note; NotesVersion++; }
             }
         }

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,7 +58,7 @@ namespace SideHustle.Menu
             /// Null keeps the headline as the title.</summary>
             internal string PageTitle;
             internal string PageSub;
-            internal string StatusText = "Starting...";
+            internal string StatusText = L10n.T("Starting...");
             internal float BarFraction;
             internal string BarTone = "";
             internal bool CanCancel;
@@ -104,12 +105,12 @@ namespace SideHustle.Menu
                         }
                         else if (!Done.Contains(key))
                         {
-                            SetRow(key, $">  {key}  -  {(row.Cached ? "from cache" : "starting...")}", Theme.AccentBorder);
-                            SetModel(key, row.Cached ? "from cache" : "starting...", "now");
+                            SetRow(key, $">  {key}  -  {(row.Cached ? L10n.T("from cache") : L10n.T("starting..."))}", Theme.AccentBorder);
+                            SetModel(key, row.Cached ? L10n.T("from cache") : L10n.T("starting..."), "now");
                         }
                     }
 
-                    SetStatus($"Downloading {Math.Min(pp.Done + 1, Math.Max(1, pp.Total))} of {Math.Max(1, pp.Total)}...");
+                    SetStatus(L10n.T("Downloading {0} of {1}...", Math.Min(pp.Done + 1, Math.Max(1, pp.Total)), Math.Max(1, pp.Total)));
                     UpdateBar();
                 }
                 catch (Exception e) { Fault("reporting progress", e); }
@@ -119,7 +120,7 @@ namespace SideHustle.Menu
             {
                 if (Terminal) return;
                 if (ActiveKey != null) MarkDone(ActiveKey);
-                SetStatus("Applying to the profile...");
+                SetStatus(L10n.T("Applying to the profile..."));
                 // Past the download phase there is nothing left to cancel (the token is only observed while
                 // downloading), so retire the button rather than let it show a misleading "Cancelling...".
                 CanCancel = false;
@@ -151,8 +152,8 @@ namespace SideHustle.Menu
                 {
                     if (ActiveKey != null && !Done.Contains(ActiveKey))
                     {
-                        SetRow(ActiveKey, $"-  {ActiveKey}  -  failed", Theme.DangerText);
-                        SetModel(ActiveKey, "failed", "bad");
+                        SetRow(ActiveKey, L10n.T("-  {0}  -  failed", ActiveKey), Theme.DangerText);
+                        SetModel(ActiveKey, L10n.T("failed"), "bad");
                     }
                     SetStatus(message);
                     BarTone = "bad";
@@ -164,8 +165,8 @@ namespace SideHustle.Menu
                     if (Footer == null) return;
                     if (CancelButton != null) UnityEngine.Object.Destroy(CancelButton.gameObject);
 
-                    Scaffold.FooterButton(Footer, "Back", Theme.Button, left: true, onClick: onBack);
-                    Scaffold.FooterButton(Footer, "Try again", Theme.Accent, left: false, onClick: onRetry);
+                    Scaffold.FooterButton(Footer, L10n.T("Back"), Theme.Button, left: true, onClick: onBack);
+                    Scaffold.FooterButton(Footer, L10n.T("Try again"), Theme.Accent, left: false, onClick: onRetry);
 
                     Interactions.PolishButtons(Footer);
                 }
@@ -177,8 +178,8 @@ namespace SideHustle.Menu
                 try
                 {
                     if (CancelButton != null) CancelButton.interactable = false;
-                    if (CancelLabel != null) CancelLabel.text = "Cancelling...";
-                    SetStatus("Cancelling...");
+                    if (CancelLabel != null) CancelLabel.text = L10n.T("Cancelling...");
+                    SetStatus(L10n.T("Cancelling..."));
                     Cancelling = true;
                 }
                 catch (Exception e) { Fault("showing the cancel state", e); }
@@ -202,7 +203,7 @@ namespace SideHustle.Menu
                     if (Footer == null) return;
                     if (CancelButton != null) UnityEngine.Object.Destroy(CancelButton.gameObject);
 
-                    Scaffold.FooterButton(Footer, "Back", Theme.Button, left: true, onClick: onBack);
+                    Scaffold.FooterButton(Footer, L10n.T("Back"), Theme.Button, left: true, onClick: onBack);
 
                     Interactions.PolishButtons(Footer);
                 }
@@ -230,8 +231,8 @@ namespace SideHustle.Menu
                 ActiveKey = key; ActiveBytes = 0;
                 if (Plan.ContainsKey(key) && !Done.Contains(key))
                 {
-                    SetRow(key, $">  {key}  -  starting...", Theme.AccentBorder);
-                    SetModel(key, "starting...", "now");
+                    SetRow(key, L10n.T(">  {0}  -  starting...", key), Theme.AccentBorder);
+                    SetModel(key, L10n.T("starting..."), "now");
                 }
             }
 
@@ -257,8 +258,8 @@ namespace SideHustle.Menu
             internal void SyncFailed(string key, string reason)
             {
                 if (Terminal) return;
-                SetRow(key, string.IsNullOrEmpty(reason) ? $"-  {key}  -  failed" : $"-  {key}  -  failed: {reason}", Theme.DangerText);
-                SetModel(key, string.IsNullOrEmpty(reason) ? "failed" : "failed: " + reason, "bad");
+                SetRow(key, string.IsNullOrEmpty(reason) ? L10n.T("-  {0}  -  failed", key) : L10n.T("-  {0}  -  failed: {1}", key, reason), Theme.DangerText);
+                SetModel(key, string.IsNullOrEmpty(reason) ? L10n.T("failed") : L10n.T("failed: {0}", reason), "bad");
                 if (string.Equals(key, ActiveKey, StringComparison.OrdinalIgnoreCase)) { ActiveKey = null; ActiveBytes = 0; }
             }
 
@@ -267,8 +268,8 @@ namespace SideHustle.Menu
                 if (!Done.Add(key)) return;
                 if (Plan.TryGetValue(key, out var row))
                 {
-                    SetRow(key, $"+  {key}  -  {(row.Cached ? "already cached" : "done")}", Theme.SuccessText);
-                    SetModel(key, row.Cached ? "already cached" : "done", "ok");
+                    SetRow(key, $"+  {key}  -  {(row.Cached ? L10n.T("already cached") : L10n.T("done"))}", Theme.SuccessText);
+                    SetModel(key, row.Cached ? L10n.T("already cached") : L10n.T("done"), "ok");
                 }
                 if (string.Equals(key, ActiveKey, StringComparison.OrdinalIgnoreCase)) { ActiveKey = null; ActiveBytes = 0; }
                 UpdateBar();
@@ -351,8 +352,8 @@ namespace SideHustle.Menu
                     TotalBytes += SizeOf(row);
                     Model[row.Key] = new RowModel
                     {
-                        State = row.Cached ? "already cached" : "queued",
-                        Sub = row.NameLooksMono ? "may be for the other game version" : "",
+                        State = row.Cached ? L10n.T("already cached") : L10n.T("queued"),
+                        Sub = row.NameLooksMono ? L10n.T("may be for the other game version") : "",
                         Tone = row.NameLooksMono ? "need" : "",
                     };
                 }
@@ -369,24 +370,24 @@ namespace SideHustle.Menu
                     // the download runs, so a habit cannot throw a half-fetched set away.
                     bool live = !Terminal && CanCancel && !Cancelling;
                     pv.Add(pv.Head(PageTitle, PageSub,
-                        live ? "Cancel" : Terminal && OnBack != null ? "Back" : null,
+                        live ? L10n.T("Cancel") : Terminal && OnBack != null ? L10n.T("Back") : null,
                         live ? OnCancel : Terminal ? OnBack : null,
-                        Cancelling ? pv.Btn("Cancelling...", null, "sm") : null));
+                        Cancelling ? pv.Btn(L10n.T("Cancelling..."), null, "sm") : null));
                     if (!Terminal) pv.Back = "";
                     if (!string.IsNullOrEmpty(Headline) && Headline != PageTitle) pv.Add(pv.Title(Headline));
                 }
                 else
                 {
                     Json cancel = CanCancel || Cancelling
-                        ? pv.Btn(Cancelling ? "Cancelling..." : "Cancel", Cancelling ? null : OnCancel, "sm", "close")
+                        ? pv.Btn(Cancelling ? L10n.T("Cancelling...") : L10n.T("Cancel"), Cancelling ? null : OnCancel, "sm", "close")
                         : null;
-                    pv.Add(pv.Head(Headline, $"{ReadyCount} of {Order.Count} ready",
-                        Terminal && OnBack != null ? "Back" : null, Terminal ? OnBack : null, cancel));
+                    pv.Add(pv.Head(Headline, L10n.T("{0} of {1} ready", ReadyCount, Order.Count),
+                        Terminal && OnBack != null ? L10n.T("Back") : null, Terminal ? OnBack : null, cancel));
                 }
                 pv.Add(pv.Progress(BarPercent, StatusText, BarTone));
                 pv.Add(pv.Scroll(PageRows(pv)));
                 if (Terminal && OnRetry != null)
-                    pv.Add(pv.Foot(null, null, new[] { pv.Btn("Try again", OnRetry, "go", "refresh") }));
+                    pv.Add(pv.Foot(null, null, new[] { pv.Btn(L10n.T("Try again"), OnRetry, "go", "refresh") }));
             }
 
             /// <summary>The screen without uGUI, for the hub page.</summary>
@@ -420,7 +421,7 @@ namespace SideHustle.Menu
             var trt = title.rectTransform; trt.anchorMin = new Vector2(0, 1); trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(0.5f, 1);
             trt.offsetMin = new Vector2(0, -30); trt.offsetMax = new Vector2(0, -4);
 
-            c.Status = UIFactory.Text("status", "Starting...", header.transform, Theme.Body, TextAnchor.UpperLeft);
+            c.Status = UIFactory.Text("status", L10n.T("Starting..."), header.transform, Theme.Body, TextAnchor.UpperLeft);
             c.Status.color = Theme.TextMuted; c.Status.raycastTarget = false;
             var srt = c.Status.rectTransform; srt.anchorMin = new Vector2(0, 1); srt.anchorMax = new Vector2(1, 1); srt.pivot = new Vector2(0.5f, 1);
             srt.offsetMin = new Vector2(0, -58); srt.offsetMax = new Vector2(0, -34);
@@ -438,7 +439,7 @@ namespace SideHustle.Menu
             // A Cancel that nothing listens to is a dead button. It is only built when the caller has something to stop.
             if (onCancel != null)
             {
-                var cancelBtn = Scaffold.FooterButton(page.Footer, "Cancel", Theme.Button, left: true,
+                var cancelBtn = Scaffold.FooterButton(page.Footer, L10n.T("Cancel"), Theme.Button, left: true,
                     onClick: () => { c.SetCancelling(); onCancel(); });
                 c.CancelButton = cancelBtn; c.CancelLabel = cancelBtn.GetComponentInChildren<Text>();
             }
@@ -447,9 +448,9 @@ namespace SideHustle.Menu
                 foreach (var row in plan)
                 {
                     c.Seed(new[] { row });
-                    string label = row.Cached ? $"=  {row.Key}  -  already cached" : $"·  {row.Key}  -  queued";
+                    string label = row.Cached ? L10n.T("=  {0}  -  already cached", row.Key) : L10n.T("·  {0}  -  queued", row.Key);
                     var color = row.Cached ? Theme.TextMuted : Theme.TextPrimary;
-                    if (row.NameLooksMono) { label += "  -  may be for the other game version"; color = Theme.WarningText; }
+                    if (row.NameLooksMono) { label += L10n.T("  -  may be for the other game version"); color = Theme.WarningText; }
                     c.Rows[row.Key] = NoteRow(content, label, color);
                 }
 
@@ -457,7 +458,7 @@ namespace SideHustle.Menu
                 foreach (var missing in unresolved)
                 {
                     c.Skipped.Add(missing);
-                    NoteRow(content, $"!  {missing}  -  skipped", Theme.WarningText);
+                    NoteRow(content, L10n.T("!  {0}  -  skipped", missing), Theme.WarningText);
                 }
 
             Interactions.PolishButtons(formHost);

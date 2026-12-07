@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -536,7 +537,7 @@ namespace SideHustle.Mods
                 {
                     // rmdir on a junction removes the link only. A failure leaves the link, and the check below then
                     // refuses to delete recursively.
-                    int code = RunCmd($"rmdir \"{dir}\"", out string detail);
+                    int code = RunCmd(string.Format("rmdir \"{0}\"", dir), out string detail);
                     if (code != 0) Core.Log?.Warning($"[modpolicy] could not remove the junction '{dir}' (exit {code}): {detail}");
                 }
 
@@ -684,7 +685,7 @@ namespace SideHustle.Mods
 
         private static bool MakeJunction(string link, string target)
         {
-            int code = RunCmd($"mklink /J \"{link}\" \"{target}\"", out string detail);
+            int code = RunCmd(string.Format("mklink /J \"{0}\" \"{1}\"", link, target), out string detail);
             bool ok = code == 0 && Directory.Exists(link);
             if (!ok) Core.Log?.Warning($"[modpolicy] mklink /J '{link}' -> '{target}' failed (exit {code}): {detail}");
             return ok;
@@ -692,7 +693,7 @@ namespace SideHustle.Mods
 
         private static bool MakeHardLink(string link, string target)
         {
-            int code = RunCmd($"mklink /H \"{link}\" \"{target}\"", out string detail);
+            int code = RunCmd(string.Format("mklink /H \"{0}\" \"{1}\"", link, target), out string detail);
             bool ok = code == 0 && File.Exists(link);
             // Expected across volumes and on non-NTFS: the caller copies instead.
             if (!ok) Core.Log?.Msg($"[modpolicy] mklink /H '{Path.GetFileName(link)}' failed (exit {code}): {detail}; copying instead.");

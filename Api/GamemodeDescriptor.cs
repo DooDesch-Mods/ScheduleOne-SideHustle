@@ -194,6 +194,12 @@ namespace SideHustle
         /// <see cref="API.Register"/>.</summary>
         internal System.Reflection.Assembly OwnerAssembly;
 
+        /// <summary>The display name in the player's language, from the registering mod's own translation tables.</summary>
+        internal string TName => DooDesch.Localization.L10n.TFor(OwnerAssembly, DisplayName ?? Id);
+
+        /// <summary>The description in the player's language, from the registering mod's own translation tables.</summary>
+        internal string TDesc => DooDesch.Localization.L10n.TFor(OwnerAssembly, Description);
+
         /// <summary>True when this descriptor can be launched in singleplayer.</summary>
         public bool AllowsSingleplayer => Support == GamemodeSupport.Singleplayer || Support == GamemodeSupport.Hybrid;
 

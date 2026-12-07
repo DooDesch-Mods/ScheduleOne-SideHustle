@@ -138,8 +138,8 @@ function blockers(s) {
   if (s.modlist === 'missing') {
     out.push({
       icon: 'modset',
-      line: 'Your mod list is not on the lobby. Joining fails for everyone.',
-      label: 'Publish again',
+      line: t('Your mod list is not on the lobby. Joining fails for everyone.'),
+      label: t('Publish again'),
       act: republish,
       can: true,
     });
@@ -147,27 +147,27 @@ function blockers(s) {
   if (s.members >= s.max) {
     out.push({
       icon: 'seats',
-      line: 'Full. Nobody else can get in.',
-      label: 'One more seat',
+      line: t('Full. Nobody else can get in.'),
+      label: t('One more seat'),
       act: () => bumpSeats(1),
       can: s.max < s.ceiling,
     });
   }
   if (!s.public) {
-    out.push({ icon: 'visibility', line: 'Friends only. Nobody can find this in the browser.', label: 'Make public', act: () => setVisibility(true), can: true });
+    out.push({ icon: 'visibility', line: t('Friends only. Nobody can find this in the browser.'), label: t('Make public'), act: () => setVisibility(true), can: true });
   }
   if (s.hasPassword) {
     out.push({
       icon: 'password',
-      line: s.password ? 'Password: ' + s.password : 'Password set.',
-      label: 'Remove', act: () => setPassword(''), can: true,
+      line: s.password ? t('Password: {0}', s.password) : t('Password set.'),
+      label: t('Remove'), act: () => setPassword(''), can: true,
     });
   }
   if (s.enforce && !s.gamemode) {
-    out.push({ icon: 'modset', line: 'They need your mod set first.', label: 'Make optional', act: () => setEnforce(false), can: true });
+    out.push({ icon: 'modset', line: t('They need your mod set first.'), label: t('Make optional'), act: () => setEnforce(false), can: true });
   }
   if (s.canPublish && !s.published) {
-    out.push({ icon: 'publish', line: 'Not listed anywhere.', label: 'Publish', act: togglePublish, can: true });
+    out.push({ icon: 'publish', line: t('Not listed anywhere.'), label: t('Publish'), act: togglePublish, can: true });
   }
   return out;
 }
@@ -179,8 +179,8 @@ function diagnosis(s) {
   if (found.length === 0) {
     strip.appendChild(icon('ok'));
     const text = el('div', 'diag-text');
-    text.appendChild(el('div', 'diag-line', 'Open. ' + s.members + ' of ' + s.max + ' seats taken.'));
-    text.appendChild(el('div', 'diag-more', 'Anyone can find this and join.'));
+    text.appendChild(el('div', 'diag-line', t('Open. {0} of {1} seats taken.', s.members, s.max)));
+    text.appendChild(el('div', 'diag-more', t('Anyone can find this and join.')));
     strip.appendChild(text);
     return strip;
   }
@@ -192,7 +192,7 @@ function diagnosis(s) {
   // The rest are counted, not listed: a strip that grows to five lines stops being the thing you read first.
   if (found.length > 1) {
     const rest = found.slice(1).map((b) => b.line.replace(/[.:].*$/, '')).join(', ');
-    text.appendChild(el('div', 'diag-more', 'Also: ' + rest.toLowerCase() + '.'));
+    text.appendChild(el('div', 'diag-more', t('Also: {0}.', rest.toLowerCase())));
   }
   strip.appendChild(text);
   if (first.can) strip.appendChild(button('btn go wide', first.label, null, first.act));
@@ -234,40 +234,40 @@ function commitSeats() {
   const got = parseInt(ask('lobby.setMax', String(want)), 10);
   // The exception to the toast-only rule above: the stepper is showing a number nobody accepted, so it has to go
   // back to the one Steam is handing out.
-  if (isNaN(got)) { say('Could not change the seats.', 'bad'); return; }
+  if (isNaN(got)) { say(t('Could not change the seats.'), 'bad'); return; }
   // Steam decides, not the page.
-  if (got !== want) say('Steam kept it at ' + got + '.', 'bad');
-  else say(got + ' seats.', 'ok');
+  if (got !== want) say(t('Steam kept it at {0}.', got), 'bad');
+  else say(t('{0} seats.', got), 'ok');
 }
 
 function setVisibility(pub) {
-  if (ask('lobby.setVisibility', pub ? 'pub' : 'priv') !== 'ok') { toast('Could not change who can find you.', 'bad'); return; }
-  say(pub ? 'Listed publicly.' : 'Friends only now.', 'ok');
+  if (ask('lobby.setVisibility', pub ? 'pub' : 'priv') !== 'ok') { toast(t('Could not change who can find you.'), 'bad'); return; }
+  say(pub ? t('Listed publicly.') : t('Friends only now.'), 'ok');
 }
 
 function setPassword(pw) {
-  if (ask('lobby.setPassword', pw) !== 'ok') { toast('Steam would not take the password. Try again in a moment.', 'bad'); return; }
-  say(pw.trim() ? 'Password set.' : 'Password removed.', 'ok');
+  if (ask('lobby.setPassword', pw) !== 'ok') { toast(t('Steam would not take the password. Try again in a moment.'), 'bad'); return; }
+  say(pw.trim() ? t('Password set.') : t('Password removed.'), 'ok');
 }
 
 function setEnforce(on) {
   const answer = ask('lobby.setEnforce', on ? '1' : '0');
-  if (answer === 'gamemode') { toast('A gamemode lobby always uses its own mods.', 'bad'); return; }
-  if (answer === 'nolist') { toast('This lobby has no mod list to check joiners against.', 'bad'); return; }
-  if (answer !== 'ok') { toast('Could not change the mod requirement.', 'bad'); return; }
-  say(on ? 'Mod set required. Unsynced players are removed.' : 'Mod set no longer required.', 'ok');
+  if (answer === 'gamemode') { toast(t('A gamemode lobby always uses its own mods.'), 'bad'); return; }
+  if (answer === 'nolist') { toast(t('This lobby has no mod list to check joiners against.'), 'bad'); return; }
+  if (answer !== 'ok') { toast(t('Could not change the mod requirement.'), 'bad'); return; }
+  say(on ? t('Mod set required. Unsynced players are removed.') : t('Mod set no longer required.'), 'ok');
 }
 
 function republish() {
-  if (ask('lobby.republish') !== 'ok') { toast('Could not put the mod list on the lobby.', 'bad'); return; }
-  say('Mod list published. Joining works again.', 'ok');
+  if (ask('lobby.republish') !== 'ok') { toast(t('Could not put the mod list on the lobby.'), 'bad'); return; }
+  say(t('Mod list published. Joining works again.'), 'ok');
 }
 
 function togglePublish() {
   const answer = ask('lobby.togglePublish');
-  if (answer === 'n/a') { toast('Side Hustle already lists this lobby.', 'bad'); return; }
-  if (answer !== '0' && answer !== '1') { toast('Could not change publishing.', 'bad'); return; }
-  say(answer === '1' ? 'Published.' : 'Withdrawn.', 'ok');
+  if (answer === 'n/a') { toast(t('Side Hustle already lists this lobby.'), 'bad'); return; }
+  if (answer !== '0' && answer !== '1') { toast(t('Could not change publishing.'), 'bad'); return; }
+  say(answer === '1' ? t('Published.') : t('Withdrawn.'), 'ok');
 }
 
 /* ---- host rows ---- */
@@ -284,7 +284,7 @@ function head(row, iconName, label, tail) {
 function seatsRow(s) {
   const shown = shownMax(s);
   const row = el('div', 'row');
-  head(row, 'seats', 'Seats', shown < s.members ? 'below the headcount' : 'up to ' + s.ceiling);
+  head(row, 'seats', t('Seats'), shown < s.members ? t('below the headcount') : t('up to {0}', s.ceiling));
   const line = el('div', 'seatline');
   const stepper = el('div', 'stepper');
   // Handed to bumpSeats so a click can move the digit without a full rebuild, which is what makes holding the
@@ -301,21 +301,21 @@ function seatsRow(s) {
 
 function passwordRow(s) {
   const row = el('div', 'row');
-  head(row, s.hasPassword ? 'password' : 'password-off', 'Join password', s.hasPassword ? 'Set' : 'Open');
+  head(row, s.hasPassword ? 'password' : 'password-off', t('Join password'), s.hasPassword ? t('Set') : t('Open'));
   // Said plainly, because the alternative is a host who thinks this locks the door.
   // Only while a password actually exists. With none set there is nothing to be wrong about, and the line is
   // exactly the 18px that pushes this column past the screen - so the common case fits without scrolling and
   // the case that needs the warning pays for it.
-  if (s.hasPassword) row.appendChild(el('div', 'hint warn', 'Only checked in the Side Hustle browser.'));
+  if (s.hasPassword) row.appendChild(el('div', 'hint warn', t('Only checked in the Side Hustle browser.')));
 
   const control = el('div', 'control');
   const field = el('input', 'field');
   field.setAttribute('maxlength', '32');
-  field.setAttribute('placeholder', s.hasPassword && !s.password ? 'Set password' : 'No password');
+  field.setAttribute('placeholder', s.hasPassword && !s.password ? t('Set password') : t('No password'));
   field.value = s.password || '';
   field.addEventListener('keydown', (e) => { if (e.key === 'Enter') setPassword(field.value); });
   control.appendChild(field);
-  control.appendChild(button('btn', 'Save', null, () => setPassword(field.value)));
+  control.appendChild(button('btn', t('Save'), null, () => setPassword(field.value)));
   if (s.hasPassword) control.appendChild(button('btn bad icon-only', null, 'close', () => setPassword('')));
   row.appendChild(control);
   return row;
@@ -323,20 +323,20 @@ function passwordRow(s) {
 
 function visibilityRow(s) {
   const row = el('div', 'row');
-  head(row, 'visibility', 'Who can find you', s.public ? 'Anyone' : 'Invite only');
+  head(row, 'visibility', t('Who can find you'), s.public ? t('Anyone') : t('Invite only'));
   const toggle = el('div', 'toggle');
-  toggle.appendChild(button(s.public ? 'half on' : 'half', 'Public', null, () => { if (!s.public) setVisibility(true); }));
-  toggle.appendChild(button(!s.public ? 'half on' : 'half', 'Friends', null, () => { if (s.public) setVisibility(false); }));
+  toggle.appendChild(button(s.public ? 'half on' : 'half', t('Public'), null, () => { if (!s.public) setVisibility(true); }));
+  toggle.appendChild(button(!s.public ? 'half on' : 'half', t('Friends'), null, () => { if (s.public) setVisibility(false); }));
   row.appendChild(toggle);
   return row;
 }
 
 function enforceRow(s) {
   const row = el('div', 'row');
-  head(row, 'modset', 'Require my mod set', s.enforce ? 'Required' : 'Optional');
+  head(row, 'modset', t('Require my mod set'), s.enforce ? t('Required') : t('Optional'));
   const toggle = el('div', 'toggle');
-  toggle.appendChild(button(s.enforce ? 'half on' : 'half', 'Required', null, () => { if (!s.enforce) setEnforce(true); }));
-  toggle.appendChild(button(!s.enforce ? 'half on' : 'half', 'Optional', null, () => { if (s.enforce) setEnforce(false); }));
+  toggle.appendChild(button(s.enforce ? 'half on' : 'half', t('Required'), null, () => { if (!s.enforce) setEnforce(true); }));
+  toggle.appendChild(button(!s.enforce ? 'half on' : 'half', t('Optional'), null, () => { if (s.enforce) setEnforce(false); }));
   row.appendChild(toggle);
   return row;
 }
@@ -344,7 +344,7 @@ function enforceRow(s) {
 /* The invite is stored as a bare code; the field shows the full link so what gets pasted is what gets read. */
 function discordRow(s) {
   const row = el('div', 'row');
-  head(row, 'chat', 'Discord invite', s.discord ? 'Shown' : 'Optional');
+  head(row, 'chat', t('Discord invite'), s.discord ? t('Shown') : t('Optional'));
   const control = el('div', 'control');
   const field = el('input', 'field');
   field.setAttribute('maxlength', '80');
@@ -352,77 +352,77 @@ function discordRow(s) {
   field.value = s.discord ? 'discord.gg/' + s.discord : '';
   const save = () => {
     const answer = ask('lobby.setDiscord', field.value);
-    if (answer === 'invalid') { toast('Not a Discord invite.', 'bad'); return; }
-    if (answer !== 'ok') { toast('Steam would not take the invite. Try again in a moment.', 'bad'); return; }
-    say(field.value.trim() ? 'Invite shown with your lobby.' : 'Invite removed.', 'ok');
+    if (answer === 'invalid') { toast(t('Not a Discord invite.'), 'bad'); return; }
+    if (answer !== 'ok') { toast(t('Steam would not take the invite. Try again in a moment.'), 'bad'); return; }
+    say(field.value.trim() ? t('Invite shown with your lobby.') : t('Invite removed.'), 'ok');
   };
   field.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
   control.appendChild(field);
-  control.appendChild(button('btn', 'Save', null, save));
+  control.appendChild(button('btn', t('Save'), null, save));
   if (s.discord) control.appendChild(button('btn bad icon-only', null, 'close', () => { field.value = ''; save(); }));
   row.appendChild(control);
   return row;
 }
 
 function openDiscord() {
-  if (ask('lobby.openDiscord') !== 'ok') { toast('Could not open the invite.', 'bad'); return; }
-  toast('Opening Discord.', 'ok');
+  if (ask('lobby.openDiscord') !== 'ok') { toast(t('Could not open the invite.'), 'bad'); return; }
+  toast(t('Opening Discord.'), 'ok');
 }
 
 function openModeDiscord() {
-  if (ask('lobby.openModeDiscord') !== 'ok') { toast('Could not open the invite.', 'bad'); return; }
-  toast('Opening Discord.', 'ok');
+  if (ask('lobby.openModeDiscord') !== 'ok') { toast(t('Could not open the invite.'), 'bad'); return; }
+  toast(t('Opening Discord.'), 'ok');
 }
 
 /* The gamemode's own Discord, set by its author. Shown to the host and to every guest alike. */
 function modeDiscordRow(s) {
   const row = el('div', 'row');
-  head(row, 'chat', 'Gamemode Discord');
+  head(row, 'chat', t('Gamemode Discord'));
   const control = el('div', 'control');
   control.appendChild(el('div', 'fact-val', 'discord.gg/' + s.modeDiscord));
-  control.appendChild(button('btn', 'Open', null, openModeDiscord));
+  control.appendChild(button('btn', t('Open'), null, openModeDiscord));
   row.appendChild(control);
   return row;
 }
 
 function publishRow(s) {
   const row = el('div', 'row');
-  const h = head(row, 'publish', 'Publish this lobby');
+  const h = head(row, 'publish', t('Publish this lobby'));
   const st = el('div', 'state');
   st.appendChild(el('div', s.published ? 'dot live' : 'dot'));
-  st.appendChild(el('div', s.published ? 'state-text live' : 'state-text', s.published ? 'Listed' : 'Not listed'));
+  st.appendChild(el('div', s.published ? 'state-text live' : 'state-text', s.published ? t('Listed') : t('Not listed')));
   h.appendChild(st);
 
   // The switch only applies to a co-op lobby Side Hustle did not start. Hosting a Side Hustle session, publishing
   // over it would rewrite the name, seats, visibility and join manifest with vanilla values, so the mod refuses -
   // and a button that answers "could not" is worse than no button. Say why instead.
   if (!s.canPublish) {
-    row.appendChild(el('div', 'hint', 'Side Hustle already lists this lobby.'));
+    row.appendChild(el('div', 'hint', t('Side Hustle already lists this lobby.')));
     return row;
   }
 
-  row.appendChild(button('btn wide', s.published ? 'Unpublish' : 'Publish', null, togglePublish));
+  row.appendChild(button('btn wide', s.published ? t('Unpublish') : t('Publish'), null, togglePublish));
   return row;
 }
 
 function nameRow(s) {
   const row = el('div', 'row');
-  head(row, 'name', 'Lobby name', 'browser card');
+  head(row, 'name', t('Lobby name'), t('browser card'));
   const control = el('div', 'control');
   const field = el('input', 'field');
   field.setAttribute('maxlength', '48');
-  field.setAttribute('placeholder', 'Lobby name');
+  field.setAttribute('placeholder', t('Lobby name'));
   field.value = s.name || '';
   const save = () => {
     if (ask('lobby.setName', field.value) !== 'ok') {
-      toast('Steam would not take the name. Try again in a moment.', 'bad');
+      toast(t('Steam would not take the name. Try again in a moment.'), 'bad');
       return;
     }
-    say('Name changed.', 'ok');
+    say(t('Name changed.'), 'ok');
   };
   field.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
   control.appendChild(field);
-  control.appendChild(button('btn', 'Save', null, save));
+  control.appendChild(button('btn', t('Save'), null, save));
   row.appendChild(control);
   return row;
 }
@@ -459,19 +459,19 @@ function fact(list, iconName, key, value, kind) {
 function renderSession(body, s) {
   const wrap = el('div', 'one');
   const facts = el('div', 'facts');
-  fact(facts, 'name', 'Host', s.hostName || 'Unknown');
-  fact(facts, 'seats', 'Seats taken', s.members + ' of ' + s.max, s.members >= s.max ? 'warn' : null);
-  fact(facts, 'visibility', 'Listed', s.public ? 'Public' : 'Friends only', s.public ? 'live' : null);
-  fact(facts, 'password', 'Password', s.hasPassword ? 'Required' : 'None');
-  if (!s.gamemode) fact(facts, 'modset', 'Host mod set', s.enforce ? 'Required' : 'Optional', s.enforce ? 'warn' : null);
-  if (s.otherVersion) fact(facts, 'publish', 'Game version', 'Different', 'warn');
+  fact(facts, 'name', t('Host'), s.hostName || t('Unknown'));
+  fact(facts, 'seats', t('Seats taken'), t('{0} of {1}', s.members, s.max), s.members >= s.max ? 'warn' : null);
+  fact(facts, 'visibility', t('Listed'), s.public ? t('Public') : t('Friends only'), s.public ? 'live' : null);
+  fact(facts, 'password', t('Password'), s.hasPassword ? t('Required') : t('None'));
+  if (!s.gamemode) fact(facts, 'modset', t('Host mod set'), s.enforce ? t('Required') : t('Optional'), s.enforce ? 'warn' : null);
+  if (s.otherVersion) fact(facts, 'publish', t('Game version'), t('Different'), 'warn');
   if (s.discord) {
-    fact(facts, 'chat', 'Discord', 'discord.gg/' + s.discord);
-    facts.appendChild(button('btn wide', 'Open', null, openDiscord));
+    fact(facts, 'chat', t('Discord'), 'discord.gg/' + s.discord);
+    facts.appendChild(button('btn wide', t('Open'), null, openDiscord));
   }
   if (s.modeDiscord) {
-    fact(facts, 'chat', 'Gamemode Discord', 'discord.gg/' + s.modeDiscord);
-    facts.appendChild(button('btn wide', 'Open', null, openModeDiscord));
+    fact(facts, 'chat', t('Gamemode Discord'), 'discord.gg/' + s.modeDiscord);
+    facts.appendChild(button('btn wide', t('Open'), null, openModeDiscord));
   }
   wrap.appendChild(facts);
   body.appendChild(wrap);
@@ -484,14 +484,14 @@ function renderPlayers(body) {
   if (raw) { try { people = JSON.parse(raw); } catch (e) { console.error('unreadable roster:', e.message); } }
 
   if (people.length === 0) {
-    body.appendChild(emptyState('players', 'Nobody here yet', 'Players show up here when they join.'));
+    body.appendChild(emptyState('players', t('Nobody here yet'), t('Players show up here when they join.')));
     return;
   }
   for (const p of people) {
     const person = el('div', p.self ? 'person me' : 'person');
-    person.appendChild(el('div', 'person-name', p.name + (p.self ? '  (you)' : '')));
-    if (p.host) person.appendChild(el('div', 'tag host', 'HOST'));
-    if (p.friend) person.appendChild(el('div', 'tag friend', 'FRIEND'));
+    person.appendChild(el('div', 'person-name', (p.self ? t('{0}  (you)', p.name) : p.name)));
+    if (p.host) person.appendChild(el('div', 'tag host', t('HOST')));
+    if (p.friend) person.appendChild(el('div', 'tag friend', t('FRIEND')));
     wrap.appendChild(person);
   }
   body.appendChild(wrap);
@@ -517,11 +517,11 @@ function mutedBlock() {
   if (muted.length === 0) return null;
 
   const box = el('div', 'mutedbox');
-  box.appendChild(el('div', 'mutedhead', muted.length === 1 ? '1 person muted' : muted.length + ' people muted'));
+  box.appendChild(el('div', 'mutedhead', muted.length === 1 ? t('1 person muted') : t('{0} people muted', muted.length)));
   for (const m of muted) {
     const row = el('div', 'mutedrow');
     row.appendChild(el('div', 'mutedname', m.name));
-    row.appendChild(button('btn small', 'Unmute', null, () => { ask('chat.unmute', m.id); render(); }));
+    row.appendChild(button('btn small', t('Unmute'), null, () => { ask('chat.unmute', m.id); render(); }));
     box.appendChild(row);
   }
   return box;
@@ -539,7 +539,7 @@ function composeInput() {
   if (composeField) return composeField;
   composeField = el('input', 'field');
   composeField.setAttribute('maxlength', '240');
-  composeField.setAttribute('placeholder', 'Write a reply');
+  composeField.setAttribute('placeholder', t('Write a reply'));
   // No data-typing. A field that takes the caret back on its own holds GameInput.IsTyping for as long as the Chat
   // tab is open, and the game then ignores Escape, right-click and the phone key: the player is shut in the app.
   // Without it the field holds the keyboard only after a click (and after a send), and Escape lets go of it first.
@@ -553,10 +553,10 @@ function renderChat(body) {
 
   if (threads.length === 0) {
     const wrap = el('div', 'one');
-    wrap.appendChild(emptyState('chat', 'Nobody has messaged you',
+    wrap.appendChild(emptyState('chat', t('Nobody has messaged you'),
       ask('chat.accepting') === '1'
-        ? 'Someone who finds your lobby but cannot get in can message you. It lands here.'
-        : 'You have messages from strangers switched off, so nothing reaches you here.'));
+        ? t('Someone who finds your lobby but cannot get in can message you. It lands here.')
+        : t('You have messages from strangers switched off, so nothing reaches you here.')));
     const mutedEmpty = mutedBlock();
     if (mutedEmpty) wrap.appendChild(mutedEmpty);
     wrap.appendChild(acceptingRow());
@@ -596,18 +596,18 @@ function renderChat(body) {
   const chead = el('div', 'chathead');
   chead.appendChild(el('div', 'chathead-name', openName));
   if (muteArmed === openThread) {
-    chead.appendChild(button('btn bad', 'Block them?', 'mute', () => {
+    chead.appendChild(button('btn bad', t('Block them?'), 'mute', () => {
       ask('chat.mute', openThread);
       openThread = null;
       muteArmed = null;
-      say('Blocked. They cannot reach you again.', 'ok');
+      say(t('Blocked. They cannot reach you again.'), 'ok');
     }));
-    chead.appendChild(button('btn', 'Keep', null, () => { muteArmed = null; render(); }));
+    chead.appendChild(button('btn', t('Keep'), null, () => { muteArmed = null; render(); }));
   } else {
     const mute = button('btn icon-only', null, 'mute', () => { muteArmed = openThread; render(); });
     // A real hover tooltip - the page hears mouseenter/mouseleave since Sideload 1.11. :hover alone could only
     // repaint the icon, never put a label next to it.
-    tip(mute, 'Block them from messaging you');
+    tip(mute, t('Block them from messaging you'));
     chead.appendChild(mute);
   }
   pane.appendChild(chead);
@@ -634,7 +634,7 @@ function renderChat(body) {
     const text = field.value.trim();
     if (!text) return;
     // id and text on two lines - the wire format the mod's SendChat expects.
-    if (ask('chat.send', openThread + String.fromCharCode(10) + text) !== 'ok') { say('Could not send that.', 'bad'); return; }
+    if (ask('chat.send', openThread + String.fromCharCode(10) + text) !== 'ok') { say(t('Could not send that.'), 'bad'); return; }
     field.value = '';
     render();
     // Give the caret back. Sending is one message in a conversation, not the end of one, and having to click into
@@ -655,10 +655,10 @@ function renderChat(body) {
 function acceptingRow() {
   const on = ask('chat.accepting') === '1';
   const row = el('div', 'row');
-  head(row, 'chat', 'Let strangers message me', on ? 'On' : 'Off');
+  head(row, 'chat', t('Let strangers message me'), on ? t('On') : t('Off'));
   const toggle = el('div', 'toggle');
-  toggle.appendChild(button(on ? 'half on' : 'half', 'On', null, () => { if (!on) { ask('chat.accepting', '1'); say('Strangers can reach you.', 'ok'); } }));
-  toggle.appendChild(button(!on ? 'half on' : 'half', 'Off', null, () => { if (on) { ask('chat.accepting', '0'); say('Strangers are refused.', 'ok'); } }));
+  toggle.appendChild(button(on ? 'half on' : 'half', t('On'), null, () => { if (!on) { ask('chat.accepting', '1'); say(t('Strangers can reach you.'), 'ok'); } }));
+  toggle.appendChild(button(!on ? 'half on' : 'half', t('Off'), null, () => { if (on) { ask('chat.accepting', '0'); say(t('Strangers are refused.'), 'ok'); } }));
   row.appendChild(toggle);
   return row;
 }
@@ -680,10 +680,10 @@ function emptyState(iconName, title, line) {
  * notification, both of which lead to a screen with no way through to what they are about. So the conversation stays
  * reachable whenever there is one, or anyone to unmute. */
 function tabsFor(s) {
-  const home = { id: 'lobby', label: 'Lobby', icon: 'lobby' };
-  const chat = { id: 'chat', label: 'Chat', icon: 'chat' };
+  const home = { id: 'lobby', label: t('Lobby'), icon: 'lobby' };
+  const chat = { id: 'chat', label: t('Chat'), icon: 'chat' };
   if (!s.inLobby) return s.hasChat ? [home, chat] : [home];
-  return [home, chat, { id: 'players', label: 'Players', icon: 'players' }];
+  return [home, chat, { id: 'players', label: t('Players'), icon: 'players' }];
 }
 
 function render() {
@@ -697,9 +697,9 @@ function render() {
   body.replaceChildren();
   tabsEl.replaceChildren();
 
-  $('sub').textContent = !s.inLobby ? 'Not in a lobby'
-    : s.host ? (s.public ? 'Hosting, public' : 'Hosting, friends only')
-    : 'In ' + (s.hostName ? s.hostName + "'s" : 'someone else\'s') + ' lobby';
+  $('sub').textContent = !s.inLobby ? t('Not in a lobby')
+    : s.host ? (s.public ? t('Hosting, public') : t('Hosting, friends only'))
+    : (s.hostName ? t("In {0}'s lobby", s.hostName) : t("In someone else's lobby"));
 
   const seatsEl = $('seats');
   seatsEl.replaceChildren();
@@ -730,8 +730,8 @@ function render() {
 
   if (tab === 'chat') renderChat(body);
   else if (!s.inLobby) {
-    body.appendChild(emptyState('lobby', 'No lobby running',
-      'Host or join a lobby from the Side Hustle menu.'));
+    body.appendChild(emptyState('lobby', t('No lobby running'),
+      t('Host or join a lobby from the Side Hustle menu.')));
   }
   else if (tab === 'players') renderPlayers(body);
   else if (s.host) renderLobby(body, s);
@@ -770,3 +770,5 @@ s1.on('lobby.changed', render);
 
 openUnread();
 render();
+
+window.addEventListener('languagechange', render);

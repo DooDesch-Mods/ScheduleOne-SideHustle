@@ -20,6 +20,16 @@
     <None Remove="Examples/**" />
   </ItemGroup>
 
+  <!-- Shared gettext-style localization (DooDesch.Localization.L10n): linked source plus the embedded
+       Localization/<code>.json tables. MUST come after the Workspace Remove above. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/L10n.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/L10n.props')" />
+
+  <!-- The shared FullHouse engine (imported below) translates its lobby title and setting text through L10n when this is set. -->
+  <PropertyGroup Condition="'$(DooDeschL10nImported)' == 'true'">
+    <DefineConstants>$(DefineConstants);FULLHOUSE_L10N</DefineConstants>
+  </PropertyGroup>
+
   <!-- Generates DooDesch.ModVersion.Current from this project's own version property, so MelonInfo carries the
        released version and cannot drift out of it. MUST come after the Workspace Remove so CI keeps the file. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props')" />
@@ -175,6 +185,23 @@
     <!-- Lucide glyphs of the hub's sub-screens; the glob above does not reach into subfolders. -->
     <EmbeddedResource Include="Assets/hub/icons/*.png">
       <LogicalName>SideHustle.Assets.hub.icons.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- Translations of the four page bundles: Assets/<app>/Localization/<code>.json. Subfolders are not covered by the
+       Assets/<app>/* globs above, so each app gets its own entry. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/lobby/Localization/*.json">
+      <LogicalName>SideHustle.Assets.lobby.Localization.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/chat/Localization/*.json">
+      <LogicalName>SideHustle.Assets.chat.Localization.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/menu/Localization/*.json">
+      <LogicalName>SideHustle.Assets.menu.Localization.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/hub/Localization/*.json">
+      <LogicalName>SideHustle.Assets.hub.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

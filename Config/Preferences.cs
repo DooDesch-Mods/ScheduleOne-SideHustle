@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -55,85 +56,74 @@ namespace SideHustle.Config
         {
             if (_category != null) return;
 
-            _category = MelonPreferences.CreateCategory(CategoryId, "Side Hustle (Gamemode Hub)");
+            _category = MelonPreferences.CreateCategory(CategoryId, L10n.T("Side Hustle (Gamemode Hub)"));
 
-            _enabled = _category.CreateEntry("Enabled", true, "Show the Side Hustle menu entry",
-                "When ON, Side Hustle adds its entry to the main menu and lists installed gamemodes. " +
-                "Turn OFF to hide it without uninstalling. Requires returning to the main menu to take effect.");
+            _enabled = _category.CreateEntry("Enabled", true, L10n.T("Show the Side Hustle menu entry"),
+                L10n.T("When ON, Side Hustle adds its entry to the main menu and lists installed gamemodes. Turn OFF to hide it without uninstalling. Requires returning to the main menu to take effect."));
 
-            _showUninstalled = _category.CreateEntry("ShowUninstalledGamemodes", true, "Show gamemodes you don't have",
-                "When ON, the Side Hustle menu also lists gamemodes you do not have: released DooDesch gamemodes and " +
-                "any with live public lobbies, most played first. Turn OFF to show only installed gamemodes.");
+            _showUninstalled = _category.CreateEntry("ShowUninstalledGamemodes", true, L10n.T("Show gamemodes you don't have"),
+                L10n.T("When ON, the Side Hustle menu also lists gamemodes you do not have: released DooDesch gamemodes and any with live public lobbies, most played first. Turn OFF to show only installed gamemodes."));
 
-            _askHostOnContinue = _category.CreateEntry("AskHostOnContinue", true, "Ask to host publicly on Continue",
-                "When ON, clicking Continue or a save slot asks whether to open it as a public Side Hustle lobby. " +
-                "Turn OFF to always just play the save.");
+            _askHostOnContinue = _category.CreateEntry("AskHostOnContinue", true, L10n.T("Ask to host publicly on Continue"),
+                L10n.T("When ON, clicking Continue or a save slot asks whether to open it as a public Side Hustle lobby. Turn OFF to always just play the save."));
 
-            _hubSizePercent = _category.CreateEntry("HubSizePercent", 100, "Hub size (percent)",
-                "How large the Side Hustle hub draws in the main menu: 100, 90 or 80. Text and buttons scale with it.");
-            _hubFolded = _category.CreateEntry("HubFolded", false, "Hub folded away",
-                "When ON, the main menu starts with the hub folded away. The grip on the right screen edge sets this.");
+            _hubSizePercent = _category.CreateEntry("HubSizePercent", 100, L10n.T("Hub size (percent)"),
+                L10n.T("How large the Side Hustle hub draws in the main menu: 100, 90 or 80. Text and buttons scale with it."));
+            _hubFolded = _category.CreateEntry("HubFolded", false, L10n.T("Hub folded away"),
+                L10n.T("When ON, the main menu starts with the hub folded away. The grip on the right screen edge sets this."));
 
             _acceptStrangerMessages = _category.CreateEntry("AcceptStrangerMessages", true,
-                "Let strangers message you",
-                "When ON, anyone looking at your published lobby can send you a short message, and it appears in " +
-                "the Lobby app on your phone. Turn OFF to refuse them silently.");
+                L10n.T("Let strangers message you"),
+                L10n.T("When ON, anyone looking at your published lobby can send you a short message, and it appears in the Lobby app on your phone. Turn OFF to refuse them silently."));
 
-            _sharePlayCounts = _category.CreateEntry("SharePlayCounts", true, "Share play counts",
-                "When ON, starting a gamemode as host or solo tells the Side Hustle server which gamemode it was. " +
-                "Nothing else is sent: no Steam id, no name. The counts order the gamemodes you do not have yet.");
+            _sharePlayCounts = _category.CreateEntry("SharePlayCounts", true, L10n.T("Share play counts"),
+                L10n.T("When ON, starting a gamemode as host or solo tells the Side Hustle server which gamemode it was. Nothing else is sent: no Steam id, no name. The counts order the gamemodes you do not have yet."));
 
-            _menuPanel = _category.CreateEntry("MenuStatePanel", true, "Show the info column in the main menu",
-                "When ON, a column down the right of the main menu says which mod set the game booted with, how " +
-                "many published sessions are taking players right now, and whether anyone messaged you. Needs " +
-                "Sideload 1.13.0 or newer; older versions simply show nothing.");
+            _menuPanel = _category.CreateEntry("MenuStatePanel", true, L10n.T("Show the info column in the main menu"),
+                L10n.T("When ON, a column down the right of the main menu says which mod set the game booted with, how many published sessions are taking players right now, and whether anyone messaged you. Needs Sideload 1.13.0 or newer; older versions simply show nothing."));
 
-            _joinChatPanel = _category.CreateEntry("JoinChatPanel", true, "Show the chat column while joining",
-                "When ON, the screens you pass through while joining a session carry a chat column on the right, so " +
-                "you can ask the host about a mod you cannot download and read their answer. Only " +
-                "appears when that host allows messages. Needs Sideload 1.13.0 or newer.");
+            _joinChatPanel = _category.CreateEntry("JoinChatPanel", true, L10n.T("Show the chat column while joining"),
+                L10n.T("When ON, the screens you pass through while joining a session carry a chat column on the right, so you can ask the host about a mod you cannot download and read their answer. Only appears when that host allows messages. Needs Sideload 1.13.0 or newer."));
 
-            _recent = _category.CreateEntry("RecentlyPlayed", "", "Recently played gamemodes",
-                "Internal: a list of recently launched gamemode ids so the hub can list them first. Managed automatically.");
+            _recent = _category.CreateEntry("RecentlyPlayed", "", L10n.T("Recently played gamemodes"),
+                L10n.T("Internal: a list of recently launched gamemode ids so the hub can list them first. Managed automatically."));
 
-            _modNameMap = _category.CreateEntry("ModNameMap", "", "Mod name map (internal)",
-                "Internal: a mod name to DLL file map so the mod-policy feature can resolve disabled mods. Managed automatically.");
-            _pendingContinue = _category.CreateEntry("PendingContinue", "", "Pending gamemode (internal)",
-                "Internal: a gamemode id to auto-continue into after a mod-policy restart. Managed automatically.");
-            _restoreOps = _category.CreateEntry("RestoreModOps", "", "Restore mod ops (legacy, internal)",
-                "Internal: legacy field from an older mod-policy mechanism. No longer used; cleared automatically.");
-            _activeAltBase = _category.CreateEntry("ActiveAltBase", "", "Active gamemode profile (internal)",
-                "Internal: the temporary profile folder a mod-policy gamemode is running from, so it can be cleaned up. Managed automatically.");
-            _activeGamemodeId = _category.CreateEntry("ActiveGamemodeId", "", "Active gamemode (internal)",
-                "Internal: the id of the gamemode whose profile is currently running, so the main menu can offer it directly. Managed automatically.");
-            _pendingHostOptions = _category.CreateEntry("PendingHostOptions", "", "Pending host options (internal)",
-                "Internal: the host's chosen lobby options to apply after a mod-policy restart, so it hosts directly. Managed automatically.");
-            _pendingVanillaJoin = _category.CreateEntry("PendingVanillaJoin", "", "Pending vanilla join (internal)",
-                "Internal: the lobby to auto-rejoin after a mod-sync restart (only ever present in a profile's cloned config). Managed automatically.");
-            _pendingGamemodeJoin = _category.CreateEntry("PendingGamemodeJoin", "", "Pending gamemode join (internal)",
-                "Internal: the gamemode lobby to join after installing that gamemode's mods (only ever present in a profile's cloned config). Managed automatically.");
+            _modNameMap = _category.CreateEntry("ModNameMap", "", L10n.T("Mod name map (internal)"),
+                L10n.T("Internal: a mod name to DLL file map so the mod-policy feature can resolve disabled mods. Managed automatically."));
+            _pendingContinue = _category.CreateEntry("PendingContinue", "", L10n.T("Pending gamemode (internal)"),
+                L10n.T("Internal: a gamemode id to auto-continue into after a mod-policy restart. Managed automatically."));
+            _restoreOps = _category.CreateEntry("RestoreModOps", "", L10n.T("Restore mod ops (legacy, internal)"),
+                L10n.T("Internal: legacy field from an older mod-policy mechanism. No longer used; cleared automatically."));
+            _activeAltBase = _category.CreateEntry("ActiveAltBase", "", L10n.T("Active gamemode profile (internal)"),
+                L10n.T("Internal: the temporary profile folder a mod-policy gamemode is running from, so it can be cleaned up. Managed automatically."));
+            _activeGamemodeId = _category.CreateEntry("ActiveGamemodeId", "", L10n.T("Active gamemode (internal)"),
+                L10n.T("Internal: the id of the gamemode whose profile is currently running, so the main menu can offer it directly. Managed automatically."));
+            _pendingHostOptions = _category.CreateEntry("PendingHostOptions", "", L10n.T("Pending host options (internal)"),
+                L10n.T("Internal: the host's chosen lobby options to apply after a mod-policy restart, so it hosts directly. Managed automatically."));
+            _pendingVanillaJoin = _category.CreateEntry("PendingVanillaJoin", "", L10n.T("Pending vanilla join (internal)"),
+                L10n.T("Internal: the lobby to auto-rejoin after a mod-sync restart (only ever present in a profile's cloned config). Managed automatically."));
+            _pendingGamemodeJoin = _category.CreateEntry("PendingGamemodeJoin", "", L10n.T("Pending gamemode join (internal)"),
+                L10n.T("Internal: the gamemode lobby to join after installing that gamemode's mods (only ever present in a profile's cloned config). Managed automatically."));
 
-            _lastSessionError = _category.CreateEntry("LastSessionError", "", "Last session error (internal)",
-                "Internal: why the last session ended badly, shown once in the menu and cleared when acknowledged. Persisted because half the ways a session dies end in a restart. Managed automatically.");
+            _lastSessionError = _category.CreateEntry("LastSessionError", "", L10n.T("Last session error (internal)"),
+                L10n.T("Internal: why the last session ended badly, shown once in the menu and cleared when acknowledged. Persisted because half the ways a session dies end in a restart. Managed automatically."));
 
-            _hostConfigs = _category.CreateEntry("HostConfigs", "", "Remembered host settings (internal)",
-                "Internal: the player count, visibility, lobby name and mod requirement last used for each gamemode and for " +
-                "vanilla co-op, so the host form starts filled in. Passwords are never stored. Managed automatically.");
-            _lastModes = _category.CreateEntry("LastModes", "", "Last chosen mode per gamemode (internal)",
-                "Internal: whether each gamemode was last played solo or in a lobby, so a solo player starts it with one click. Managed automatically.");
+            _hostConfigs = _category.CreateEntry("HostConfigs", "", L10n.T("Remembered host settings (internal)"),
+                L10n.T("Internal: the player count, visibility, lobby name and mod requirement last used for each gamemode and for vanilla co-op, so the host form starts filled in. Passwords are never stored. Managed automatically."));
+            _lastModes = _category.CreateEntry("LastModes", "", L10n.T("Last chosen mode per gamemode (internal)"),
+                L10n.T("Internal: whether each gamemode was last played solo or in a lobby, so a solo player starts it with one click. Managed automatically."));
 
-            _browserHideFull = _category.CreateEntry("BrowserHideFull", false, "Lobby browser: hide full lobbies",
-                "Internal: the lobby browser's Hide full switch. Managed automatically.");
-            _browserHideLocked = _category.CreateEntry("BrowserHideLocked", false, "Lobby browser: hide locked lobbies",
-                "Internal: the lobby browser's Hide locked switch. Managed automatically.");
-            _browserHideOtherVersion = _category.CreateEntry("BrowserHideOtherVersion", false, "Lobby browser: hide other game versions",
-                "Internal: the lobby browser's Hide other game version switch. Managed automatically.");
-            _browserSortByName = _category.CreateEntry("BrowserSortByName", false, "Lobby browser: sort by name",
-                "Internal: the lobby browser's sort order (off = most players first). Managed automatically.");
+            _browserHideFull = _category.CreateEntry("BrowserHideFull", false, L10n.T("Lobby browser: hide full lobbies"),
+                L10n.T("Internal: the lobby browser's Hide full switch. Managed automatically."));
+            _browserHideLocked = _category.CreateEntry("BrowserHideLocked", false, L10n.T("Lobby browser: hide locked lobbies"),
+                L10n.T("Internal: the lobby browser's Hide locked switch. Managed automatically."));
+            _browserHideOtherVersion = _category.CreateEntry("BrowserHideOtherVersion", false, L10n.T("Lobby browser: hide other game versions"),
+                L10n.T("Internal: the lobby browser's Hide other game version switch. Managed automatically."));
+            _browserSortByName = _category.CreateEntry("BrowserSortByName", false, L10n.T("Lobby browser: sort by name"),
+                L10n.T("Internal: the lobby browser's sort order (off = most players first). Managed automatically."));
 
-            _aliases = _category.CreateEntry("Aliases", "", "Display names (internal)",
-                "Internal: your chosen display name for each gamemode, shown to other players instead of your Steam " +
-                "name during that gamemode's session. Set it on the gamemode's Host/Join screen. Managed automatically.");
+            _aliases = _category.CreateEntry("Aliases", "", L10n.T("Display names (internal)"),
+                L10n.T("Internal: your chosen display name for each gamemode, shown to other players instead of your Steam name during that gamemode's session. Set it on the gamemode's Host/Join screen. Managed automatically."));
         }
 
         internal static bool Enabled => _enabled?.Value ?? true;

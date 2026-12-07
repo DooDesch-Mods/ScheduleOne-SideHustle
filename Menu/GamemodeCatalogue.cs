@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 
@@ -27,7 +28,7 @@ namespace SideHustle.Menu
             {
                 Id = "doodesch.prophunt",
                 Name = "PropHunt",
-                Subtitle = "Hiders disguise as props; hunters find them before the timer runs out.",
+                Subtitle = L10n.T("Hiders disguise as props; hunters find them before the timer runs out."),
                 Package = "DooDesch-PropHunt",
                 Url = "https://www.nexusmods.com/schedule1/mods/2283",
             },
@@ -35,7 +36,7 @@ namespace SideHustle.Menu
             {
                 Id = "doodesch.personify",
                 Name = "Personify",
-                Subtitle = "Design and export custom NPC packs.",
+                Subtitle = L10n.T("Design and export custom NPC packs."),
                 Package = "DooDesch-Personify",
                 Url = "https://www.nexusmods.com/schedule1/mods/2276",
             },
@@ -43,7 +44,7 @@ namespace SideHustle.Menu
             {
                 Id = "doodesch.inkubator",
                 Name = "Inkubator",
-                Subtitle = "Design and export custom tattoo mods.",
+                Subtitle = L10n.T("Design and export custom tattoo mods."),
                 Package = "DooDesch-Inkubator",
                 Url = "https://www.nexusmods.com/schedule1/mods/2233",
             },

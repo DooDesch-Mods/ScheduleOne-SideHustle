@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -96,7 +97,7 @@ namespace SideHustle.Menu
                 if (existingMain != null)
                 {
                     if (!haveProfiles)
-                        CloneNavButton(existingMain, ProfilesButtonName, "Mod profiles",
+                        CloneNavButton(existingMain, ProfilesButtonName, L10n.T("Mod profiles"),
                             (UnityAction)Hub.OpenProfilesScreen, existingMain.transform.GetSiblingIndex() + 1);
                     _injectedThisScene = true;
                     Hub.RememberHome(home);
@@ -218,9 +219,9 @@ namespace SideHustle.Menu
             // Place the Side Hustle entry just above the template button in the nav column, and the separate
             // "Mod Profiles" entry directly below it.
             int idx = template.transform.GetSiblingIndex();
-            var main = CloneNavButton(template, MenuButtonName, "Side Hustle", (UnityAction)Hub.OpenScreenByPlayer, idx);
+            var main = CloneNavButton(template, MenuButtonName, L10n.T("Side Hustle"), (UnityAction)Hub.OpenScreenByPlayer, idx);
             if (main == null) return false;
-            CloneNavButton(template, ProfilesButtonName, "Mod profiles",
+            CloneNavButton(template, ProfilesButtonName, L10n.T("Mod profiles"),
                 (UnityAction)Hub.OpenProfilesScreen, main.transform.GetSiblingIndex() + 1);
             return true;
         }
@@ -314,7 +315,7 @@ namespace SideHustle.Menu
                 if (existing == null)
                 {
                     if (template == null) return;
-                    if (CloneNavButton(template, GamemodeButtonName, desc.DisplayName,
+                    if (CloneNavButton(template, GamemodeButtonName, desc.TName,
                             (UnityAction)(() => Hub.OpenGamemode(desc)), slot) != null)
                         Core.Log?.Msg($"[menu] in-profile gamemode entry '{desc.DisplayName}' injected.");
                 }
@@ -322,7 +323,7 @@ namespace SideHustle.Menu
                 {
                     // Adopt the existing entry: refresh its label and click target (the registered descriptor instance
                     // can differ after a reload) and make sure it is visible.
-                    SetLabel(existing.gameObject, desc.DisplayName);
+                    SetLabel(existing.gameObject, desc.TName);
                     NeutralizeClick(existing);
                     existing.onClick.AddListener((UnityAction)(() => Hub.OpenGamemode(desc)));
                     existing.interactable = true;

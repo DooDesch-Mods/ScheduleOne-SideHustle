@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using SideHustle.Multiplayer;
 
@@ -10,7 +11,7 @@ namespace SideHustle.Internal
     /// </summary>
     internal static class Notices
     {
-        internal static void Show(string text, float seconds)
+        internal static void Show(string text, float seconds, System.Reflection.Assembly owner = null)
         {
             if (string.IsNullOrWhiteSpace(text))
             {
@@ -19,11 +20,11 @@ namespace SideHustle.Internal
             }
             if (!ApiPump.OnMainThread)
             {
-                ApiPump.Post(() => Show(text, seconds));
+                ApiPump.Post(() => Show(text, seconds, owner));
                 return;
             }
             if (float.IsNaN(seconds) || seconds <= 0f) seconds = 4f;
-            text = text.Trim();
+            text = L10n.TFor(owner, text.Trim());
 
             try
             {
@@ -41,8 +42,8 @@ namespace SideHustle.Internal
                 Core.Log?.Warning($"[api] notice \"{text}\" dropped: the world has no notification manager yet.");
                 return;
             }
-            string title = SessionEvents.Current?.Descriptor?.DisplayName;
-            if (string.IsNullOrWhiteSpace(title)) title = "Side Hustle";
+            string title = SessionEvents.Current?.Descriptor?.TName;
+            if (string.IsNullOrWhiteSpace(title)) title = L10n.T("Side Hustle");
             mgr.SendNotification(title, text, null, seconds, true);
             Core.Log?.Msg($"[api] notice shown in the world: \"{text}\" ({seconds:0.#}s).");
         }

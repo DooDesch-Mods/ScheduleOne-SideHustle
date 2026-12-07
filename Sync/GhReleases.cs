@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -179,11 +180,11 @@ namespace SideHustle.Sync
                 return null;
             }
 
-            string api = $"https://api.github.com/repos/{Uri.EscapeDataString(owner)}/{Uri.EscapeDataString(repo)}/releases?per_page=20";
+            string api = string.Format("https://api.github.com/repos/{0}/{1}/releases?per_page=20", Uri.EscapeDataString(owner), Uri.EscapeDataString(repo));
             var listing = await ThunderstoreClient.FetchAsync(api, ct).ConfigureAwait(false);
             if (listing.Bytes == null)
             {
-                Fail(listing, $"releases of {owner}/{repo}", failed);
+                Fail(listing, string.Format("releases of {0}/{1}", owner, repo), failed);
                 return null;
             }
             var assets = PickAssets(ParseReleases(System.Text.Encoding.UTF8.GetString(listing.Bytes)), version);
@@ -195,7 +196,7 @@ namespace SideHustle.Sync
                 var asset = await ThunderstoreClient.FetchAsync(a.Url, ct, MaxAssetBytes, onBytes).ConfigureAwait(false);
                 if (asset.Bytes == null)
                 {
-                    Fail(asset, $"asset '{a.Name}' of {owner}/{repo}", failed);
+                    Fail(asset, string.Format("asset '{0}' of {1}/{2}", a.Name, owner, repo), failed);
                     if (asset.RateLimited) return null;
                     continue;
                 }
@@ -210,7 +211,7 @@ namespace SideHustle.Sync
         private static DateTime _rateLimitedUntil;
 
         private static string RateLimitText(DateTime resetAt) =>
-            $"GitHub's request limit is used up (back at {resetAt:HH:mm}) - download it by hand";
+            L10n.T("GitHub's request limit is used up (back at {0:HH:mm}) - download it by hand", resetAt);
 
         private static void Fail(ThunderstoreClient.HttpFetch f, string what, Action<string> failed)
         {

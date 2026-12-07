@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -171,16 +172,11 @@ namespace SideHustle.Sync
                     hashOk = Put(KeyMHash, mhash, essential: true) && SteamMatchmaking.GetLobbyData(sid, KeyMHash) == mhash;
 
                 int maxChunk = 0; foreach (var c in mChunks) if (c.Length > maxChunk) maxChunk = c.Length;
-                Core.Log?.Msg($"[sync] vanilla lobby published (version={UnityEngine.Application.version}, enforce={enforce}, "
-                              + $"manifest {manifestText.Length} chars -> {mChunks.Length} chunk(s), biggest {maxChunk}b, "
-                              + $"prefs {pChunks.Length} chunk(s), {w.Spent} of {LobbyDataWriter.Limit} chars used).");
+                Core.Log?.Msg($"[sync] vanilla lobby published (version={UnityEngine.Application.version}, enforce={enforce}, manifest {manifestText.Length} chars -> {mChunks.Length} chunk(s), biggest {maxChunk}b, prefs {pChunks.Length} chunk(s), {w.Spent} of {LobbyDataWriter.Limit} chars used).");
                 if (!payloadOk)
-                    Core.Log?.Msg($"[sync] the mod list needs {payloadCost} chars and Steam's whole lobby carries "
-                                  + $"{LobbyDataWriter.Limit} - joiners read the backend copy and check it "
-                                  + "against the published hash instead.");
+                    Core.Log?.Msg($"[sync] the mod list needs {payloadCost} chars and Steam's whole lobby carries {LobbyDataWriter.Limit} - joiners read the backend copy and check it against the published hash instead.");
                 if (!hashOk)
-                    Core.Log?.Warning("[sync] Steam refused the mod-set hash - joiners cannot sync with this lobby. "
-                                      + "Re-publishing from the Lobby app is the way back.");
+                    Core.Log?.Warning("[sync] Steam refused the mod-set hash - joiners cannot sync with this lobby. Re-publishing from the Lobby app is the way back.");
 
                 // Also publish to the backend directory as a FALLBACK (a joiner reads Steam first; the backend only
                 // rescues a too-large-for-Steam manifest). Off-main-thread, best-effort - Steam is the source of truth.
@@ -245,8 +241,7 @@ namespace SideHustle.Sync
                                   + ChunkCost(PrefsChunkPrefix, KeyPrefsChunks, pChunks) + KeyMHash.Length + mhash.Length;
                 if (writer != null && !writer.Fits(payloadCost))
                 {
-                    Core.Log?.Warning($"[sync] the join mod set needs {payloadCost} chars but only "
-                                      + $"{LobbyDataWriter.Limit - writer.Spent} are left in the lobby - not advertising it.");
+                    Core.Log?.Warning($"[sync] the join mod set needs {payloadCost} chars but only {LobbyDataWriter.Limit - writer.Spent} are left in the lobby - not advertising it.");
                     return "";
                 }
                 // Write the payload FIRST and only claim the hash when every chunk landed: Steam can reject a lobby
@@ -660,9 +655,9 @@ namespace SideHustle.Sync
                 string manifestText = ReadChunks(sid, ManifestChunkPrefix, KeyManifestChunks);
                 string prefsText = ReadChunks(sid, PrefsChunkPrefix, KeyPrefsChunks);
                 string computed = (manifestText != null && prefsText != null) ? SyncCodec.Hash(manifestText, prefsText) : "?";
-                return $"mct='{mct}', mhash='{mhash}', m0len={(m0 == null ? -1 : m0.Length)}, " +
-                       $"manifest={(manifestText == null ? "null" : manifestText.Length.ToString())}, " +
-                       $"prefs={(prefsText == null ? "null" : prefsText.Length.ToString())}, computed='{computed}'";
+                return string.Format("mct='{0}', mhash='{1}', m0len={2}, ", mct, mhash, (m0 == null ? -1 : m0.Length)) +
+                       string.Format("manifest={0}, ", (manifestText == null ? "null" : manifestText.Length.ToString())) +
+                       string.Format("prefs={0}, computed='{1}'", (prefsText == null ? "null" : prefsText.Length.ToString()), computed);
             }
             catch (Exception e) { return "describe failed: " + e.Message; }
         }

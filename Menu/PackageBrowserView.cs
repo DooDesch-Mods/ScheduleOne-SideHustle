@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +26,8 @@ namespace SideHustle.Menu
         private const float TextRight = 194f;  // clears the Info + Install buttons on the right
 
         // The same four orderings as thunderstore.io, in its order, with its default (Last updated). Session-sticky.
-        private static readonly string[] SortLabels = { "Last updated", "Newest", "Downloads", "Top rated" };
+        // English for the log; the sort buttons show them translated (SortNames).
+        private static readonly string[] SortLabels = { L10n.N("Last updated"), L10n.N("Newest"), L10n.N("Downloads"), L10n.N("Top rated") };
         private static int _sortMode;
 
         internal static void Build(Transform formHost, Action onBack, Action<string, string> onInstall,
@@ -60,11 +62,11 @@ namespace SideHustle.Menu
                 {
                     if (!loadFailed)
                     {
-                        UIFactory.Text("loading", "Loading the package index...", content, Theme.H2, TextAnchor.MiddleCenter);
+                        UIFactory.Text("loading", L10n.T("Loading the package index..."), content, Theme.H2, TextAnchor.MiddleCenter);
                         return;
                     }
-                    UIFactory.Text("offline", "Couldn't load the mod list.", content, Theme.H2, TextAnchor.MiddleCenter);
-                    var (retryGO, retryBtn, _r) = UIFactory.ButtonWithLabel("retry", "Retry", content, Theme.Accent, 160, 40);
+                    UIFactory.Text("offline", L10n.T("Couldn't load the mod list."), content, Theme.H2, TextAnchor.MiddleCenter);
+                    var (retryGO, retryBtn, _r) = UIFactory.ButtonWithLabel("retry", L10n.T("Retry"), content, Theme.Accent, 160, 40);
                     var retryLe = retryGO.AddComponent<LayoutElement>(); retryLe.minHeight = 40f; retryLe.preferredHeight = 40f;
                     retryBtn.onClick.AddListener((UnityEngine.Events.UnityAction)(() => load()));
                     Interactions.PolishButtons(content);
@@ -79,7 +81,7 @@ namespace SideHustle.Menu
 
                 if (results.Count == 0)
                 {
-                    UIFactory.Text("none", "No packages match.", content, Theme.H2, TextAnchor.MiddleCenter);
+                    UIFactory.Text("none", L10n.T("No packages match."), content, Theme.H2, TextAnchor.MiddleCenter);
                     return;
                 }
 
@@ -113,13 +115,13 @@ namespace SideHustle.Menu
                         var prt = pill.GetComponent<RectTransform>();
                         prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(0, 1); prt.pivot = new Vector2(0, 1);
                         prt.sizeDelta = new Vector2(PillW, 18f); prt.anchoredPosition = new Vector2(TextLeft, -33f);
-                        var pl = UIFactory.Text("t", "Modpack", pill.transform, Theme.Caption, TextAnchor.MiddleCenter, FontStyle.Bold);
+                        var pl = UIFactory.Text("t", L10n.T("Modpack"), pill.transform, Theme.Caption, TextAnchor.MiddleCenter, FontStyle.Bold);
                         pl.color = Theme.TextPrimary; pl.raycastTarget = false;
                         var plrt = pl.rectTransform; plrt.anchorMin = Vector2.zero; plrt.anchorMax = Vector2.one; plrt.offsetMin = Vector2.zero; plrt.offsetMax = Vector2.zero;
                         metaLeft = TextLeft + PillW + 8f;
                     }
 
-                    var meta = UIFactory.Text("meta", $"by {p.Owner} - v{p.Latest.VersionNumber} - {Downloads(p.TotalDownloads)} {(p.TotalDownloads == 1 ? "download" : "downloads")}",
+                    var meta = UIFactory.Text("meta", L10n.T("by {0} - v{1} - {2} {3}", p.Owner, p.Latest.VersionNumber, Downloads(p.TotalDownloads), (p.TotalDownloads == 1 ? L10n.T("download") : L10n.T("downloads"))),
                         row.transform, Theme.Body, TextAnchor.UpperLeft);
                     meta.color = Theme.TextMuted; meta.horizontalOverflow = HorizontalWrapMode.Overflow;
                     var metaRt = meta.rectTransform;
@@ -129,7 +131,7 @@ namespace SideHustle.Menu
                     // Already in this profile: a green, non-actionable "Installed" chip instead of the Install button.
                     bool installed = isInstalled != null && isInstalled(p.FullName);
                     var (btnGO, btn, btnLbl) = UIFactory.ButtonWithLabel(installed ? "installed" : "install",
-                        installed ? "Installed" : "Install", row.transform, installed ? Theme.Success : Theme.Accent, InstallW, 36f);
+                        installed ? L10n.T("Installed") : L10n.T("Install"), row.transform, installed ? Theme.Success : Theme.Accent, InstallW, 36f);
                     var brt = btnGO.GetComponent<RectTransform>();
                     brt.anchorMin = new Vector2(1, 0.5f); brt.anchorMax = new Vector2(1, 0.5f); brt.pivot = new Vector2(1, 0.5f);
                     brt.anchoredPosition = new Vector2(-10f, 0f);
@@ -145,7 +147,7 @@ namespace SideHustle.Menu
                     }
 
                     // Info: open the package's Thunderstore page (Steam overlay browser, external as fallback).
-                    var (infoGO, infoBtn, _i) = UIFactory.ButtonWithLabel("info", "Info", row.transform, Theme.Button, InfoW, 36f);
+                    var (infoGO, infoBtn, _i) = UIFactory.ButtonWithLabel("info", L10n.T("Info"), row.transform, Theme.Button, InfoW, 36f);
                     var xrt = infoGO.GetComponent<RectTransform>();
                     xrt.anchorMin = new Vector2(1, 0.5f); xrt.anchorMax = new Vector2(1, 0.5f); xrt.pivot = new Vector2(1, 0.5f);
                     xrt.anchoredPosition = new Vector2(-(10f + InstallW + 8f), 0f);
@@ -153,7 +155,7 @@ namespace SideHustle.Menu
                 }
             }
 
-            var search = Components.TextInput(searchArea.transform, "", v => { query = v ?? ""; Render(); }, "Search packages", 60);
+            var search = Components.TextInput(searchArea.transform, "", v => { query = v ?? ""; Render(); }, L10n.T("Search packages"), 60);
             var srt2 = search.GetComponent<RectTransform>();
             if (srt2 != null)
             {
@@ -161,10 +163,10 @@ namespace SideHustle.Menu
                 srt2.offsetMin = Vector2.zero; srt2.offsetMax = Vector2.zero;
             }
 
-            var seg = Components.Segmented(sortArea.transform, SortLabels, _sortMode, i => { _sortMode = i; Render(); }, out _);
+            var seg = Components.Segmented(sortArea.transform, Array.ConvertAll(SortLabels, L10n.T), _sortMode, i => { _sortMode = i; Render(); }, out _);
             Components.FillSlot(seg);
 
-            Scaffold.FooterButton(page.Footer, "Back", Theme.Button, left: true, onClick: onBack);
+            Scaffold.FooterButton(page.Footer, L10n.T("Back"), Theme.Button, left: true, onClick: onBack);
 
             Render();
             Interactions.PolishButtons(formHost);
@@ -228,7 +230,7 @@ namespace SideHustle.Menu
             set => _sortMode = Math.Max(0, Math.Min(SortLabels.Length - 1, value));
         }
 
-        internal static IReadOnlyList<string> SortNames => SortLabels;
+        internal static IReadOnlyList<string> SortNames => Array.ConvertAll(SortLabels, L10n.T);
 
         /// <summary>The packages a query shows, sorted, at most <see cref="MaxResults"/>.</summary>
         internal static List<TsPackage> Search(TsIndex index, string query)

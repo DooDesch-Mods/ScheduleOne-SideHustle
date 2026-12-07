@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using DooDesch.UI;
@@ -96,14 +97,14 @@ namespace SideHustle.Menu
                 _scroll = page.Scroll;
                 BuildToolbar(formHost);
 
-                Scaffold.FooterButton(page.Footer, "Back", Theme.Button, left: true, onClick: _o.OnBack);
-                Scaffold.FooterButton(page.Footer, "Refresh", Theme.Accent, left: false, onClick: () => StartQuery(silent: false), width: 160f);
+                Scaffold.FooterButton(page.Footer, L10n.T("Back"), Theme.Button, left: true, onClick: _o.OnBack);
+                Scaffold.FooterButton(page.Footer, L10n.T("Refresh"), Theme.Accent, left: false, onClick: () => StartQuery(silent: false), width: 160f);
 
                 // Centre: the screen's own extras, or the link to the public web directory (SideHustle.doodesch.de) -
                 // every open lobby, filterable, in a browser. Opens via the Steam overlay; joining still happens in-game.
                 var centre = _o.Extras != null && _o.Extras.Count > 0
                     ? _o.Extras
-                    : new List<KeyValuePair<string, Action>> { new KeyValuePair<string, Action>("Browse online", () => DownloadLink.Open(WebDirectoryUrl)) };
+                    : new List<KeyValuePair<string, Action>> { new KeyValuePair<string, Action>(L10n.T("Browse online"), () => DownloadLink.Open(WebDirectoryUrl)) };
                 const float centreW = 190f, centreGap = 10f;
                 float x0 = -(centre.Count * centreW + (centre.Count - 1) * centreGap) / 2f + centreW / 2f;
                 for (int i = 0; i < centre.Count; i++)
@@ -126,21 +127,21 @@ namespace SideHustle.Menu
                 brt.anchorMin = new Vector2(0, 1); brt.anchorMax = new Vector2(1, 1); brt.pivot = new Vector2(0.5f, 1);
                 brt.offsetMin = new Vector2(Scaffold.Pad, -ToolbarHeight); brt.offsetMax = new Vector2(-Scaffold.Pad, -4);
 
-                _search = Components.TextInput(bar.transform, "", _ => { }, "Search by lobby or host name", 40);
+                _search = Components.TextInput(bar.transform, "", _ => { }, L10n.T("Search by lobby or host name"), 40);
                 var irt = _search.GetComponent<RectTransform>();
                 irt.anchorMin = new Vector2(0, 1); irt.anchorMax = new Vector2(1, 1); irt.pivot = new Vector2(0.5f, 1);
                 irt.offsetMin = new Vector2(0, -40); irt.offsetMax = new Vector2(-250, 0);
 
-                var sort = Components.Segmented(bar.transform, new[] { "Most players", "Name" },
+                var sort = Components.Segmented(bar.transform, new[] { L10n.T("Most players"), L10n.T("Name") },
                     Preferences.BrowserSortByName ? 1 : 0,
                     i => { Preferences.BrowserSortByName = i == 1; Render(force: true); }, out _);
                 var sgrt = sort.GetComponent<RectTransform>();
                 sgrt.anchorMin = sgrt.anchorMax = new Vector2(1, 1); sgrt.pivot = new Vector2(1, 1);
                 sgrt.sizeDelta = new Vector2(236, 40); sgrt.anchoredPosition = Vector2.zero;
 
-                AddSwitch(bar.transform, "Hide full", 0f, Preferences.BrowserHideFull, on => Preferences.BrowserHideFull = on);
-                AddSwitch(bar.transform, "Hide locked", 170f, Preferences.BrowserHideLocked, on => Preferences.BrowserHideLocked = on);
-                AddSwitch(bar.transform, "Hide other game version", 360f, Preferences.BrowserHideOtherVersion, on => Preferences.BrowserHideOtherVersion = on);
+                AddSwitch(bar.transform, L10n.T("Hide full"), 0f, Preferences.BrowserHideFull, on => Preferences.BrowserHideFull = on);
+                AddSwitch(bar.transform, L10n.T("Hide locked"), 170f, Preferences.BrowserHideLocked, on => Preferences.BrowserHideLocked = on);
+                AddSwitch(bar.transform, L10n.T("Hide other game version"), 360f, Preferences.BrowserHideOtherVersion, on => Preferences.BrowserHideOtherVersion = on);
             }
 
             private void AddSwitch(Transform bar, string label, float x, bool value, Action<bool> save)
@@ -183,14 +184,14 @@ namespace SideHustle.Menu
                 _awaiting = true;
                 _silent = silent && _rows != null;
                 _queryAt = Time.unscaledTime;
-                if (!_silent) ShowStatus("Searching for lobbies...");
+                if (!_silent) ShowStatus(L10n.T("Searching for lobbies..."));
                 try { _o.Query(rows => OnResults(gen, rows)); }
                 catch (Exception e)
                 {
                     _awaiting = false;
                     _activityAt = Time.unscaledTime;
                     Core.Log?.Error($"{_tag} the lobby search could not start: {e}");
-                    ShowStatus("Couldn't search for lobbies.", "Refresh", () => StartQuery(silent: false));
+                    ShowStatus(L10n.T("Couldn't search for lobbies."), L10n.T("Refresh"), () => StartQuery(silent: false));
                 }
             }
 
@@ -223,7 +224,7 @@ namespace SideHustle.Menu
                     Core.Log?.Warning($"{_tag} Steam gave no lobby answer within {SearchTimeoutSeconds:0} s.");
                     if (_silent && _rows != null) return;   // the list on screen is still the best answer there is
                     _timedOut = true;
-                    ShowStatus("Steam did not answer.", "Refresh", () => StartQuery(silent: false));
+                    ShowStatus(L10n.T("Steam did not answer."), L10n.T("Refresh"), () => StartQuery(silent: false));
                     return;
                 }
                 if (now - _activityAt >= AutoRefreshSeconds) StartQuery(silent: true);
@@ -246,16 +247,16 @@ namespace SideHustle.Menu
 
                 if (_rows.Count == 0)
                 {
-                    ShowStatus("No lobbies open.", _o.OnHost != null ? "Host a lobby" : null, _o.OnHost);
+                    ShowStatus(L10n.T("No lobbies open."), _o.OnHost != null ? L10n.T("Host a lobby") : null, _o.OnHost);
                     return;
                 }
                 if (shown.Count == 0)
                 {
-                    ShowStatus("No lobbies match.", "Clear filters", ClearFilters);
+                    ShowStatus(L10n.T("No lobbies match."), L10n.T("Clear filters"), ClearFilters);
                     return;
                 }
                 foreach (var l in shown) BuildCard(_content, l, _o);
-                if (hidden > 0) Caption(_content, $"{hidden} hidden by filters.");
+                if (hidden > 0) Caption(_content, L10n.T("{0} hidden by filters.", hidden));
 
                 RestoreScroll(scrollY);
             }
@@ -348,7 +349,7 @@ namespace SideHustle.Menu
         // --- cards ---
 
         private static string TitleOf(LobbyRow r) =>
-            !string.IsNullOrEmpty(r.LobbyName) ? r.LobbyName : string.IsNullOrEmpty(r.HostName) ? "Lobby" : r.HostName;
+            !string.IsNullOrEmpty(r.LobbyName) ? r.LobbyName : string.IsNullOrEmpty(r.HostName) ? L10n.T("Lobby") : r.HostName;
 
         /// <summary>The host runs the other game build (IL2CPP against Mono). The two share one Steam lobby list and
         /// cannot play together, so this is whether Join can work at all. A host too old to publish a branch is not
@@ -357,14 +358,31 @@ namespace SideHustle.Menu
             !string.IsNullOrEmpty(r.Runtime)
             && !string.Equals(r.Runtime, LobbyCoordinator.ThisRuntime, StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>The host publishes its preset name in English ("Custom - " + preset once edited). The joiner shows
+        /// it in its own language from the gamemode's tables when that gamemode is installed here.</summary>
+        private static string ModeText(LobbyRow row)
+        {
+            string m = row.Mode;
+            if (string.IsNullOrEmpty(m) || string.IsNullOrEmpty(row.GamemodeId)) return m;
+            GamemodeDescriptor desc = null;
+            foreach (var d in API.Registered)
+                if (string.Equals(d.Id, row.GamemodeId, StringComparison.OrdinalIgnoreCase)) { desc = d; break; }
+            var owner = desc?.OwnerAssembly;
+            const string custom = "Custom - ";
+            if (m.StartsWith(custom, StringComparison.Ordinal))
+                return L10n.T("Custom - {0}", L10n.TFor(owner, m.Substring(custom.Length)));
+            return L10n.TFor(owner, m);
+        }
+
         private static void BuildCard(Transform content, LobbyRow row, Options o)
         {
             var card = NewCard(content, 68f);
             string title = TitleOf(row);
             string gm = row.GamemodeName ?? "";
-            if (!string.IsNullOrEmpty(row.Mode)) gm = string.IsNullOrEmpty(gm) ? row.Mode : gm + " - " + row.Mode;
-            string cap = row.MaxPlayers > 0 ? $"{row.Members} / {row.MaxPlayers} players"
-                       : Words.Plural(row.Members, "player", "players");
+            string mode = ModeText(row);
+            if (!string.IsNullOrEmpty(mode)) gm = string.IsNullOrEmpty(gm) ? mode : gm + " - " + mode;
+            string cap = row.MaxPlayers > 0 ? L10n.T("{0} / {1} players", row.Members, row.MaxPlayers)
+                       : Words.Plural(row.Members, L10n.T("player"), L10n.T("players"));
             string localBuild = o.LocalBuild;
             bool versionMismatch = !string.IsNullOrEmpty(localBuild) && !string.IsNullOrEmpty(row.BuildId)
                                    && !string.Equals(localBuild, row.BuildId, StringComparison.Ordinal);
@@ -392,7 +410,7 @@ namespace SideHustle.Menu
             }
 
             LobbyRow captured = row;
-            var joinBtn = AddButton("Join", Theme.Accent, 96);
+            var joinBtn = AddButton(L10n.T("Join"), Theme.Accent, 96);
             if (otherGame || blocked != null) joinBtn.interactable = false;
             else joinBtn.onClick.AddListener((UnityEngine.Events.UnityAction)(() => o.OnJoin?.Invoke(captured)));
 
@@ -401,7 +419,7 @@ namespace SideHustle.Menu
             // sync screens carry, so the conversation survives walking into the join.
             if (ChatPanel.Possible(row.OwnerSteamId, row.AcceptsMessages))
             {
-                var chatBtn = AddButton("Chat", Theme.Button, 84);
+                var chatBtn = AddButton(L10n.T("Chat"), Theme.Button, 84);
                 chatBtn.onClick.AddListener((UnityEngine.Events.UnityAction)(() =>
                     ChatPanel.Toggle(captured.OwnerSteamId, captured.HostName)));
             }
@@ -427,7 +445,7 @@ namespace SideHustle.Menu
 
             if (otherGame)
             {
-                var badge = UIFactory.Text("branch", "Other game version", card.transform, Theme.Caption, TextAnchor.LowerRight, FontStyle.Bold);
+                var badge = UIFactory.Text("branch", L10n.T("Other game version"), card.transform, Theme.Caption, TextAnchor.LowerRight, FontStyle.Bold);
                 badge.color = Theme.DangerText; badge.raycastTarget = false; badge.horizontalOverflow = HorizontalWrapMode.Overflow;
                 var brt = badge.rectTransform;
                 brt.anchorMin = new Vector2(1, 0.5f); brt.anchorMax = new Vector2(1, 1);

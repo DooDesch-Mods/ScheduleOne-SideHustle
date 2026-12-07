@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -311,8 +312,8 @@ namespace SideHustle.Menu
                 if (_pageFailed != _pageKey) Core.Log?.Error($"[hub3] drawing the page screen '{_pageKey}' failed: {e}");
                 _pageFailed = _pageKey;
                 pv = new PageView(_pageKey, _pageTab);
-                pv.Add(pv.Head("Something went wrong", null, "Back", ShowGamemodeList));
-                pv.Add(pv.Say("bad", "bad", "This screen could not be drawn.", e.Message));
+                pv.Add(pv.Head(L10n.T("Something went wrong"), null, L10n.T("Back"), ShowGamemodeList));
+                pv.Add(pv.Say("bad", "bad", L10n.T("This screen could not be drawn."), e.Message));
             }
 
             string body = pv.ToJson(_pageSeq);
@@ -340,7 +341,7 @@ namespace SideHustle.Menu
                 value = Str(doc.RootElement, "value");
                 rev = Int(doc.RootElement, "rev", -1);
             }
-            catch (Exception e) { Core.Log?.Error("[hub3] view: unreadable request: " + e.Message); return "Something went wrong."; }
+            catch (Exception e) { Core.Log?.Error("[hub3] view: unreadable request: " + e.Message); return L10n.T("Something went wrong."); }
 
             if (!_pageByRev.TryGetValue(rev, out var pv)) pv = _pageLast;
             if (pv == null || _pageBuild == null || !string.Equals(key, _pageKey, StringComparison.Ordinal)
@@ -358,7 +359,7 @@ namespace SideHustle.Menu
             catch (Exception e)
             {
                 Core.Log?.Error($"[hub3] view: '{id}' on '{_pageKey}' threw: {e}");
-                return "Something went wrong.";
+                return L10n.T("Something went wrong.");
             }
             _hubSinceState = 999f;
             return "";

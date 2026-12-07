@@ -1,0 +1,18 @@
+{
+  "RUNNING A PROFILE": "プロファイル稼働中",
+  "a curated mod set": "厳選されたMODセット",
+  "Your normal mods are untouched. \"Restore my mods\" puts them back.": "通常のMODは変更されません。「自分のMODを戻す」で元に戻せます。",
+  "PUBLISHED SESSIONS": "公開中のセッション",
+  "session listed": "掲載中のセッション",
+  "sessions listed": "掲載中のセッション",
+  "Nobody is hosting right now.": "今ホストしている人はいません。",
+  "Taking players.": "プレイヤーを受け付け中。",
+  "Not taking players.": "プレイヤーを受け付けていません。",
+  "None of them is taking players.": "受け付けているものはありません。",
+  "{0} of them is taking players.": "そのうち {0} 件がプレイヤーを受け付け中です。",
+  "{0} of them are taking players.": "そのうち {0} 件がプレイヤーを受け付け中です。",
+  "MESSAGES": "メッセージ",
+  "unread": "未読",
+  "Open Side Hustle and press Chat on that host in the lobby list.": "Side Hustleを開き、ロビー一覧でそのホストのチャットを押してください。",
+  "LAST SESSION": "前回のセッション"
+}

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,7 +63,7 @@ namespace SideHustle.Sync
         /// <summary>A mod's Nexus page URL. Mod pages live under the bare game domain - the "/games/" prefix the
         /// site's SEARCH uses 404s here. Same host as the search fallback, so it passes the download-link allowlist
         /// unchanged.</summary>
-        internal static string PageUrl(int modId) => $"https://www.nexusmods.com/{GameDomain}/mods/{modId}";
+        internal static string PageUrl(int modId) => string.Format("https://www.nexusmods.com/{0}/mods/{1}", GameDomain, modId);
 
         // Compiled once: SearchTerm runs for every row of a mod list, on every repaint.
         private static readonly Regex NotWordChars = new Regex(@"[^\p{L}\p{N}]+", RegexOptions.Compiled);
@@ -209,14 +210,7 @@ namespace SideHustle.Sync
         // term needs. Adult mods are included - Nexus gates those on its own page, and hiding them would send the
         // player to a search that cannot find their mod either.
         private static readonly string QueryText =
-            "query SideHustleModByName($game: String!, $name: String!) {" +
-            " mods(filter: {" +
-            " gameDomainName: [{ value: $game, op: EQUALS }]," +
-            " status: [{ value: \"published\", op: EQUALS }]," +
-            " name: [{ value: $name, op: WILDCARD }]" +
-            " }, count: " + MaxCandidates + ") {" +
-            " totalCount nodes { modId name version }" +
-            " } }";
+            "query SideHustleModByName($game: String!, $name: String!) { mods(filter: { gameDomainName: [{ value: $game, op: EQUALS }], status: [{ value: \"published\", op: EQUALS }], name: [{ value: $name, op: WILDCARD }] }, count: " + MaxCandidates + ") { totalCount nodes { modId name version } } }";
 
         /// <summary>Parse the response. Null when the body is not a usable GraphQL result (transport error page,
         /// GraphQL "errors", schema drift) - the caller then treats the lookup as failed rather than as "no match".</summary>

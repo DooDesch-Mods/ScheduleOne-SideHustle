@@ -33,12 +33,12 @@ function render() {
   // install does not need to be told they are in their ordinary install.
   if (s.isProfile) {
     const box = card('running');
-    box.appendChild(el('div', 'label', 'RUNNING A PROFILE'));
+    box.appendChild(el('div', 'label', t('RUNNING A PROFILE')));
     const row = el('div', 'row');
     row.appendChild(el('div', 'dot live'));
-    row.appendChild(el('div', 'value', s.profile || 'a curated mod set'));
+    row.appendChild(el('div', 'value', s.profile || t('a curated mod set')));
     box.appendChild(row);
-    box.appendChild(el('div', 'note', 'Your normal mods are untouched. "Restore my mods" puts them back.'));
+    box.appendChild(el('div', 'note', t('Your normal mods are untouched. "Restore my mods" puts them back.')));
     panel.appendChild(box);
   }
 
@@ -46,36 +46,36 @@ function render() {
   // host never marked it ready looks identical in the browser and does nothing when you pick it.
   if (s.counted) {
     const box = card();
-    box.appendChild(el('div', 'label', 'PUBLISHED SESSIONS'));
+    box.appendChild(el('div', 'label', t('PUBLISHED SESSIONS')));
     const row = el('div', 'row');
     row.appendChild(el('div', s.joinable > 0 ? 'dot live' : 'dot'));
     row.appendChild(el('div',
       s.lobbies === 0 ? 'value' : s.joinable > 0 ? 'value count live' : 'value count', String(s.lobbies)));
-    row.appendChild(el('div', 'note', s.lobbies === 1 ? 'session listed' : 'sessions listed'));
+    row.appendChild(el('div', 'note', s.lobbies === 1 ? t('session listed') : t('sessions listed')));
     box.appendChild(row);
     box.appendChild(el('div', 'note',
-      s.lobbies === 0 ? 'Nobody is hosting right now.'
-        : s.lobbies === 1 ? (s.joinable === 1 ? 'Taking players.' : 'Not taking players.')
-        : s.joinable === 0 ? 'None of them is taking players.'
-        : s.joinable + ' of them ' + (s.joinable === 1 ? 'is' : 'are') + ' taking players.'));
+      s.lobbies === 0 ? t('Nobody is hosting right now.')
+        : s.lobbies === 1 ? (s.joinable === 1 ? t('Taking players.') : t('Not taking players.'))
+        : s.joinable === 0 ? t('None of them is taking players.')
+        : (s.joinable === 1 ? t('{0} of them is taking players.', s.joinable) : t('{0} of them are taking players.', s.joinable))));
     panel.appendChild(box);
   }
 
   if (s.unread > 0) {
     const box = card('messages');
-    box.appendChild(el('div', 'label', 'MESSAGES'));
+    box.appendChild(el('div', 'label', t('MESSAGES')));
     const row = el('div', 'row');
     row.appendChild(el('div', 'dot warn'));
     row.appendChild(el('div', 'value count', String(s.unread)));
-    row.appendChild(el('div', 'note', 'unread'));
+    row.appendChild(el('div', 'note', t('unread')));
     box.appendChild(row);
-    box.appendChild(el('div', 'note', 'Open Side Hustle and press Chat on that host in the lobby list.'));
+    box.appendChild(el('div', 'note', t('Open Side Hustle and press Chat on that host in the lobby list.')));
     panel.appendChild(box);
   }
 
   if (s.lastError) {
     const box = card('alert');
-    box.appendChild(el('div', 'label', 'LAST SESSION'));
+    box.appendChild(el('div', 'label', t('LAST SESSION')));
     box.appendChild(el('div', 'value', s.lastError));
     panel.appendChild(box);
   }
@@ -85,3 +85,5 @@ function render() {
 
 s1.on('menu.changed', render);
 render();
+
+window.addEventListener('languagechange', render);

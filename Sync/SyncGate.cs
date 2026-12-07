@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using Il2CppSteamworks;
@@ -156,7 +157,7 @@ namespace SideHustle.Sync
             Core.Log?.Msg($"[sync] gate: member {id} {(mismatch ? "runs a different mod set" : "sent no handshake")} after {grace:n0}s - kicking.");
             if (HostControls.KickBySteamId(id, "This lobby requires the host's synced mods (Side Hustle Sync).", logMissing: !state.KickFailedLogged))
             {
-                NotifyHost("Side Hustle Sync", "A player was removed - they couldn't sync your mods.");
+                NotifyHost(L10n.T("Side Hustle Sync"), L10n.T("A player was removed - they couldn't sync your mods."));
                 _members.Remove(id);
             }
             else if (!state.KickFailedLogged)
