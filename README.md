@@ -13,7 +13,7 @@
 > **[SideHustle.doodesch.de](https://sidehustle.doodesch.de)** - who is hosting, which gamemode, how full it is,
 > and the exact mods that session runs. Check before you launch; you still join from inside the game.
 
-![Version](https://img.shields.io/badge/version-3.4.0-blue)
+![Version](https://img.shields.io/badge/version-3.5.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 ![S1API](https://img.shields.io/badge/S1API-required-orange)
@@ -129,8 +129,8 @@ mod registers itself and shows up under the Side Hustle entry.
 | Schedule I | IL2CPP (current Steam public build) |
 | MelonLoader | `0.7.3+` |
 | S1API | [ifBars/S1API_Forked](https://thunderstore.io/c/schedule-i/p/ifBars/S1API_Forked/) `3.1.15+` |
-| [Sideload](https://www.nexusmods.com/schedule1/mods/2360) | `1.33.1+` - draws the hub |
-| [WhatsDab](https://www.nexusmods.com/schedule1/mods/2361) | `1.0.2+` - the lobby chat app, pulled in as a dependency |
+| [Sideload](https://www.nexusmods.com/schedule1/mods/2360) | `1.37.0+` - draws the hub |
+| [WhatsDab](https://www.nexusmods.com/schedule1/mods/2361) | `1.2.0+` - the lobby chat app, pulled in as a dependency |
 
 ## Installation
 

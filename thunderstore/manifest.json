@@ -6,8 +6,8 @@
   "dependencies": [
     "LavaGang-MelonLoader-0.7.3",
     "ifBars-S1API_Forked-3.1.15",
-    "DooDesch-Sideload-1.33.1",
-    "DooDesch-WhatsDab-1.0.2"
+    "DooDesch-Sideload-1.37.0",
+    "DooDesch-WhatsDab-1.2.0"
   ],
   "contributors": [
     "DooDesch"
