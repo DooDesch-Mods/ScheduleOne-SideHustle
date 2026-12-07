@@ -297,7 +297,8 @@ namespace SideHustle.Multiplayer
                 int members = 1;
                 try { var l = LobbyOrNull(); if (l != null) members = Math.Max(1, l.PlayerCount); }
                 catch (Exception e) { WarnOnce("directory member count", e); }
-                string summary = L10n.T("{0} mod(s), {1} auto-installable", plan.Manifest.Mods.Count, plan.AutoCount);
+                // Published to the web lobby directory, which shows it to everyone: English, not the host's language.
+                string summary = $"{plan.Manifest.Mods.Count} mod(s), {plan.AutoCount} auto-installable";
                 Sync.VanillaLobby.PublishDirectory(sid.m_SteamID, secret => new Sync.DirPublish
                 {
                     LobbyId = sid.m_SteamID.ToString(),

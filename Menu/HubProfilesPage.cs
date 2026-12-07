@@ -86,27 +86,27 @@ namespace SideHustle.Menu
 
             if (s.Writable && s.LastSync.HasValue)
                 left.Add(pv.Say("now", "plus", L10n.T("From last lobby: {0}", s.LastSync.Value.Host),
-                    L10n.T("Save the {0} you synced there as a profile.", Words.Plural(s.LastSync.Value.ModCount, "mod", "mods")),
+                    L10n.T("Save the {0} you synced there as a profile.", Words.Plural(s.LastSync.Value.ModCount, L10n.T("mod"), L10n.T("mods"))),
                     pv.Btn(L10n.T("Create"), CreateFromLastSync, "sm go")));
 
             var list = new List<Json>();
             if (!string.IsNullOrEmpty(s.Active))
                 list.Add(pv.Item(L10n.T("Full mod set"), L10n.T("Switch back to everything in your Mods folder (restarts the game)."),
-                    acts: new[] { pv.Btn("Switch", () => ConfirmSwitch("", L10n.T("your full mod set")), "sm") }));
+                    acts: new[] { pv.Btn(L10n.T("Switch"), () => ConfirmSwitch("", L10n.T("your full mod set")), "sm") }));
             foreach (var p in s.Doc.Profiles)
             {
                 var def = p;
                 bool isActive = def.Id.Equals(s.Active, StringComparison.OrdinalIgnoreCase);
                 bool isDefault = def.Id.Equals(s.Doc.Settings.DefaultProfileId, StringComparison.OrdinalIgnoreCase);
-                string sub = Words.Plural(ExtraModCount(def), "mod", "mods")
+                string sub = Words.Plural(ExtraModCount(def), L10n.T("mod"), L10n.T("mods"))
                              + (!isActive && isDefault ? L10n.T(" - default") : "")
                              + (string.IsNullOrEmpty(def.Notes) ? "" : " - " + def.Notes);
                 bool sel = s.Selected != null && def.Id.Equals(s.Selected.Id, StringComparison.OrdinalIgnoreCase);
                 list.Add(pv.Item(def.Name, sub, isActive ? "Active" : null, live: isActive, sel: sel,
                     onClick: () => ShowProfileDetail(def.Id),
-                    acts: isActive ? null : new[] { pv.Btn("Switch", () => ConfirmSwitch(def.Id, def.Name), "sm") }));
+                    acts: isActive ? null : new[] { pv.Btn(L10n.T("Switch"), () => ConfirmSwitch(def.Id, def.Name), "sm") }));
             }
-            if (s.Doc.Profiles.Count == 0) list.Add(pv.Quiet("No profiles yet."));
+            if (s.Doc.Profiles.Count == 0) list.Add(pv.Quiet(L10n.T("No profiles yet.")));
 
             // The button spans the card under the list: beside the heading it did not fit the narrow column.
             left.Add(pv.Card(null, true,
@@ -142,7 +142,7 @@ namespace SideHustle.Menu
             if (w)
             {
 #if NO_EXTERNAL_FETCH
-                kids.Add(pv.Row(new[] { pv.Quiet("Thunderstore installs are not part of this build."), pv.Sp(),
+                kids.Add(pv.Row(new[] { pv.Quiet(L10n.T("Thunderstore installs are not part of this build.")), pv.Sp(),
                     pv.Btn("Pick from installed mods", () => ShowAddBaseMod(p.Id), "sm", "plus") }));
 #else
                 kids.Add(pv.Row(new[] { pv.Btn(L10n.T("Browse Thunderstore"), () => ShowPackageBrowser(p.Id), "sm go", "search"),
@@ -151,8 +151,8 @@ namespace SideHustle.Menu
             }
 
             var rows = new List<Json>();
-            if (essentials.Count > 0) rows.Add(pv.Quiet("Always included: " + string.Join(", ", essentials) + "."));
-            if (removable.Count == 0) rows.Add(pv.Quiet("No extra mods yet."));
+            if (essentials.Count > 0) rows.Add(pv.Quiet(L10n.T("Always included: {0}.", string.Join(", ", essentials))));
+            if (removable.Count == 0) rows.Add(pv.Quiet(L10n.T("No extra mods yet.")));
             else
             {
                 rows.Add(pv.Group(L10n.T("MODS IN THIS PROFILE"), manual.Count.ToString()));
@@ -174,7 +174,7 @@ namespace SideHustle.Menu
                 maintain.Add(pv.Btn(L10n.T("Delete"), () => ConfirmDeleteProfile(p.Id, p.Name), "sm bad2"));
             }
             // An active profile restarts so an edit is applied; SwitchTo rebuilds it and relaunches.
-            kids.Add(pv.Foot(null, maintain, new[] { pv.Btn(isActive ? L10n.T("Restart") : "Activate", () => ConfirmSwitch(p.Id, p.Name), "go") }));
+            kids.Add(pv.Foot(null, maintain, new[] { pv.Btn(isActive ? L10n.T("Restart") : L10n.T("Activate"), () => ConfirmSwitch(p.Id, p.Name), "go") }));
             return pv.Card(null, true, kids.ToArray());
         }
 
@@ -210,9 +210,9 @@ namespace SideHustle.Menu
             HashSet<string> added, Action<string> onAdd)
         {
             pv.Frame = "board";
-            pv.Add(pv.Head(L10n.T("Add an installed mod"), profileName, "Profile", () => ShowProfileDetail(profileId)));
+            pv.Add(pv.Head(L10n.T("Add an installed mod"), profileName, L10n.T("Profile"), () => ShowProfileDetail(profileId)));
             var rows = new List<Json>();
-            if (candidates.Count == 0) rows.Add(pv.Quiet("Every installed mod is already in this profile."));
+            if (candidates.Count == 0) rows.Add(pv.Quiet(L10n.T("Every installed mod is already in this profile.")));
             foreach (var file in candidates)
             {
                 string f = file;
@@ -239,7 +239,7 @@ namespace SideHustle.Menu
         private static void BuildUpdatesPage(PageView pv, UpdatesPage u)
         {
             pv.Frame = "board";
-            pv.Add(pv.Head(L10n.T("Updates"), u.Name, "Profile", () => ShowProfileDetail(u.ProfileId)));
+            pv.Add(pv.Head(L10n.T("Updates"), u.Name, L10n.T("Profile"), () => ShowProfileDetail(u.ProfileId)));
             if (!u.Done) { pv.Add(pv.Say("now", "busy", L10n.T("Refreshing the Thunderstore index..."), null)); return; }
             if (u.Updates.Count == 0 && u.Essentials.Count == 0)
             {
@@ -262,7 +262,7 @@ namespace SideHustle.Menu
                 }
             }
             if (u.Error != null) rows.Add(pv.Say("bad", "bad", L10n.T("Update check of the profile failed: {0}", u.Error), null));
-            else if (u.Updates.Count == 0) rows.Add(pv.Quiet("The mods in this profile are up to date."));
+            else if (u.Updates.Count == 0) rows.Add(pv.Quiet(L10n.T("The mods in this profile are up to date.")));
             else
             {
                 rows.Add(pv.Group(L10n.T("MODS IN THIS PROFILE"), u.Updates.Count.ToString()));
@@ -442,7 +442,7 @@ namespace SideHustle.Menu
             bool busy = BrowseBusy(b);
             pv.Lock = busy;
             pv.Add(pv.Head("Thunderstore", L10n.T("Installs into {0}, dependencies included.", b.Name),
-                busy ? null : "Profile", busy ? null : (Action)(() => ShowProfileDetail(b.ProfileId))));
+                busy ? null : L10n.T("Profile"), busy ? null : (Action)(() => ShowProfileDetail(b.ProfileId))));
             pv.Add(pv.Row(new[]
             {
                 pv.Input("search", b.Query, L10n.T("Search packages"), v => b.Query = v ?? "", cls: "search"),
@@ -502,11 +502,11 @@ namespace SideHustle.Menu
                         break;
                 }
                 rows.Add(pv.Item(p.Name,
-                    L10n.T("by {0} - v{1} - {2} {3}", p.Owner, ver, PackageBrowserView.Downloads(p.TotalDownloads), (p.TotalDownloads == 1 ? "download" : "downloads")),
-                    state, tone, mono: Initials(p.Name), pic: HubPackageIcon(p.Latest.Icon), tag: p.IsModpack ? "Modpack" : null,
+                    L10n.T("by {0} - v{1} - {2} {3}", p.Owner, ver, PackageBrowserView.Downloads(p.TotalDownloads), (p.TotalDownloads == 1 ? L10n.T("download") : L10n.T("downloads"))),
+                    state, tone, mono: Initials(p.Name), pic: HubPackageIcon(p.Latest.Icon), tag: p.IsModpack ? L10n.T("Modpack") : null,
                     pct: pct, acts: new[] { info, main }));
             }
-            if (rows.Count == 0) rows.Add(pv.Quiet("No packages match."));
+            if (rows.Count == 0) rows.Add(pv.Quiet(L10n.T("No packages match.")));
             pv.Add(pv.Scroll(rows));
 
             var run = b.Jobs.FirstOrDefault(j => j.State == BrowseJobState.Running);

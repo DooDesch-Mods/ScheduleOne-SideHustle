@@ -190,7 +190,7 @@ namespace SideHustle.Menu
         private static string SafeOrg(Il2CppScheduleOne.Persistence.SaveInfo save)
         {
             try { return string.IsNullOrEmpty(save.OrganisationName) ? L10n.T("this save") : save.OrganisationName; }
-            catch (Exception e) { Safe.Report("reading the organisation name for the host prompt", e); return "this save"; }
+            catch (Exception e) { Safe.Report("reading the organisation name for the host prompt", e); return L10n.T("this save"); }
         }
     }
 }

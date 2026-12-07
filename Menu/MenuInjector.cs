@@ -48,7 +48,7 @@ namespace SideHustle.Menu
 
         // Nav-button labels we prefer to clone (Settings has the most side-effect-free click).
         private static readonly string[] PreferredLabels =
-            { "settings", "options", "load", "continue", L10n.T("new game"), "quit", "exit" };
+            { "settings", "options", "load", "continue", "new game", "quit", "exit" };
 
         internal static void Reset()
         {
@@ -315,7 +315,7 @@ namespace SideHustle.Menu
                     if (template == null) return;
                     if (CloneNavButton(template, GamemodeButtonName, desc.TName,
                             (UnityAction)(() => Hub.OpenGamemode(desc)), slot) != null)
-                        Core.Log?.Msg($"[menu] in-profile gamemode entry '{desc.TName}' injected.");
+                        Core.Log?.Msg($"[menu] in-profile gamemode entry '{desc.DisplayName}' injected.");
                 }
                 else
                 {

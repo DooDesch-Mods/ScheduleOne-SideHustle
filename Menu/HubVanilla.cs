@@ -271,9 +271,9 @@ namespace SideHustle.Menu
 
         private static Row BuildVanillaRow() => new Row
         {
-            Name = "Vanilla co-op",
+            Name = L10n.T("Vanilla co-op"),
             Subtitle = L10n.T("Host a save or join a lobby - mods sync on join."),
-            Corner = "Sync",
+            Corner = L10n.T("Sync"),
             OnClick = ShowVanillaChoice
         };
 
@@ -415,7 +415,7 @@ namespace SideHustle.Menu
                 catch (Exception e) { org = "Your save"; Core.Log?.Warning("[sync] host again: could not read the organisation name: " + e.Message); }
                 rows.Add(new Row
                 {
-                    Name = "Host again",
+                    Name = L10n.T("Host again"),
                     Subtitle = $"{org} - {HostAgainSummary(again)}",
                     OnClick = () => HostVanillaDirect(againSave, again)
                 });
@@ -424,17 +424,17 @@ namespace SideHustle.Menu
             {
                 new Row
                 {
-                    Name = "Host a lobby",
+                    Name = L10n.T("Host a lobby"),
                     Subtitle = L10n.T("Open one of your saves as a lobby."),
                     OnClick = ShowVanillaSavePicker
                 },
                 new Row
                 {
-                    Name = "Join a lobby",
+                    Name = L10n.T("Join a lobby"),
                     Subtitle = L10n.T("Browse open lobbies."),
                     OnClick = ShowVanillaBrowser
                 },
-                new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             });
             ShowRows(L10n.T("Vanilla co-op"), rows, aliasForGamemodeId: "vanilla");
         }
@@ -481,7 +481,7 @@ namespace SideHustle.Menu
                     var save = s.Save;
                     list.Add(pv.Save((s.Slot + 1).ToString(), s.Org, L10n.T("Slot {0}", s.Slot + 1), $"${s.Worth:n0}", false, () => ShowVanillaHostForm(save)));
                 }
-                if (list.Count == 0) list.Add(pv.Quiet("All save slots are full. Delete a save in the main menu first."));
+                if (list.Count == 0) list.Add(pv.Quiet(L10n.T("All save slots are full. Delete a save in the main menu first.")));
                 pv.Add(pv.Saves(list));
             })) return;
 
@@ -500,12 +500,12 @@ namespace SideHustle.Menu
             if (canCreate)
                 rows.Insert(0, new Row
                 {
-                    Name = "New game",
+                    Name = L10n.T("New game"),
                     Subtitle = L10n.T("Create a save and host it."),
-                    Corner = "New",
+                    Corner = L10n.T("New"),
                     OnClick = PromptNewGame
                 });
-            rows.Add(new Row { Name = "Back", Subtitle = L10n.T("Back to Vanilla co-op."), OnClick = ShowVanillaChoice });
+            rows.Add(new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to Vanilla co-op."), OnClick = ShowVanillaChoice });
             ShowRows(L10n.T("Host a lobby"), rows);
         }
 
@@ -526,8 +526,8 @@ namespace SideHustle.Menu
             {
                 ShowRows(L10n.T("Host a lobby"), new List<Row>
                 {
-                    new Row { Name = "All save slots are full", Subtitle = L10n.T("Delete a save in the main menu first."), Disabled = true },
-                    new Row { Name = "Back", Subtitle = L10n.T("Back to your saves."), OnClick = ShowVanillaSavePicker }
+                    new Row { Name = L10n.T("All save slots are full"), Subtitle = L10n.T("Delete a save in the main menu first."), Disabled = true },
+                    new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to your saves."), OnClick = ShowVanillaSavePicker }
                 });
                 return;
             }
@@ -770,7 +770,7 @@ namespace SideHustle.Menu
                 if (root != null)
                 {
                     DooDesch.UI.Components.PromptDialog(root, L10n.T("Password required"),
-                        L10n.T("Enter the password for {0} lobby.", (string.IsNullOrEmpty(row.HostName) ? "this" : row.HostName + "'s")),
+                        (string.IsNullOrEmpty(row.HostName) ? L10n.T("Enter the password for this lobby.") : L10n.T("Enter the password for {0}'s lobby.", row.HostName)),
                         "password", L10n.T("Continue"),
                         entered => string.Equals(LobbyCoordinator.HashPassword(entered ?? ""), row.PwHash, StringComparison.Ordinal)
                                    ? VanillaJoinAccepted(row)
@@ -838,10 +838,10 @@ namespace SideHustle.Menu
             Core.Log?.Msg("[sync] Steam manifest unavailable; trying the backend fallback...");
             ShowRows(L10n.T("Reading the host's mods..."), new List<Row>
             {
-                new Row { Name = "Reading the host's mod list...", Subtitle = L10n.T("Steam couldn't share it, trying another way."), Disabled = true },
-                new Row { Name = "Cancel", Subtitle = L10n.T("Back to the lobby list."), OnClick = () => { InvalidateJoinChecks(); ShowVanillaBrowser(); } }
+                new Row { Name = L10n.T("Reading the host's mod list..."), Subtitle = L10n.T("Steam couldn't share it, trying another way."), Disabled = true },
+                new Row { Name = L10n.T("Cancel"), Subtitle = L10n.T("Back to the lobby list."), OnClick = () => { InvalidateJoinChecks(); ShowVanillaBrowser(); } }
             });
-            HubFlowWait(L10n.T("Mods compared"), L10n.T("Trying another way"));
+            HubFlowWait("Mods compared", L10n.T("Trying another way"));
             ChatPanel.Keep(row.OwnerSteamId, row.HostName, row.AcceptsMessages);
             System.Threading.Tasks.Task.Run(async () =>
             {
@@ -867,9 +867,9 @@ namespace SideHustle.Menu
         {
             ShowRows(L10n.T("Comparing mods..."), new List<Row>
             {
-                new Row { Name = "Comparing the host's mods with yours...", Subtitle = L10n.T("Checking your installed mods."), Disabled = true }
+                new Row { Name = L10n.T("Comparing the host's mods with yours..."), Subtitle = L10n.T("Checking your installed mods."), Disabled = true }
             });
-            HubFlowWait(L10n.T("Mods compared"), "Comparing");
+            HubFlowWait("Mods compared", L10n.T("Comparing"));
             ChatPanel.Keep(row.OwnerSteamId, row.HostName, row.AcceptsMessages);
 
             System.Threading.Tasks.Task.Run(() =>
@@ -941,18 +941,18 @@ namespace SideHustle.Menu
             _back = ShowVanillaBrowser;
             var rows = new List<Row>
             {
-                new Row { Name = "Sync unavailable", Subtitle = why, Disabled = true },
+                new Row { Name = L10n.T("Sync unavailable"), Subtitle = why, Disabled = true },
                 new Row
                 {
-                    Name = "Join without syncing",
+                    Name = L10n.T("Join without syncing"),
                     Subtitle = row.Enforced
                         ? L10n.T("The host removes players who are not synced.")
                         : L10n.T("Join with your current mods - gameplay may desync."),
                     Corner = L10n.T("Join"),
                     OnClick = () => { CloseHubScreen(); LobbyCoordinator.JoinLobby(row.LobbyId); }
                 },
-                new Row { Name = "Try again", Subtitle = L10n.T("Read the host's mod list again."), OnClick = () => { InvalidateJoinChecks(); ShowVanillaSyncCheck(row); } },
-                new Row { Name = "Back", Subtitle = L10n.T("Back to the lobby list."), OnClick = ShowVanillaBrowser }
+                new Row { Name = L10n.T("Try again"), Subtitle = L10n.T("Read the host's mod list again."), OnClick = () => { InvalidateJoinChecks(); ShowVanillaSyncCheck(row); } },
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the lobby list."), OnClick = ShowVanillaBrowser }
             };
             ShowRows(string.IsNullOrEmpty(row.LobbyName) ? L10n.T("Lobby") : row.LobbyName, rows);
         }

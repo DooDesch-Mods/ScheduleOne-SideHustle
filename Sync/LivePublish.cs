@@ -67,7 +67,7 @@ namespace SideHustle.Sync
                 if (_button != null)
                 {
                     _button.gameObject.SetActive(true);
-                    if (_label != null) _label.text = _published ? "Unpublish" : L10n.T("Publish (Sync)");
+                    if (_label != null) _label.text = _published ? L10n.T("Unpublish") : L10n.T("Publish (Sync)");
                 }
             }
             catch (Exception e)
@@ -194,7 +194,7 @@ namespace SideHustle.Sync
                 string org = "";
                 try { org = SteamFriends.GetPersonaName(); }
                 catch (Exception e) { Core.Log?.Warning("[sync] Steam persona name unreadable for the live-publish title: " + e.Message); }
-                bool ok = VanillaLobby.Tag(opts, plan.Manifest.ToCanonicalText(), "", false, L10n.T("{0}'s game", org),
+                bool ok = VanillaLobby.Tag(opts, plan.Manifest.ToCanonicalText(), "", false, org + "'s game",
                     $"{plan.AutoCount + plan.GhCount}/{plan.LinkCount}/{plan.DroppedCount}");
                 if (!ok) { Core.Log?.Warning("[sync] could not publish the lobby."); return; }
 

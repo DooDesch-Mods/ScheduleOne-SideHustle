@@ -36,7 +36,7 @@ function render() {
     box.appendChild(el('div', 'label', t('RUNNING A PROFILE')));
     const row = el('div', 'row');
     row.appendChild(el('div', 'dot live'));
-    row.appendChild(el('div', 'value', s.profile || 'a curated mod set'));
+    row.appendChild(el('div', 'value', s.profile || t('a curated mod set')));
     box.appendChild(row);
     box.appendChild(el('div', 'note', t('Your normal mods are untouched. "Restore my mods" puts them back.')));
     panel.appendChild(box);
@@ -80,7 +80,7 @@ function render() {
     panel.appendChild(box);
   }
 
-  panel.appendChild(el('div', 'foot', t('Side Hustle {0}', (s.version || ''))));
+  panel.appendChild(el('div', 'foot', 'Side Hustle ' + (s.version || '')));
 }
 
 s1.on('menu.changed', render);

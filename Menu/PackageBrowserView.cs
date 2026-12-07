@@ -26,7 +26,8 @@ namespace SideHustle.Menu
         private const float TextRight = 194f;  // clears the Info + Install buttons on the right
 
         // The same four orderings as thunderstore.io, in its order, with its default (Last updated). Session-sticky.
-        private static readonly string[] SortLabels = { "Last updated", "Newest", "Downloads", "Top rated" };
+        // English for the log; the sort buttons show them translated (SortNames).
+        private static readonly string[] SortLabels = { L10n.N("Last updated"), L10n.N("Newest"), L10n.N("Downloads"), L10n.N("Top rated") };
         private static int _sortMode;
 
         internal static void Build(Transform formHost, Action onBack, Action<string, string> onInstall,
@@ -114,13 +115,13 @@ namespace SideHustle.Menu
                         var prt = pill.GetComponent<RectTransform>();
                         prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(0, 1); prt.pivot = new Vector2(0, 1);
                         prt.sizeDelta = new Vector2(PillW, 18f); prt.anchoredPosition = new Vector2(TextLeft, -33f);
-                        var pl = UIFactory.Text("t", "Modpack", pill.transform, Theme.Caption, TextAnchor.MiddleCenter, FontStyle.Bold);
+                        var pl = UIFactory.Text("t", L10n.T("Modpack"), pill.transform, Theme.Caption, TextAnchor.MiddleCenter, FontStyle.Bold);
                         pl.color = Theme.TextPrimary; pl.raycastTarget = false;
                         var plrt = pl.rectTransform; plrt.anchorMin = Vector2.zero; plrt.anchorMax = Vector2.one; plrt.offsetMin = Vector2.zero; plrt.offsetMax = Vector2.zero;
                         metaLeft = TextLeft + PillW + 8f;
                     }
 
-                    var meta = UIFactory.Text("meta", L10n.T("by {0} - v{1} - {2} {3}", p.Owner, p.Latest.VersionNumber, Downloads(p.TotalDownloads), (p.TotalDownloads == 1 ? "download" : "downloads")),
+                    var meta = UIFactory.Text("meta", L10n.T("by {0} - v{1} - {2} {3}", p.Owner, p.Latest.VersionNumber, Downloads(p.TotalDownloads), (p.TotalDownloads == 1 ? L10n.T("download") : L10n.T("downloads"))),
                         row.transform, Theme.Body, TextAnchor.UpperLeft);
                     meta.color = Theme.TextMuted; meta.horizontalOverflow = HorizontalWrapMode.Overflow;
                     var metaRt = meta.rectTransform;
@@ -162,7 +163,7 @@ namespace SideHustle.Menu
                 srt2.offsetMin = Vector2.zero; srt2.offsetMax = Vector2.zero;
             }
 
-            var seg = Components.Segmented(sortArea.transform, SortLabels, _sortMode, i => { _sortMode = i; Render(); }, out _);
+            var seg = Components.Segmented(sortArea.transform, Array.ConvertAll(SortLabels, L10n.T), _sortMode, i => { _sortMode = i; Render(); }, out _);
             Components.FillSlot(seg);
 
             Scaffold.FooterButton(page.Footer, L10n.T("Back"), Theme.Button, left: true, onClick: onBack);
@@ -229,7 +230,7 @@ namespace SideHustle.Menu
             set => _sortMode = Math.Max(0, Math.Min(SortLabels.Length - 1, value));
         }
 
-        internal static IReadOnlyList<string> SortNames => SortLabels;
+        internal static IReadOnlyList<string> SortNames => Array.ConvertAll(SortLabels, L10n.T);
 
         /// <summary>The packages a query shows, sorted, at most <see cref="MaxResults"/>.</summary>
         internal static List<TsPackage> Search(TsIndex index, string query)

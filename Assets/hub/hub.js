@@ -39,7 +39,7 @@ const valueOf = e => (e.value !== undefined && e.value !== null ? e.value : e.ta
 function call(name, arg) {
   let out = '';
   try { out = s1.call(name, arg === undefined ? '' : (typeof arg === 'string' ? arg : JSON.stringify(arg))); }
-  catch (e) { console.error('call ' + name + ' threw: ' + e.message); return 'Something went wrong.'; }
+  catch (e) { console.error('call ' + name + ' threw: ' + e.message); return t('Something went wrong.'); }
   return out || '';
 }
 
@@ -113,7 +113,7 @@ function toast(text, tone) {
 
 /* ---------- top bar ---------- */
 
-const TABS = [['play', t('Play')], ['lobbies', t('Lobbies')], ['profiles', t('Profiles')], ['settings', t('Settings')]];
+function tabList() { return [['play', t('Play')], ['lobbies', t('Lobbies')], ['profiles', t('Profiles')], ['settings', t('Settings')]]; }
 
 function renderTop() {
   const live = S ? S.live : 0;
@@ -122,22 +122,22 @@ function renderTop() {
   ver.textContent = steam === 'error' ? t('Steam is not answering')
     : steam === 'loading' && live === 0 ? t('Looking for lobbies...')
     : live === 0 ? t('No open lobbies')
-    : live === 1 ? '1 lobby live' : live + ' lobbies live';
+    : live === 1 ? t('1 lobby live') : t('{0} lobbies live', live);
   ver.className = live > 0 ? 'ver' : 'ver off';
 
   const lock = !!(S && S.view && S.view.lock);
-  if (!changed('tabs', [ui.tab, live, lock])) return;
+  if (!changed('tabs', [ui.tab, live, lock, navigator.language])) return;
   const tabs = document.getElementById('tabs');
   tabs.replaceChildren();
-  for (const [id, label] of TABS) {
-    const t = el('div', ui.tab === id ? 'tab on' : lock ? 'tab off' : 'tab', label);
+  for (const [id, label] of tabList()) {
+    const tab = el('div', ui.tab === id ? 'tab on' : lock ? 'tab off' : 'tab', label);
     if (id === 'lobbies' && live > 0) {
-      t.textContent = '';
-      t.appendChild(el('div', null, label));
-      t.appendChild(el('div', 'n', live));
+      tab.textContent = '';
+      tab.appendChild(el('div', null, label));
+      tab.appendChild(el('div', 'n', live));
     }
-    t.addEventListener('click', () => go(id));
-    tabs.appendChild(t);
+    tab.addEventListener('click', () => go(id));
+    tabs.appendChild(tab);
   }
 }
 
@@ -211,11 +211,11 @@ function buildFeature(v, cont) {
   const left = el('div', 'fl');
   const head = el('div', 'fh');
   if (v.icon) head.appendChild(icon(v.icon));
-  const t = el('div', 't');
-  t.appendChild(el('div', 'k', t(t('PUBLIC CO-OP'))));
-  t.appendChild(el('div', 'nm', t('Play your save with anyone')));
-  t.appendChild(el('div', 'd', cont ? cont.summary : v.detail));
-  head.appendChild(t);
+  const tcol = el('div', 't');
+  tcol.appendChild(el('div', 'k', t('PUBLIC CO-OP')));
+  tcol.appendChild(el('div', 'nm', t('Play your save with anyone')));
+  tcol.appendChild(el('div', 'd', cont ? cont.summary : v.detail));
+  head.appendChild(tcol);
   left.appendChild(head);
   left.appendChild(el('div', 'sp'));
   const acts = el('div', 'acts');
@@ -232,7 +232,7 @@ function buildFeature(v, cont) {
   const live = el('div', list.length > 0 ? 'live' : 'quiet');
   if (list.length > 0) live.appendChild(el('div', 'dot'));
   live.appendChild(el('div', null, list.length === 0 ? (S.steam === 'error' ? t('Steam is not answering.') : t('Nobody is hosting right now.'))
-    : list.length === 1 ? '1 public lobby live' : list.length + ' public lobbies live'));
+    : list.length === 1 ? t('1 public lobby live') : t('{0} public lobbies live', list.length)));
   state.appendChild(live);
   state.appendChild(btn(list.length > 3 ? t('All {0}', list.length) : t('Browse lobbies'), 'sm',
     () => { ui.chip = 'vanilla'; ui.lobby = null; go('lobbies'); }));
@@ -255,13 +255,13 @@ function buildFeature(v, cont) {
 function buildContinue(c) {
   const box = el('div', 'glass cont');
   box.appendChild(icon(c.icon, c.name));
-  const t = el('div', 't');
+  const tcol = el('div', 't');
   const line = el('div', 'line');
   line.appendChild(el('div', 'k', t('LAST GAMEMODE')));
   line.appendChild(el('div', 'nm', c.name));
-  t.appendChild(line);
-  t.appendChild(el('div', 'd', c.summary));
-  box.appendChild(t);
+  tcol.appendChild(line);
+  tcol.appendChild(el('div', 'd', c.summary));
+  box.appendChild(tcol);
   const off = S.busy ? ' off' : '';
   if (c.settings) box.appendChild(btn(t('Change settings'), 'sm' + off, () => openForm(c.id)));
   box.appendChild(btn(c.label, 'go' + off, () => act('hub.' + c.action, c.id)));
@@ -274,16 +274,16 @@ function buildTile(m) {
 
   const head = el('div', 'head');
   head.appendChild(icon(m.icon, m.name));
-  const t = el('div', 't');
-  t.appendChild(el('div', 'nm', m.name));
-  t.appendChild(el('div', 'sub', m.sub));
-  head.appendChild(t);
+  const tcol = el('div', 't');
+  tcol.appendChild(el('div', 'nm', m.name));
+  tcol.appendChild(el('div', 'sub', m.sub));
+  head.appendChild(tcol);
   box.appendChild(head);
 
   if (m.live > 0) {
     const live = el('div', 'live');
     live.appendChild(el('div', 'dot'));
-    live.appendChild(el('div', null, m.live === 1 ? '1 lobby live' : m.live + ' lobbies live'));
+    live.appendChild(el('div', null, m.live === 1 ? t('1 lobby live') : t('{0} lobbies live', m.live)));
     box.appendChild(live);
   } else {
     box.appendChild(el('div', 'quiet', m.desc || (m.kind === 'mode' && m.join ? t('No lobbies') : ' ')));
@@ -465,10 +465,10 @@ function fillFormLobbies() {
   if (list.length === 0) { formLobbies.appendChild(el('div', 'quiet', t('Nobody is hosting this right now.'))); return; }
   for (const l of list.slice(0, 5)) {
     const r = el('div', 'lr');
-    const t = el('div', 't');
-    t.appendChild(el('div', 'nm', l.name || l.host));
-    t.appendChild(el('div', 'sub ' + stateClass(l.state), l.stateText));
-    r.appendChild(t);
+    const tcol = el('div', 't');
+    tcol.appendChild(el('div', 'nm', l.name || l.host));
+    tcol.appendChild(el('div', 'sub ' + stateClass(l.state), l.stateText));
+    r.appendChild(tcol);
     r.appendChild(el('div', 'cnt', seatText(l)));
     r.appendChild(btn(t('Join'), 'sm' + (l.canJoin && !S.busy ? '' : ' off'), () => join(l)));
     formLobbies.appendChild(r);
@@ -543,7 +543,7 @@ function buildBoard(main, chips) {
   if (S.live > 0) {
     const live = el('div', 'live');
     live.appendChild(el('div', 'dot'));
-    live.appendChild(el('div', null, S.live + ' live'));
+    live.appendChild(el('div', null, t('{0} live', S.live)));
     ttl.appendChild(live);
   }
   ttl.appendChild(el('div', 'sp'));
@@ -658,7 +658,7 @@ function updateRow(r, l, first) {
   } else if (l.max <= 0) {
     r.c3.appendChild(el('div', 'seatn', String(l.members)));
   } else {
-    r.c3.appendChild(el('div', 'seatn', l.members + ' of ' + l.max));
+    r.c3.appendChild(el('div', 'seatn', t('{0} of {1}', l.members, l.max)));
   }
   // A row whose seats changed glows for a moment instead of moving.
   if (seatsMoved) {
@@ -689,7 +689,7 @@ function renderPass() {
   m.className = 'seg gm';
   pass.appendChild(m);
   pass.appendChild(seg(t('HOST'), l.host || t('Unknown')));
-  pass.appendChild(seg(t('SEATS'), l.max > 0 ? l.members + ' of ' + l.max : String(l.members)));
+  pass.appendChild(seg(t('SEATS'), l.max > 0 ? t('{0} of {1}', l.members, l.max) : String(l.members)));
   const w = seg(t('BEFORE YOU JOIN'), l.before);
   w.className = 'seg w';
   pass.appendChild(w);
@@ -1281,4 +1281,6 @@ s1.on('hub.toast', raw => {
 });
 refresh();
 
-window.addEventListener('languagechange', render);
+// Script-drawn text follows a language switch: drop the draw cache and read the state again, which the mod builds
+// in the new language.
+window.addEventListener('languagechange', () => { invalidate(); refresh(); });

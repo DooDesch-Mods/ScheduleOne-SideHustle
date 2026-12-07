@@ -114,11 +114,11 @@ namespace SideHustle.Config
                 L10n.T("Internal: whether each gamemode was last played solo or in a lobby, so a solo player starts it with one click. Managed automatically."));
 
             _browserHideFull = _category.CreateEntry("BrowserHideFull", false, L10n.T("Lobby browser: hide full lobbies"),
-                "Internal: the lobby browser's Hide full switch. Managed automatically.");
+                L10n.T("Internal: the lobby browser's Hide full switch. Managed automatically."));
             _browserHideLocked = _category.CreateEntry("BrowserHideLocked", false, L10n.T("Lobby browser: hide locked lobbies"),
-                "Internal: the lobby browser's Hide locked switch. Managed automatically.");
+                L10n.T("Internal: the lobby browser's Hide locked switch. Managed automatically."));
             _browserHideOtherVersion = _category.CreateEntry("BrowserHideOtherVersion", false, L10n.T("Lobby browser: hide other game versions"),
-                "Internal: the lobby browser's Hide other game version switch. Managed automatically.");
+                L10n.T("Internal: the lobby browser's Hide other game version switch. Managed automatically."));
             _browserSortByName = _category.CreateEntry("BrowserSortByName", false, L10n.T("Lobby browser: sort by name"),
                 L10n.T("Internal: the lobby browser's sort order (off = most players first). Managed automatically."));
 

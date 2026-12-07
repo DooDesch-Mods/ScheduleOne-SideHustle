@@ -393,7 +393,7 @@ namespace SideHustle.Menu
             if (f == null || f.Error != null || !_hubShown) return false;
             if (!f.Labels.Contains("Restart"))
             {
-                f.Labels.Insert(1, L10n.T("Restart"));
+                f.Labels.Insert(1, L10n.N("Restart"));
                 if (f.Step >= 1) f.Step++;
             }
             f.Step = f.Labels.IndexOf("Restart");
@@ -430,31 +430,31 @@ namespace SideHustle.Menu
         private static void FlowHost(GamemodeDescriptor desc, string modsNote)
         {
             var f = NewFlow(L10n.T("HOSTING {0}", Upper(desc.TName)), "mp");
-            f.Labels.Add("Mods checked");
+            f.Labels.Add(L10n.N("Mods checked"));
             f.Notes[0] = modsNote;
-            f.Labels.Add("Creating lobby");
-            if (desc.Surface == GamemodeSurface.World) f.Labels.Add("Loading world");
+            f.Labels.Add(L10n.N("Creating lobby"));
+            if (desc.Surface == GamemodeSurface.World) f.Labels.Add(L10n.N("Loading world"));
             f.Step = 1;
         }
 
         private static void FlowVanillaHost(string org)
         {
             var f = NewFlow(L10n.T("HOSTING {0}", Upper(org)), "sync");
-            f.Labels.Add("Mod list");
-            f.Labels.Add("Creating lobby");
-            f.Labels.Add("Loading save");
-            f.Notes[0] = "Preparing";
+            f.Labels.Add(L10n.N("Mod list"));
+            f.Labels.Add(L10n.N("Creating lobby"));
+            f.Labels.Add(L10n.N("Loading save"));
+            f.Notes[0] = L10n.T("Preparing");
             f.Step = 0;
         }
 
         private static void FlowJoin(string what, string host, string coordinator, bool world)
         {
             var f = NewFlow(L10n.T("JOINING {0}", Upper(what)), coordinator);
-            f.Labels.Add("Lobby found");
+            f.Labels.Add(L10n.N("Lobby found"));
             f.Notes[0] = host ?? "";
-            f.Labels.Add("Mods compared");
-            f.Labels.Add("Entering lobby");
-            if (world) f.Labels.Add("Loading world");
+            f.Labels.Add(L10n.N("Mods compared"));
+            f.Labels.Add(L10n.N("Entering lobby"));
+            if (world) f.Labels.Add(L10n.N("Loading world"));
             f.Step = 1;
         }
 
@@ -718,7 +718,7 @@ namespace SideHustle.Menu
                 if (aborts != f.AbortsAtStart)
                 {
                     string why = sync ? SyncCoordinator.LastFailure : MultiplayerCoordinator.LastFailure;
-                    HubFlowFail(string.IsNullOrEmpty(why) ? L10n.T("The session stopped.") : Sentence(why));
+                    HubFlowFail(string.IsNullOrEmpty(why) ? L10n.T("The session stopped.") : Sentence(ReasonText(why)));
                 }
                 else
                 {
@@ -742,6 +742,16 @@ namespace SideHustle.Menu
         {
             int i = f.Labels.IndexOf(label);
             if (i >= 0 && i != f.Step) f.Step = i;
+        }
+
+        /// <summary>Coordinator reasons stay English because SessionNotice reads them by phrase; the page translates the
+        /// known phrases (marked with L10n.N where they are raised) when it shows them.</summary>
+        private static string ReasonText(string why)
+        {
+            const string couldNotJoin = "Couldn't join: ";
+            if (why.StartsWith(couldNotJoin, StringComparison.Ordinal))
+                return L10n.T("Couldn't join: {0}", L10n.T(why.Substring(couldNotJoin.Length)));
+            return L10n.T(why);
         }
 
         /// <summary>Coordinator reasons are log phrases ("lobby did not open within 10s"); the page shows sentences.</summary>
@@ -975,7 +985,7 @@ namespace SideHustle.Menu
                 }
                 if (desc.AllowsSingleplayer)
                     acts.Item(Json.Object().Add("id", "play").Add("label", desc.AllowsMultiplayer ? L10n.T("Solo") : L10n.T("Play")).Add("go", !desc.AllowsMultiplayer));
-                string author = string.IsNullOrWhiteSpace(desc.Author) ? "" : "by " + desc.Author.Trim();
+                string author = string.IsNullOrWhiteSpace(desc.Author) ? "" : L10n.T("by {0}", desc.Author.Trim());
                 arr.Item(Json.Object()
                     .Add("id", desc.Id)
                     .Add("name", desc.TName)
@@ -1098,7 +1108,7 @@ namespace SideHustle.Menu
             string localBuild = desc != null ? LobbyCoordinator.BuildIdOf(desc) : null;
             bool otherBuild = desc != null && !string.IsNullOrEmpty(r.BuildId) && !string.IsNullOrEmpty(localBuild)
                               && !string.Equals(r.BuildId, localBuild, StringComparison.Ordinal);
-            if (full) { state = "full"; text = "Full"; before = L10n.T("Every seat is taken."); }
+            if (full) { state = "full"; text = L10n.T("Full"); before = L10n.T("Every seat is taken."); }
             else if (desc == null) { state = "install"; text = L10n.T("Not installed"); before = L10n.T("Installs the gamemode in a separate profile, then restarts."); }
             else if (otherBranch) { state = "version"; text = L10n.T("Other game branch"); before = L10n.T("The host plays on the {0} branch. Joining may fail.", r.Runtime); }
             else if (otherBuild) { state = "version"; text = L10n.T("Other version"); before = L10n.T("The host runs another {0} build. Joining may fail.", (desc.TName)); }
@@ -1130,7 +1140,7 @@ namespace SideHustle.Menu
             bool ready = VanillaLobby.AcceptsJoiners(r);
             bool otherBranch = !string.IsNullOrEmpty(r.Runtime) && !string.Equals(r.Runtime, LobbyCoordinator.ThisRuntime, StringComparison.OrdinalIgnoreCase);
             string state, text, before, warn = "";
-            if (full) { state = "full"; text = "Full"; before = L10n.T("Every seat is taken."); }
+            if (full) { state = "full"; text = L10n.T("Full"); before = L10n.T("Every seat is taken."); }
             else if (!ready)
             {
                 state = "notready"; text = L10n.T("Not accepting joiners");
@@ -1172,7 +1182,7 @@ namespace SideHustle.Menu
                 string note = f.Notes.TryGetValue(i, out var n) ? n : "";
                 if (i == f.Step && f.Error == null && f.Labels[i] == "Restart" && RestartCountdownActive)
                     note = _rcFire != null || _rcRemaining <= 0f ? L10n.T("Restarting...") : L10n.T("in {0}s", Mathf.Max(0, Mathf.CeilToInt(_rcRemaining)));
-                stns.Item(Json.Object().Add("label", f.Labels[i]).Add("state", state).Add("note", note ?? ""));
+                stns.Item(Json.Object().Add("label", L10n.T(f.Labels[i])).Add("state", state).Add("note", note ?? ""));
             }
 
             var acts = Json.Array();
@@ -1373,8 +1383,8 @@ namespace SideHustle.Menu
         // calls from the page
         // ------------------------------------------------------------------------------------------------------
 
-        private const string RefuseBusy = "A session is already starting.";
-        private const string RefuseGone = "That gamemode is not installed.";
+        private static string RefuseBusy => L10n.T("A session is already starting.");
+        private static string RefuseGone => L10n.T("That gamemode is not installed.");
 
         private static GamemodeDescriptor FindMode(string id) =>
             string.IsNullOrEmpty(id) ? null : API.Registered.FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -1416,7 +1426,7 @@ namespace SideHustle.Menu
             var desc = FindMode(id);
             if (desc == null) { Core.Log?.Warning($"[hub3] discord: '{id}' is not registered."); return RefuseGone; }
             string code = DiscordInvite.CodeOf(desc);
-            if (code.Length == 0) { Core.Log?.Warning($"[hub3] discord: '{desc.Id}' has no usable invite."); return "This gamemode has no Discord invite."; }
+            if (code.Length == 0) { Core.Log?.Warning($"[hub3] discord: '{desc.Id}' has no usable invite."); return L10n.T("This gamemode has no Discord invite."); }
             Core.Log?.Msg($"[hub3] opening the Discord of '{desc.Id}'.");
             DiscordInvite.Open(code);
             return "";
@@ -1434,7 +1444,7 @@ namespace SideHustle.Menu
             {
                 Mods.ModPlan plan;
                 try { plan = Mods.ModPolicyResolver.Resolve(desc); }
-                catch (Exception e) { Core.Log?.Error($"[hub3] play: mod check of '{desc.Id}' failed: {e}"); return "Something went wrong."; }
+                catch (Exception e) { Core.Log?.Error($"[hub3] play: mod check of '{desc.Id}' failed: {e}"); return L10n.T("Something went wrong."); }
                 if (plan.Blocked || plan.HasChanges) { ShowModCheck(desc, plan); return ""; }
             }
             LaunchSelected(desc);
@@ -1446,7 +1456,7 @@ namespace SideHustle.Menu
             const string prefix = "waiting:";
             string file = id != null && id.StartsWith(prefix, StringComparison.Ordinal) ? id.Substring(prefix.Length) : id;
             var c = Mods.GamemodeProbe.Waiting().FirstOrDefault(w => string.Equals(w.File, file, StringComparison.OrdinalIgnoreCase));
-            if (c == null) { Core.Log?.Warning($"[hub3] start: no held-back gamemode '{file}'."); return "That gamemode is no longer waiting."; }
+            if (c == null) { Core.Log?.Warning($"[hub3] start: no held-back gamemode '{file}'."); return L10n.T("That gamemode is no longer waiting."); }
             Core.Log?.Msg($"[hub3] starting held-back gamemode '{c.Name}'.");
             StartWaitingGamemode(c);
             return "";
@@ -1518,7 +1528,7 @@ namespace SideHustle.Menu
                 password = Str(root, "password");
                 policyMode = Int(root, "policyMode", 0);
             }
-            catch (Exception e) { Core.Log?.Error("[hub3] host: unreadable form: " + e.Message); return "Something went wrong."; }
+            catch (Exception e) { Core.Log?.Error("[hub3] host: unreadable form: " + e.Message); return L10n.T("Something went wrong."); }
 
             var desc = FindMode(id);
             if (desc == null) { Core.Log?.Warning($"[hub3] host: '{id}' is not registered."); return RefuseGone; }
@@ -1528,7 +1538,7 @@ namespace SideHustle.Menu
             players = Mathf.Clamp(players, 2, cap);
             Mods.ModPlan plan;
             try { plan = desc.Policy != null ? Mods.ModPolicyResolver.Resolve(desc) : null; }
-            catch (Exception e) { Core.Log?.Error($"[hub3] host: mod check of '{desc.Id}' failed: {e}"); return "Something went wrong."; }
+            catch (Exception e) { Core.Log?.Error($"[hub3] host: mod check of '{desc.Id}' failed: {e}"); return L10n.T("Something went wrong."); }
             // Required mods are missing: hosting would start the gamemode without them. The mod check names them,
             // the same screen Play shows.
             if (plan != null && plan.Blocked)
@@ -1578,16 +1588,16 @@ namespace SideHustle.Menu
                 password = Str(doc.RootElement, "password");
                 anyway = doc.RootElement.TryGetProperty("anyway", out var a) && a.ValueKind == JsonValueKind.True;
             }
-            catch (Exception e) { Core.Log?.Error("[hub3] join: unreadable request: " + e.Message); return "Something went wrong."; }
+            catch (Exception e) { Core.Log?.Error("[hub3] join: unreadable request: " + e.Message); return L10n.T("Something went wrong."); }
 
-            if (!ulong.TryParse(id, out ulong lobbyId)) { Core.Log?.Warning($"[hub3] join: '{id}' is not a lobby id."); return "That lobby is gone."; }
+            if (!ulong.TryParse(id, out ulong lobbyId)) { Core.Log?.Warning($"[hub3] join: '{id}' is not a lobby id."); return L10n.T("That lobby is gone."); }
             if (HubBusy()) { Core.Log?.Msg("[hub3] join refused: busy."); return RefuseBusy; }
 
             var vr = _hubVanillaLobbies.FirstOrDefault(r => r.LobbyId == lobbyId);
             if (vr != null) return HubJoinVanilla(vr, password, anyway);
 
             var row = _hubGameLobbies.FirstOrDefault(r => r.LobbyId == lobbyId);
-            if (row == null) { Core.Log?.Warning($"[hub3] join: lobby {lobbyId} is not in the last result."); return "That lobby is gone. Refresh the list."; }
+            if (row == null) { Core.Log?.Warning($"[hub3] join: lobby {lobbyId} is not in the last result."); return L10n.T("That lobby is gone. Refresh the list."); }
             if (row.MaxPlayers > 0 && row.Members >= row.MaxPlayers) return L10n.T("That lobby is full.");
             if (!PasswordOk(row.HasPassword, row.PwHash, password)) return L10n.T("Incorrect password.");
 
@@ -1627,7 +1637,7 @@ namespace SideHustle.Menu
                 _hubSinceState = 999f;
                 return "";
             }
-            if (!ulong.TryParse(id, out ulong lobbyId)) { Core.Log?.Warning($"[hub3] chat: '{id}' is not a lobby id."); return "That lobby is gone."; }
+            if (!ulong.TryParse(id, out ulong lobbyId)) { Core.Log?.Warning($"[hub3] chat: '{id}' is not a lobby id."); return L10n.T("That lobby is gone."); }
 
             ulong owner;
             string host;
@@ -1636,7 +1646,7 @@ namespace SideHustle.Menu
             var gr = vr == null ? _hubGameLobbies.FirstOrDefault(r => r.LobbyId == lobbyId) : null;
             if (vr != null) { owner = vr.OwnerSteamId; host = vr.HostName; accepts = vr.AcceptsMessages; }
             else if (gr != null) { owner = gr.OwnerSteamId; host = gr.HostName; accepts = gr.AcceptsMessages; }
-            else { Core.Log?.Warning($"[hub3] chat: lobby {lobbyId} is not in the last result."); return "That lobby is gone. Refresh the list."; }
+            else { Core.Log?.Warning($"[hub3] chat: lobby {lobbyId} is not in the last result."); return L10n.T("That lobby is gone. Refresh the list."); }
 
             if (!ChatPanel.Possible(owner, accepts))
             {
@@ -1742,7 +1752,7 @@ namespace SideHustle.Menu
                 if (root.TryGetProperty("hideLocked", out var hl)) Preferences.BrowserHideLocked = hl.ValueKind == JsonValueKind.True;
                 Core.Log?.Msg($"[hub3] board filters: hide full {Preferences.BrowserHideFull}, hide locked {Preferences.BrowserHideLocked}.");
             }
-            catch (Exception e) { Core.Log?.Error("[hub3] pref: unreadable request: " + e.Message); return "Something went wrong."; }
+            catch (Exception e) { Core.Log?.Error("[hub3] pref: unreadable request: " + e.Message); return L10n.T("Something went wrong."); }
             return "";
         }
 

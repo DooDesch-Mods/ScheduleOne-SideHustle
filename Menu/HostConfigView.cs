@@ -110,7 +110,7 @@ namespace SideHustle.Menu
             {
                 string hint = blocked
                     ? L10n.T("Missing required mods: {0}.", string.Join(", ", plan.MissingRequired))
-                    : L10n.T("Required mods only pauses {0}, enables {1} and restarts the game.", Words.Plural(plan.ToDisable.Count, "mod", "mods"), plan.ToEnable.Count);
+                    : L10n.T("Required mods only pauses {0}, enables {1} and restarts the game.", Words.Plural(plan.ToDisable.Count, L10n.T("mod"), L10n.T("mods")), plan.ToEnable.Count);
                 Components.FormRow(content, L10n.T("Mods"), hint, out var mSlot, stacked: true);
                 var seg = Components.Segmented(mSlot, new[] { L10n.T("Current installed mods"), L10n.T("Required mods only") }, policyMode,
                     i => policyMode = i, out var mbtns);
@@ -156,7 +156,9 @@ namespace SideHustle.Menu
                 }
                 string modeLabel = null;
                 var sel = selectedPreset != null ? selectedPreset() : null;
-                if (sel != null) modeLabel = settingsDirty ? L10n.T("Custom - {0}", sel.Mode ?? sel.Name) : sel.Name;
+                // Published as the lobby's mode (KeyMode) and shown by every joiner in their own language: stays English here,
+                // JoinBrowserView translates it.
+                if (sel != null) modeLabel = settingsDirty ? "Custom - " + (sel.Mode ?? sel.Name) : sel.Name;
                 var opts = new HostOptions
                 {
                     MaxPlayers = players,

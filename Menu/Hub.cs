@@ -408,7 +408,7 @@ namespace SideHustle.Menu
                 if (_advertisedCache != null) rows.AddRange(BuildGhostRows(_advertisedCache));
                 rows.AddRange(BuildCatalogueRows(_advertisedCache));
             }
-            rows.Add(new Row { Name = "Settings", Subtitle = L10n.T("Menus, messages and when mods load."), OnClick = ShowSettings });
+            rows.Add(new Row { Name = L10n.T("Settings"), Subtitle = L10n.T("Menus, messages and when mods load."), OnClick = ShowSettings });
             ShowRows(L10n.T("Choose a gamemode"), rows);
         }
 
@@ -477,8 +477,8 @@ namespace SideHustle.Menu
                 ShowRows(L10n.T("Choose a gamemode"), new List<Row>
                 {
                     new Row { Name = L10n.T("{0} could not be started", waiting.Name), Subtitle = L10n.T("The mod failed to load."), Disabled = true },
-                    new Row { Name = "Try again", Subtitle = L10n.T("Load it again."), OnClick = () => StartWaitingGamemode(waiting) },
-                    new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
+                    new Row { Name = L10n.T("Try again"), Subtitle = L10n.T("Load it again."), OnClick = () => StartWaitingGamemode(waiting) },
+                    new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
                 });
                 return;
             }
@@ -586,10 +586,10 @@ namespace SideHustle.Menu
             var catalogued = GamemodeCatalogue.Find(g.GamemodeId);
             var rows = new List<Row>
             {
-                new Row { Name = "Host a lobby", Subtitle = L10n.T("Install the mod to host."), Disabled = true },
+                new Row { Name = L10n.T("Host a lobby"), Subtitle = L10n.T("Install the mod to host."), Disabled = true },
                 new Row
                 {
-                    Name = "Join a lobby",
+                    Name = L10n.T("Join a lobby"),
                     Subtitle = canJoinAndInstall
                         ? L10n.T("Installs {0}, then joins.", g.Name)
                         : L10n.T("Install the mod to join."),
@@ -606,12 +606,12 @@ namespace SideHustle.Menu
                         : canLookUp ? (Action)(() => DownloadLink.Open(DownloadLink.NexusUrl(g.Name))) : null,
                     Disabled = !canDownload && !canLookUp,
                 },
-                new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             };
             if (catalogued != null)
                 rows.Insert(rows.Count - 1, new Row
                 {
-                    Name = "Install into a profile",
+                    Name = L10n.T("Install into a profile"),
                     Subtitle = L10n.T("Adds {0} to one of your profiles.", catalogued.Name),
                     OnClick = () => StartCatalogueInstall(catalogued, () => ShowUninstalledChoice(g))
                 });
@@ -638,20 +638,20 @@ namespace SideHustle.Menu
             if (RouteToHub("play", desc.Id, false)) return;
             var rows = new List<Row>();
             if (desc.AllowsSingleplayer)
-                rows.Add(new Row { Name = "Singleplayer", Subtitle = L10n.T("Play on your own."), OnClick = () => LaunchSelected(desc) });
-            rows.Add(new Row { Name = "Host a lobby", Subtitle = L10n.T("Configure and open a lobby."), OnClick = () => ShowHostConfig(desc) });
+                rows.Add(new Row { Name = L10n.T("Singleplayer"), Subtitle = L10n.T("Play on your own."), OnClick = () => LaunchSelected(desc) });
+            rows.Add(new Row { Name = L10n.T("Host a lobby"), Subtitle = L10n.T("Configure and open a lobby."), OnClick = () => ShowHostConfig(desc) });
             var again = Preferences.GetHost(desc.Id);
             if (again != null)
-                rows.Add(new Row { Name = "Host again", Subtitle = HostAgainSummary(again), OnClick = () => HostAgain(desc) });
+                rows.Add(new Row { Name = L10n.T("Host again"), Subtitle = HostAgainSummary(again), OnClick = () => HostAgain(desc) });
             else
             {
                 var defaults = DefaultHost(desc);
-                rows.Add(new Row { Name = "Host with defaults", Subtitle = HostAgainSummary(defaults), OnClick = () => HostWith(desc, defaults, L10n.T("Host with defaults")) });
+                rows.Add(new Row { Name = L10n.T("Host with defaults"), Subtitle = HostAgainSummary(defaults), OnClick = () => HostWith(desc, defaults, L10n.T("Host with defaults")) });
             }
             // Join goes straight to the browser: the mod policy is the host's decision (made on the host form), and a
             // client runs the gamemode host-authoritatively, so it keeps its own mods - no client-side mod gate here.
-            rows.Add(new Row { Name = "Join a lobby", Subtitle = L10n.T("Browse and join an open lobby."), OnClick = () => ShowBrowser(desc) });
-            rows.Add(new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList });
+            rows.Add(new Row { Name = L10n.T("Join a lobby"), Subtitle = L10n.T("Browse and join an open lobby."), OnClick = () => ShowBrowser(desc) });
+            rows.Add(new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList });
             ShowRows(desc.TName, rows, desc.Id);   // desc.Id -> the "Your name" strip binds to THIS gamemode's alias
         }
 
@@ -1108,7 +1108,7 @@ namespace SideHustle.Menu
             var rows = new List<Row>();
 
             if (plan.MissingRequired.Count > 0)
-                rows.Add(new Row { Name = "Missing - install first", Subtitle = string.Join(", ", plan.MissingRequired) });
+                rows.Add(new Row { Name = L10n.T("Missing - install first"), Subtitle = string.Join(", ", plan.MissingRequired) });
             if (plan.ToDisable.Count > 0)
                 rows.Add(new Row { Name = $"Paused for this session ({plan.ToDisable.Count})", Subtitle = FriendlyNames(plan.ToDisable) });
             if (plan.ToEnable.Count > 0)
@@ -1116,13 +1116,13 @@ namespace SideHustle.Menu
 
             if (plan.Blocked)
             {
-                rows.Add(new Row { Name = "Cannot start yet", Subtitle = L10n.T("Install the missing mods first.") });
+                rows.Add(new Row { Name = L10n.T("Cannot start yet"), Subtitle = L10n.T("Install the missing mods first.") });
             }
             else
             {
                 rows.Add(new Row
                 {
-                    Name = "Confirm and launch",
+                    Name = L10n.T("Confirm and launch"),
                     Subtitle = L10n.T("Restarts the game with just these mods."),
                     // Same notice as the host path: the relaunch has to be visibly deliberate, or it reads as a crash.
                     OnClick = () =>
@@ -1133,7 +1133,7 @@ namespace SideHustle.Menu
                     }
                 });
             }
-            rows.Add(new Row { Name = "Cancel", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList });
+            rows.Add(new Row { Name = L10n.T("Cancel"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList });
             ShowRows(L10n.T("Mods for {0}", desc.TName), rows);
         }
 
@@ -1317,7 +1317,7 @@ namespace SideHustle.Menu
                 if (root != null)
                 {
                     Components.PromptDialog(root, L10n.T("Password required"),
-                        L10n.T("Enter the password for {0} lobby.", (string.IsNullOrEmpty(row.HostName) ? "this" : row.HostName + "'s")),
+                        (string.IsNullOrEmpty(row.HostName) ? L10n.T("Enter the password for this lobby.") : L10n.T("Enter the password for {0}'s lobby.", row.HostName)),
                         "password", L10n.T("Join"),
                         entered => string.Equals(LobbyCoordinator.HashPassword(entered ?? ""), row.PwHash, StringComparison.Ordinal)
                                    ? JoinAndAccept(desc, row)
@@ -1419,7 +1419,7 @@ namespace SideHustle.Menu
             }
             _activeCtx = new LaunchContext { Descriptor = desc, IsHost = null, LobbyId = 0 };
             CloseHubScreen();
-            Core.Log?.Msg($"Launching gamemode '{desc.TName}' (singleplayer).");
+            Core.Log?.Msg($"Launching gamemode '{desc.DisplayName}' (singleplayer).");
             try { desc.OnLaunchSingleplayer(_activeCtx); SessionEvents.RaiseStarted(_activeCtx); }
             catch (Exception e)
             {
@@ -1444,7 +1444,7 @@ namespace SideHustle.Menu
         {
             switch (s)
             {
-                case GamemodeSupport.Multiplayer: return "Multiplayer";
+                case GamemodeSupport.Multiplayer: return L10n.T("Multiplayer");
                 case GamemodeSupport.Hybrid: return "SP + MP";
                 default: return L10n.T("Singleplayer");
             }

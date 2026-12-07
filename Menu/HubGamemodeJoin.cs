@@ -99,7 +99,7 @@ namespace SideHustle.Menu
                 if (root != null)
                 {
                     DooDesch.UI.Components.PromptDialog(root, L10n.T("Password required"),
-                        L10n.T("Enter the password for {0} lobby.", (string.IsNullOrEmpty(row.HostName) ? "this" : row.HostName + "'s")),
+                        (string.IsNullOrEmpty(row.HostName) ? L10n.T("Enter the password for this lobby.") : L10n.T("Enter the password for {0}'s lobby.", row.HostName)),
                         "password", L10n.T("Continue"),
                         entered => string.Equals(LobbyCoordinator.HashPassword(entered ?? ""), row.PwHash, StringComparison.Ordinal)
                                    ? GhostPasswordAccepted(g, row)
@@ -135,9 +135,9 @@ namespace SideHustle.Menu
             ShowRows(title, new List<Row>
             {
                 new Row { Name = headline, Subtitle = L10n.T("Asking Steam - try {0} of {1}.", attempt + 1, JoinManifestAttempts), Disabled = true },
-                new Row { Name = "Cancel", Subtitle = L10n.T("Back to the lobby list."), OnClick = () => { InvalidateJoinChecks(); cancel(); } }
+                new Row { Name = L10n.T("Cancel"), Subtitle = L10n.T("Back to the lobby list."), OnClick = () => { InvalidateJoinChecks(); cancel(); } }
             });
-            HubFlowWait(L10n.T("Mods compared"), attempt > 0 ? L10n.T("Try {0} of {1}", attempt + 1, JoinManifestAttempts) : L10n.T("Reading the host's list"));
+            HubFlowWait("Mods compared", attempt > 0 ? L10n.T("Try {0} of {1}", attempt + 1, JoinManifestAttempts) : L10n.T("Reading the host's list"));
         }
 
         // Steam delivers the big chunked values late on a lobby-LIST snapshot, so re-request and retry before giving up.
@@ -174,7 +174,7 @@ namespace SideHustle.Menu
             {
                 new Row
                 {
-                    Name = "This host can't install it for you",
+                    Name = L10n.T("This host can't install it for you"),
                     Subtitle = L10n.T("The host's Side Hustle is too old to share its mod files."),
                     Disabled = true
                 },
@@ -187,10 +187,10 @@ namespace SideHustle.Menu
                         : null,
                     Disabled = !canLookUp
                 },
-                new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             };
             if (row != null)
-                noManifest.Insert(noManifest.Count - 1, new Row { Name = "Try again", Subtitle = L10n.T("Read the host's mod list again."), OnClick = () => ReadGhostManifest(g, row) });
+                noManifest.Insert(noManifest.Count - 1, new Row { Name = L10n.T("Try again"), Subtitle = L10n.T("Read the host's mod list again."), OnClick = () => ReadGhostManifest(g, row) });
             ShowRows(g.Name, noManifest);
         }
 
@@ -207,7 +207,7 @@ namespace SideHustle.Menu
             bool canLookUp = DownloadLink.IsAllowed(g.Url) || Sync.NexusLookup.CanLookUp(g.Name);
             var rows = new List<Row>
             {
-                new Row { Name = "The gamemode itself is still missing", Subtitle = L10n.T("Nothing was installed."), Disabled = true },
+                new Row { Name = L10n.T("The gamemode itself is still missing"), Subtitle = L10n.T("Nothing was installed."), Disabled = true },
                 new Row
                 {
                     Name = DownloadLink.IsAllowed(g.Url) ? L10n.T("Download the mod") : L10n.T("Find it on Nexus"),
@@ -217,10 +217,10 @@ namespace SideHustle.Menu
                         : null,
                     Disabled = !canLookUp
                 },
-                new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
+                new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             };
             if (row != null)
-                rows.Insert(rows.Count - 1, new Row { Name = "Try again", Subtitle = L10n.T("Fetch the mods again."), OnClick = () => StartGhostJoin(g, row) });
+                rows.Insert(rows.Count - 1, new Row { Name = L10n.T("Try again"), Subtitle = L10n.T("Fetch the mods again."), OnClick = () => StartGhostJoin(g, row) });
 
             // Insert the WHY between the headline and the manual link, so it is read before the button is pressed.
             if (reasons != null && reasons.Count > 0)
@@ -241,7 +241,7 @@ namespace SideHustle.Menu
         {
             ShowRows(g.Name, new List<Row>
             {
-                new Row { Name = "Checking what you need...", Subtitle = L10n.T("Comparing the gamemode's mods with yours."), Disabled = true }
+                new Row { Name = L10n.T("Checking what you need..."), Subtitle = L10n.T("Comparing the gamemode's mods with yours."), Disabled = true }
             });
             System.Threading.Tasks.Task.Run(() =>
             {
@@ -366,9 +366,9 @@ namespace SideHustle.Menu
         {
             ShowRows(g.Name, new List<Row>
             {
-                new Row { Name = "Checking your mods...", Subtitle = L10n.T("Comparing your set with the host's."), Disabled = true }
+                new Row { Name = L10n.T("Checking your mods..."), Subtitle = L10n.T("Comparing your set with the host's."), Disabled = true }
             });
-            HubFlowWait(L10n.T("Mods compared"), "Comparing");
+            HubFlowWait("Mods compared", L10n.T("Comparing"));
             System.Threading.Tasks.Task.Run(() =>
             {
                 SyncDiff diff = null;
@@ -608,7 +608,7 @@ namespace SideHustle.Menu
                 }
                 // The lobby never answered - it is most likely gone. Joining would strand the player on a loading
                 // screen until the coordinator's timeout, so stay in the hub where the gamemode is now installed.
-                Core.Log?.Warning($"[mp] lobby {lobbyId} did not answer after the install - it is probably closed. '{desc.TName}' is installed; pick a session from the browser.");
+                Core.Log?.Warning($"[mp] lobby {lobbyId} did not answer after the install - it is probably closed. '{desc.DisplayName}' is installed; pick a session from the browser.");
                 ShowInstalledButLobbyGone(desc);
                 return;
             }
@@ -630,7 +630,7 @@ namespace SideHustle.Menu
                 return;
             }
 
-            Core.Log?.Msg($"[mp] installed '{desc.TName}'; joining lobby {lobbyId} now.");
+            Core.Log?.Msg($"[mp] installed '{desc.DisplayName}'; joining lobby {lobbyId} now.");
             // Left up on purpose: it comes down when the menu scene unloads for the world, so the gap between the last
             // check and the game's loading screen is covered too.
             RejoinNotice.Update(L10n.T("Joining {0} - loading the world...", desc.TName));

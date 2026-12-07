@@ -169,7 +169,7 @@ namespace SideHustle.Menu
             if (mref == null) { Core.Log?.Error($"[selftest] removeall: '{fullName}' is not in profile '{p.Name}'."); return; }
             var dependants = BuildGraph(p).DependantsOf(mref);
             var all = new List<ProfileModRef>(dependants) { mref };
-            ExecuteRemoval(p.Id, all, RefDisplayName(mref) + (dependants.Count > 0 ? $" and {Words.Plural(dependants.Count, "dependent mod", "dependent mods")}" : ""));
+            ExecuteRemoval(p.Id, all, RefDisplayName(mref) + (dependants.Count > 0 ? $" and {Words.Plural(dependants.Count, L10n.T("dependent mod"), L10n.T("dependent mods"))}" : ""));
         }
 
         /// <summary>Dev.SelfTest only: inject a fake wrong-runtime exclusion set into the first profile and show
@@ -272,7 +272,7 @@ namespace SideHustle.Menu
             AskText(L10n.T("Rename profile"), L10n.T("Give this profile a new name."), L10n.T("profile name"), currentName, L10n.T("Rename"), name =>
             {
                 if (string.IsNullOrWhiteSpace(name)) return L10n.T("Enter a name.");
-                if (!ProfileEngine.RenameProfile(profileId, name.Trim())) return "Couldn't rename the profile. The profile file isn't writable.";
+                if (!ProfileEngine.RenameProfile(profileId, name.Trim())) return L10n.T("Couldn't rename the profile. The profile file isn't writable.");
                 ShowToast(L10n.T("Profile renamed."), Severity.Success);
                 ShowProfileDetail(profileId);
                 return null;
@@ -434,7 +434,7 @@ namespace SideHustle.Menu
                 (L10n.T("Remove all (recommended)"), false, true, () =>
                 {
                     var all = new List<ProfileModRef>(dependants) { mref };
-                    ExecuteRemoval(profileId, all, L10n.T("{0} and {1}", what, Words.Plural(dependants.Count, "dependent mod", "dependent mods")));
+                    ExecuteRemoval(profileId, all, L10n.T("{0} and {1}", what, Words.Plural(dependants.Count, L10n.T("dependent mod"), L10n.T("dependent mods"))));
                 }),
                 (L10n.T("Remove only {0}", what), false, false, () =>
                     ExecuteRemoval(profileId, new List<ProfileModRef> { mref }, what)));
@@ -858,7 +858,7 @@ namespace SideHustle.Menu
                 else
                 {
                     ui.ShowSuccess(fromUpdate ? L10n.T("Updated.") : L10n.T("Installed."));
-                    ShowToast($"{(fromUpdate ? "Updated" : "Installed")} {fullName} {version}.", Severity.Success);
+                    ShowToast(fromUpdate ? L10n.T("Updated {0} {1}.", fullName, version) : L10n.T("Installed {0} {1}.", fullName, version), Severity.Success);
                     MelonLoader.MelonCoroutines.Start(ReturnToDetailAfter(profileId, 1.2f, offerOrphans: fromUpdate));
                 }
                 if (dualSkipped)

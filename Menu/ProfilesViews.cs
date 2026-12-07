@@ -38,12 +38,12 @@ namespace SideHustle.Menu
             // Quick-create from the last lobby you synced into (its mods are still cached), pinned at the very top.
             if (writable && lastSync.HasValue && onCreateFromLastSync != null)
                 Row(content, L10n.T("From last lobby: {0}", lastSync.Value.Host),
-                    L10n.T("Save the {0} you synced there as a profile.", Words.Plural(lastSync.Value.ModCount, "mod", "mods")),
+                    L10n.T("Save the {0} you synced there as a profile.", Words.Plural(lastSync.Value.ModCount, L10n.T("mod"), L10n.T("mods"))),
                     L10n.T("Create"), Theme.Accent, onCreateFromLastSync);
 
             if (!string.IsNullOrEmpty(active))
                 Row(content, L10n.T("Full mod set"), L10n.T("Switch back to everything in your Mods folder (restarts the game)."),
-                    "Switch", Theme.Button, onSwitchFullSet);
+                    L10n.T("Switch"), Theme.Button, onSwitchFullSet);
 
             if (doc.Profiles.Count == 0)
                 Scaffold.Note(content, L10n.T("No profiles yet."));
@@ -62,7 +62,7 @@ namespace SideHustle.Menu
                              + (string.IsNullOrEmpty(def.Notes) ? "" : " - " + def.Notes);
                 // The active profile is already running, so only the others get a direct Switch.
                 Row(content, def.Name, sub, L10n.T("Open"), isActive ? Theme.Accent : Theme.Button, () => onOpen(def.Id),
-                    extraLabel: !isActive && onSwitch != null ? "Switch" : null,
+                    extraLabel: !isActive && onSwitch != null ? L10n.T("Switch") : null,
                     onExtra: !isActive && onSwitch != null ? () => onSwitch(def.Id, def.Name) : (Action)null);
             }
 
@@ -94,10 +94,10 @@ namespace SideHustle.Menu
                 Scaffold.Note(content, L10n.T("Thunderstore installs are not part of this build."));
 #else
                 Row(content, "Thunderstore", L10n.T("Browse Thunderstore and install, dependencies included."),
-                    "Browse", Theme.Button, onAddThunderstore);
+                    L10n.T("Browse"), Theme.Button, onAddThunderstore);
 #endif
                 Row(content, L10n.T("Pick from installed mods"), L10n.T("Add a mod from your Mods folder."),
-                    "Pick", Theme.Button, onAddInstalled);
+                    L10n.T("Pick"), Theme.Button, onAddInstalled);
             }
 
             Components.SectionHeader(content, L10n.T("Mods in this profile"));
@@ -160,7 +160,7 @@ namespace SideHustle.Menu
 
             if (writable)
             {
-                Components.SectionHeader(content, "Maintain");
+                Components.SectionHeader(content, L10n.T("Maintain"));
                 if (onRename != null)
                     Row(content, L10n.T("Rename profile"), L10n.T("Change the profile's name."),
                         L10n.T("Rename"), Theme.Button, onRename);
@@ -171,7 +171,7 @@ namespace SideHustle.Menu
                     Row(content, L10n.T("Open folder"), L10n.T("Show the profile's folder in your file browser."),
                         L10n.T("Open"), Theme.Button, onOpenFolder);
                 Row(content, L10n.T("Check for updates"), L10n.T("Look for newer Thunderstore versions."),
-                    "Check", Theme.Button, onCheckUpdates);
+                    L10n.T("Check"), Theme.Button, onCheckUpdates);
                 Row(content, L10n.T("Delete profile"), L10n.T("Cached downloads and your Mods folder stay as they are."),
                     L10n.T("Delete"), Theme.Danger, onDelete);
             }
@@ -179,7 +179,7 @@ namespace SideHustle.Menu
             Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
             // When this profile is already active, Activate becomes "Restart" so an edit (a removed mod) can actually
             // be applied - SwitchTo rebuilds the profile and relaunches into it. Never a dead disabled button.
-            Scaffold.FooterButton(footer, isActive ? L10n.T("Restart") : "Activate", Theme.Accent, left: false, onActivate);
+            Scaffold.FooterButton(footer, isActive ? L10n.T("Restart") : L10n.T("Activate"), Theme.Accent, left: false, onActivate);
             Interactions.PolishButtons(formHost);
         }
 

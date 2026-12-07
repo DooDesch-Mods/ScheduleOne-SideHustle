@@ -358,12 +358,29 @@ namespace SideHustle.Menu
             !string.IsNullOrEmpty(r.Runtime)
             && !string.Equals(r.Runtime, LobbyCoordinator.ThisRuntime, StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>The host publishes its preset name in English ("Custom - " + preset once edited). The joiner shows
+        /// it in its own language from the gamemode's tables when that gamemode is installed here.</summary>
+        private static string ModeText(LobbyRow row)
+        {
+            string m = row.Mode;
+            if (string.IsNullOrEmpty(m) || string.IsNullOrEmpty(row.GamemodeId)) return m;
+            GamemodeDescriptor desc = null;
+            foreach (var d in API.Registered)
+                if (string.Equals(d.Id, row.GamemodeId, StringComparison.OrdinalIgnoreCase)) { desc = d; break; }
+            var owner = desc?.OwnerAssembly;
+            const string custom = "Custom - ";
+            if (m.StartsWith(custom, StringComparison.Ordinal))
+                return L10n.T("Custom - {0}", L10n.TFor(owner, m.Substring(custom.Length)));
+            return L10n.TFor(owner, m);
+        }
+
         private static void BuildCard(Transform content, LobbyRow row, Options o)
         {
             var card = NewCard(content, 68f);
             string title = TitleOf(row);
             string gm = row.GamemodeName ?? "";
-            if (!string.IsNullOrEmpty(row.Mode)) gm = string.IsNullOrEmpty(gm) ? row.Mode : gm + " - " + row.Mode;
+            string mode = ModeText(row);
+            if (!string.IsNullOrEmpty(mode)) gm = string.IsNullOrEmpty(gm) ? mode : gm + " - " + mode;
             string cap = row.MaxPlayers > 0 ? L10n.T("{0} / {1} players", row.Members, row.MaxPlayers)
                        : Words.Plural(row.Members, L10n.T("player"), L10n.T("players"));
             string localBuild = o.LocalBuild;

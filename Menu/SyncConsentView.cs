@@ -67,12 +67,12 @@ namespace SideHustle.Menu
             Components.SectionHeader(content, L10n.T("What syncing sets up"));
             bool allExact = diff.Entries.Where(x => x.Status == DiffStatus.Present).All(x => !x.HashWarn && !x.OwnCopyReuse);
             if (download == 0 && present > 0 && allExact)
-                Scaffold.Note(content, L10n.T("All {0} already match yours.", Words.Plural(present, "mod", "mods")), Theme.TextPrimary);
+                Scaffold.Note(content, L10n.T("All {0} already match yours.", Words.Plural(present, L10n.T("mod"), L10n.T("mods"))), Theme.TextPrimary);
             foreach (var e in diff.Entries.Where(x => (x.Status == DiffStatus.Download || x.Status == DiffStatus.Cached) && !x.OwnCopyReuse))
-                Scaffold.Note(content, $"+  {Label(e)}   ({(e.Status == DiffStatus.Cached ? "already downloaded" : SourceLabel(e))})"
+                Scaffold.Note(content, $"+  {Label(e)}   ({(e.Status == DiffStatus.Cached ? L10n.T("already downloaded") : SourceLabel(e))})"
                               + (e.HashWarn ? L10n.T("  - replaces your same-version copy (different build)") : ""), Theme.SuccessText);
             if (present > 0 && download > 0 && allExact)
-                Scaffold.Note(content, L10n.T("=  {0} already match.", Words.Plural(present, "mod", "mods")));
+                Scaffold.Note(content, L10n.T("=  {0} already match.", Words.Plural(present, L10n.T("mod"), L10n.T("mods"))));
 
             if (reuse > 0)
             {
@@ -86,7 +86,7 @@ namespace SideHustle.Menu
             {
                 int n = diff.LocalOnly.Count;
                 Components.SectionHeader(content, L10n.T("Your mods pause for this session"));
-                Scaffold.Note(content, L10n.T("{0} of yours pause for this session. They stay installed.", Words.Plural(n, "mod", "mods")));
+                Scaffold.Note(content, L10n.T("{0} of yours pause for this session. They stay installed.", Words.Plural(n, L10n.T("mod"), L10n.T("mods"))));
             }
 
             if (hasPrefs)
@@ -153,12 +153,12 @@ namespace SideHustle.Menu
             var rows = new List<Json>();
             var setRows = new List<Json>();
             if (download == 0 && present > 0 && allExact)
-                setRows.Add(pv.Item(L10n.T("All {0} already match yours.", Words.Plural(present, "mod", "mods")), icon: "check", iconTone: "ok"));
+                setRows.Add(pv.Item(L10n.T("All {0} already match yours.", Words.Plural(present, L10n.T("mod"), L10n.T("mods"))), icon: "check", iconTone: "ok"));
             foreach (var e in sets)
                 setRows.Add(pv.Item(Label(e), e.HashWarn ? L10n.T("replaces your same-version copy (different build)") : null,
                     e.Status == DiffStatus.Cached ? L10n.T("already downloaded") : SourceLabel(e), "ok", icon: "download", iconTone: "ok"));
             if (present > 0 && download > 0 && allExact)
-                setRows.Add(pv.Item(L10n.T("{0} already match.", Words.Plural(present, "mod", "mods")), icon: "check", iconTone: "ok"));
+                setRows.Add(pv.Item(L10n.T("{0} already match.", Words.Plural(present, L10n.T("mod"), L10n.T("mods"))), icon: "check", iconTone: "ok"));
             if (setRows.Count > 0)
             {
                 string count = sets.Count > 0 && present > 0 && allExact ? L10n.T("{0} + {1} match", sets.Count, present)
@@ -190,14 +190,14 @@ namespace SideHustle.Menu
             if (diff.LocalOnly.Count > 0)
             {
                 rows.Add(pv.Group(L10n.T("YOUR MODS PAUSE FOR THIS SESSION"), null, "pause", "dim"));
-                rows.Add(pv.Item(L10n.T("{0} of yours pause for this session. They stay installed.", Words.Plural(diff.LocalOnly.Count, "mod", "mods")),
+                rows.Add(pv.Item(L10n.T("{0} of yours pause for this session. They stay installed.", Words.Plural(diff.LocalOnly.Count, L10n.T("mod"), L10n.T("mods"))),
                     icon: "pause", iconTone: "dim"));
             }
 
             if (hasPrefs)
             {
                 rows.Add(pv.Group(L10n.T("HOST SETTINGS")));
-                rows.Add(pv.Quiet("The host also applies some mod settings for this session."));
+                rows.Add(pv.Quiet(L10n.T("The host also applies some mod settings for this session.")));
             }
             pv.Add(pv.Scroll(rows));
 

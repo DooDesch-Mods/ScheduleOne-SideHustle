@@ -105,7 +105,7 @@ namespace SideHustle.Menu
                         }
                         else if (!Done.Contains(key))
                         {
-                            SetRow(key, $">  {key}  -  {(row.Cached ? "from cache" : "starting...")}", Theme.AccentBorder);
+                            SetRow(key, $">  {key}  -  {(row.Cached ? L10n.T("from cache") : L10n.T("starting..."))}", Theme.AccentBorder);
                             SetModel(key, row.Cached ? L10n.T("from cache") : L10n.T("starting..."), "now");
                         }
                     }
@@ -153,7 +153,7 @@ namespace SideHustle.Menu
                     if (ActiveKey != null && !Done.Contains(ActiveKey))
                     {
                         SetRow(ActiveKey, L10n.T("-  {0}  -  failed", ActiveKey), Theme.DangerText);
-                        SetModel(ActiveKey, "failed", "bad");
+                        SetModel(ActiveKey, L10n.T("failed"), "bad");
                     }
                     SetStatus(message);
                     BarTone = "bad";
@@ -259,7 +259,7 @@ namespace SideHustle.Menu
             {
                 if (Terminal) return;
                 SetRow(key, string.IsNullOrEmpty(reason) ? L10n.T("-  {0}  -  failed", key) : L10n.T("-  {0}  -  failed: {1}", key, reason), Theme.DangerText);
-                SetModel(key, string.IsNullOrEmpty(reason) ? "failed" : L10n.T("failed: {0}", reason), "bad");
+                SetModel(key, string.IsNullOrEmpty(reason) ? L10n.T("failed") : L10n.T("failed: {0}", reason), "bad");
                 if (string.Equals(key, ActiveKey, StringComparison.OrdinalIgnoreCase)) { ActiveKey = null; ActiveBytes = 0; }
             }
 
@@ -268,8 +268,8 @@ namespace SideHustle.Menu
                 if (!Done.Add(key)) return;
                 if (Plan.TryGetValue(key, out var row))
                 {
-                    SetRow(key, $"+  {key}  -  {(row.Cached ? "already cached" : "done")}", Theme.SuccessText);
-                    SetModel(key, row.Cached ? L10n.T("already cached") : "done", "ok");
+                    SetRow(key, $"+  {key}  -  {(row.Cached ? L10n.T("already cached") : L10n.T("done"))}", Theme.SuccessText);
+                    SetModel(key, row.Cached ? L10n.T("already cached") : L10n.T("done"), "ok");
                 }
                 if (string.Equals(key, ActiveKey, StringComparison.OrdinalIgnoreCase)) { ActiveKey = null; ActiveBytes = 0; }
                 UpdateBar();
@@ -352,7 +352,7 @@ namespace SideHustle.Menu
                     TotalBytes += SizeOf(row);
                     Model[row.Key] = new RowModel
                     {
-                        State = row.Cached ? L10n.T("already cached") : "queued",
+                        State = row.Cached ? L10n.T("already cached") : L10n.T("queued"),
                         Sub = row.NameLooksMono ? L10n.T("may be for the other game version") : "",
                         Tone = row.NameLooksMono ? "need" : "",
                     };

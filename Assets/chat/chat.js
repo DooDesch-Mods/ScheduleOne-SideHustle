@@ -28,7 +28,7 @@ function render() {
   const s = read();
   if (!s) return;
 
-  $('who').textContent = s.host || 'the host';
+  $('who').textContent = s.host || t('the host');
 
   const log = $('log');
   log.replaceChildren();

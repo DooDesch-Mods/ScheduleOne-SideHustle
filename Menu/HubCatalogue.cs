@@ -71,7 +71,7 @@ namespace SideHustle.Menu
                     OnClick = () => InstallCatalogueEntry(id, entry)
                 };
             }).ToList();
-            rows.Add(new Row { Name = "Back", Subtitle = L10n.T("Back to {0}.", entry.Name), OnClick = back });
+            rows.Add(new Row { Name = L10n.T("Back"), Subtitle = L10n.T("Back to {0}.", entry.Name), OnClick = back });
             _back = back;
             ShowRows(L10n.T("Install into a profile"), rows);
         }

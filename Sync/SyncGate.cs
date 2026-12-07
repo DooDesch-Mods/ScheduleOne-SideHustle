@@ -155,7 +155,7 @@ namespace SideHustle.Sync
             if (now - state.FirstSeen < grace) return;
 
             Core.Log?.Msg($"[sync] gate: member {id} {(mismatch ? "runs a different mod set" : "sent no handshake")} after {grace:n0}s - kicking.");
-            if (HostControls.KickBySteamId(id, L10n.T("This lobby requires the host's synced mods (Side Hustle Sync)."), logMissing: !state.KickFailedLogged))
+            if (HostControls.KickBySteamId(id, "This lobby requires the host's synced mods (Side Hustle Sync).", logMissing: !state.KickFailedLogged))
             {
                 NotifyHost(L10n.T("Side Hustle Sync"), L10n.T("A player was removed - they couldn't sync your mods."));
                 _members.Remove(id);

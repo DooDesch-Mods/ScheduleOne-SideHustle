@@ -241,32 +241,32 @@ function commitSeats() {
 }
 
 function setVisibility(pub) {
-  if (ask('lobby.setVisibility', pub ? 'pub' : 'priv') !== 'ok') { toast('Could not change who can find you.', 'bad'); return; }
+  if (ask('lobby.setVisibility', pub ? 'pub' : 'priv') !== 'ok') { toast(t('Could not change who can find you.'), 'bad'); return; }
   say(pub ? t('Listed publicly.') : t('Friends only now.'), 'ok');
 }
 
 function setPassword(pw) {
-  if (ask('lobby.setPassword', pw) !== 'ok') { toast('Steam would not take the password. Try again in a moment.', 'bad'); return; }
+  if (ask('lobby.setPassword', pw) !== 'ok') { toast(t('Steam would not take the password. Try again in a moment.'), 'bad'); return; }
   say(pw.trim() ? t('Password set.') : t('Password removed.'), 'ok');
 }
 
 function setEnforce(on) {
   const answer = ask('lobby.setEnforce', on ? '1' : '0');
-  if (answer === 'gamemode') { toast('A gamemode lobby always uses its own mods.', 'bad'); return; }
-  if (answer === 'nolist') { toast('This lobby has no mod list to check joiners against.', 'bad'); return; }
-  if (answer !== 'ok') { toast('Could not change the mod requirement.', 'bad'); return; }
+  if (answer === 'gamemode') { toast(t('A gamemode lobby always uses its own mods.'), 'bad'); return; }
+  if (answer === 'nolist') { toast(t('This lobby has no mod list to check joiners against.'), 'bad'); return; }
+  if (answer !== 'ok') { toast(t('Could not change the mod requirement.'), 'bad'); return; }
   say(on ? t('Mod set required. Unsynced players are removed.') : t('Mod set no longer required.'), 'ok');
 }
 
 function republish() {
-  if (ask('lobby.republish') !== 'ok') { toast('Could not put the mod list on the lobby.', 'bad'); return; }
+  if (ask('lobby.republish') !== 'ok') { toast(t('Could not put the mod list on the lobby.'), 'bad'); return; }
   say(t('Mod list published. Joining works again.'), 'ok');
 }
 
 function togglePublish() {
   const answer = ask('lobby.togglePublish');
-  if (answer === 'n/a') { toast('Side Hustle already lists this lobby.', 'bad'); return; }
-  if (answer !== '0' && answer !== '1') { toast('Could not change publishing.', 'bad'); return; }
+  if (answer === 'n/a') { toast(t('Side Hustle already lists this lobby.'), 'bad'); return; }
+  if (answer !== '0' && answer !== '1') { toast(t('Could not change publishing.'), 'bad'); return; }
   say(answer === '1' ? t('Published.') : t('Withdrawn.'), 'ok');
 }
 
@@ -284,7 +284,7 @@ function head(row, iconName, label, tail) {
 function seatsRow(s) {
   const shown = shownMax(s);
   const row = el('div', 'row');
-  head(row, 'seats', t('Seats'), shown < s.members ? 'below the headcount' : 'up to ' + s.ceiling);
+  head(row, 'seats', t('Seats'), shown < s.members ? t('below the headcount') : t('up to {0}', s.ceiling));
   const line = el('div', 'seatline');
   const stepper = el('div', 'stepper');
   // Handed to bumpSeats so a click can move the digit without a full rebuild, which is what makes holding the
@@ -352,8 +352,8 @@ function discordRow(s) {
   field.value = s.discord ? 'discord.gg/' + s.discord : '';
   const save = () => {
     const answer = ask('lobby.setDiscord', field.value);
-    if (answer === 'invalid') { toast('Not a Discord invite.', 'bad'); return; }
-    if (answer !== 'ok') { toast('Steam would not take the invite. Try again in a moment.', 'bad'); return; }
+    if (answer === 'invalid') { toast(t('Not a Discord invite.'), 'bad'); return; }
+    if (answer !== 'ok') { toast(t('Steam would not take the invite. Try again in a moment.'), 'bad'); return; }
     say(field.value.trim() ? t('Invite shown with your lobby.') : t('Invite removed.'), 'ok');
   };
   field.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
@@ -365,13 +365,13 @@ function discordRow(s) {
 }
 
 function openDiscord() {
-  if (ask('lobby.openDiscord') !== 'ok') { toast('Could not open the invite.', 'bad'); return; }
-  toast('Opening Discord.', 'ok');
+  if (ask('lobby.openDiscord') !== 'ok') { toast(t('Could not open the invite.'), 'bad'); return; }
+  toast(t('Opening Discord.'), 'ok');
 }
 
 function openModeDiscord() {
-  if (ask('lobby.openModeDiscord') !== 'ok') { toast('Could not open the invite.', 'bad'); return; }
-  toast('Opening Discord.', 'ok');
+  if (ask('lobby.openModeDiscord') !== 'ok') { toast(t('Could not open the invite.'), 'bad'); return; }
+  toast(t('Opening Discord.'), 'ok');
 }
 
 /* The gamemode's own Discord, set by its author. Shown to the host and to every guest alike. */
@@ -407,7 +407,7 @@ function publishRow(s) {
 
 function nameRow(s) {
   const row = el('div', 'row');
-  head(row, 'name', t('Lobby name'), 'browser card');
+  head(row, 'name', t('Lobby name'), t('browser card'));
   const control = el('div', 'control');
   const field = el('input', 'field');
   field.setAttribute('maxlength', '48');
@@ -415,7 +415,7 @@ function nameRow(s) {
   field.value = s.name || '';
   const save = () => {
     if (ask('lobby.setName', field.value) !== 'ok') {
-      toast('Steam would not take the name. Try again in a moment.', 'bad');
+      toast(t('Steam would not take the name. Try again in a moment.'), 'bad');
       return;
     }
     say(t('Name changed.'), 'ok');
@@ -460,7 +460,7 @@ function renderSession(body, s) {
   const wrap = el('div', 'one');
   const facts = el('div', 'facts');
   fact(facts, 'name', t('Host'), s.hostName || t('Unknown'));
-  fact(facts, 'seats', t('Seats taken'), s.members + ' of ' + s.max, s.members >= s.max ? 'warn' : null);
+  fact(facts, 'seats', t('Seats taken'), t('{0} of {1}', s.members, s.max), s.members >= s.max ? 'warn' : null);
   fact(facts, 'visibility', t('Listed'), s.public ? t('Public') : t('Friends only'), s.public ? 'live' : null);
   fact(facts, 'password', t('Password'), s.hasPassword ? t('Required') : t('None'));
   if (!s.gamemode) fact(facts, 'modset', t('Host mod set'), s.enforce ? t('Required') : t('Optional'), s.enforce ? 'warn' : null);
@@ -489,7 +489,7 @@ function renderPlayers(body) {
   }
   for (const p of people) {
     const person = el('div', p.self ? 'person me' : 'person');
-    person.appendChild(el('div', 'person-name', p.name + (p.self ? '  (you)' : '')));
+    person.appendChild(el('div', 'person-name', (p.self ? t('{0}  (you)', p.name) : p.name)));
     if (p.host) person.appendChild(el('div', 'tag host', t('HOST')));
     if (p.friend) person.appendChild(el('div', 'tag friend', t('FRIEND')));
     wrap.appendChild(person);
@@ -517,7 +517,7 @@ function mutedBlock() {
   if (muted.length === 0) return null;
 
   const box = el('div', 'mutedbox');
-  box.appendChild(el('div', 'mutedhead', muted.length === 1 ? '1 person muted' : muted.length + ' people muted'));
+  box.appendChild(el('div', 'mutedhead', muted.length === 1 ? t('1 person muted') : t('{0} people muted', muted.length)));
   for (const m of muted) {
     const row = el('div', 'mutedrow');
     row.appendChild(el('div', 'mutedname', m.name));
@@ -657,8 +657,8 @@ function acceptingRow() {
   const row = el('div', 'row');
   head(row, 'chat', t('Let strangers message me'), on ? t('On') : t('Off'));
   const toggle = el('div', 'toggle');
-  toggle.appendChild(button(on ? 'half on' : 'half', t('On'), null, () => { if (!on) { ask('chat.accepting', '1'); say('Strangers can reach you.', 'ok'); } }));
-  toggle.appendChild(button(!on ? 'half on' : 'half', t('Off'), null, () => { if (on) { ask('chat.accepting', '0'); say('Strangers are refused.', 'ok'); } }));
+  toggle.appendChild(button(on ? 'half on' : 'half', t('On'), null, () => { if (!on) { ask('chat.accepting', '1'); say(t('Strangers can reach you.'), 'ok'); } }));
+  toggle.appendChild(button(!on ? 'half on' : 'half', t('Off'), null, () => { if (on) { ask('chat.accepting', '0'); say(t('Strangers are refused.'), 'ok'); } }));
   row.appendChild(toggle);
   return row;
 }

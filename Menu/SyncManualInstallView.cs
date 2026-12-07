@@ -115,7 +115,7 @@ namespace SideHustle.Menu
                 : null;
             pv.Add(pv.Head(title, total > 0 ? L10n.T("Install these manually - {0} of {1} ready", done, total) : L10n.T("Install these manually"),
                 backLabel, onBack == null ? (Action)null : () => { _active = false; onBack(); }, chat));
-            pv.Add(pv.Quiet("Side Hustle picks up downloads from " + _folders + "."));
+            pv.Add(pv.Quiet(L10n.T("Side Hustle picks up downloads from {0}.", _folders)));
             if (anyPending)
                 pv.Add(pv.Row(new[]
                 {
@@ -130,7 +130,7 @@ namespace SideHustle.Menu
             {
                 var entry = e;
                 bool ready = !Pending(entry);
-                string state = ready ? "ready" : entry.ManualNote ?? L10n.T("waiting for the download...");
+                string state = ready ? L10n.T("ready") : entry.ManualNote ?? L10n.T("waiting for the download...");
                 string tone = ready ? "ok" : entry.ManualNote != null ? "need" : "";
                 Json link = null;
                 if (!ready)
@@ -141,7 +141,7 @@ namespace SideHustle.Menu
                     string page = hasDirect ? null : DownloadLink.PageFor(entry.Mod);
                     string label = hasDirect ? L10n.T("Open link")
                         : page == null ? L10n.T("Find online")
-                        : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? "Open page" : "Open Nexus";
+                        : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? L10n.T("Open page") : L10n.T("Open Nexus");
                     link = pv.Btn(label, () => OpenFor(entry), "sm", "link");
                 }
                 rows.Add(pv.Item(Label(entry), null, state, tone, acts: link != null ? new[] { link } : null));
@@ -223,7 +223,7 @@ namespace SideHustle.Menu
                     title.verticalOverflow = VerticalWrapMode.Truncate;
                     Place(title, new Vector2(12, -RowPad), new Vector2(0.8f, 1f), bottom: 26f);
 
-                    string statusText = done2 ? "ready" : entry.ManualNote ?? L10n.T("waiting for the download...");
+                    string statusText = done2 ? L10n.T("ready") : entry.ManualNote ?? L10n.T("waiting for the download...");
                     var status = UIFactory.Text("status", statusText, row.transform, Theme.Body, TextAnchor.LowerLeft);
                     status.color = done2 ? Theme.Success : entry.ManualNote != null ? Theme.WarningText : Theme.TextMuted;
                     status.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -238,7 +238,7 @@ namespace SideHustle.Menu
                         string page = hasDirect ? null : DownloadLink.PageFor(entry.Mod);
                         string label = hasDirect ? L10n.T("Open link")
                             : page == null ? L10n.T("Find online")
-                            : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? "Open page" : "Open Nexus";
+                            : page.IndexOf("thunderstore.io", StringComparison.OrdinalIgnoreCase) >= 0 ? L10n.T("Open page") : L10n.T("Open Nexus");
                         var (linkGO, linkBtn, _) = UIFactory.ButtonWithLabel("link", label, row.transform, Theme.Button, 110f, 34f);
                         var lrt2 = linkGO.GetComponent<RectTransform>();
                         lrt2.anchorMin = new Vector2(1, 0.5f); lrt2.anchorMax = new Vector2(1, 0.5f); lrt2.pivot = new Vector2(1, 0.5f);

@@ -22,7 +22,7 @@ namespace SideHustle.Menu
             var page = Scaffold.Create(formHost);
             var content = page.Content;
 
-            Components.SectionHeader(content, "Menus");
+            Components.SectionHeader(content, L10n.T("Menus"));
             Switch(content, L10n.T("Info column in the main menu"), L10n.T("Mod set, open lobbies and messages."),
                 Preferences.MenuPanel, v => Preferences.MenuPanel = v);
             Switch(content, L10n.T("Chat column while joining"), L10n.T("Ask the host about a mod you cannot get."),
@@ -35,7 +35,7 @@ namespace SideHustle.Menu
             Switch(content, L10n.T("Share play counts"), L10n.T("Sends which gamemode you start, nothing else."),
                 Preferences.SharePlayCounts, v => Preferences.SharePlayCounts = v);
 
-            Components.SectionHeader(content, "Messages");
+            Components.SectionHeader(content, L10n.T("Messages"));
             Switch(content, L10n.T("Let strangers message you"), L10n.T("Shown in the Lobby app on your phone."),
                 Preferences.AcceptStrangerMessages, v => Preferences.AcceptStrangerMessages = v);
 
@@ -44,7 +44,7 @@ namespace SideHustle.Menu
                 Preferences.DeferModsUntilLobby, v => Preferences.DeferModsUntilLobby = v);
 
             Components.FormRow(content, L10n.T("Always load these mods"), L10n.T("File names, comma-separated. Takes effect after a restart."), out var keepSlot, stacked: true);
-            var keep = Components.TextInput(keepSlot, Preferences.AlwaysLoadMods, SaveKeepList, L10n.T("SomeMod.dll, Other.dll"), 400);
+            var keep = Components.TextInput(keepSlot, Preferences.AlwaysLoadMods, SaveKeepList, "SomeMod.dll, Other.dll", 400);
             Components.FillSlot(keep.gameObject, 6f);
 
             int waiting = SafePending();
@@ -68,7 +68,7 @@ namespace SideHustle.Menu
             int waiting = SafePending();
             pv.Add(pv.Scroll(new[]
             {
-                pv.Card("MENUS", false,
+                pv.Card(L10n.T("MENUS"), false,
                     pv.Set(L10n.T("Hub size"), L10n.T("Text and buttons scale with it."),
                         pv.Seg(Hub.HubSizes.Select(p => p + " %").ToList(), Hub.HubSizeIndex, Hub.SetHubSize)),
                     PageSwitch(pv, L10n.T("Info column in the main menu"), L10n.T("Mod set, open lobbies and messages."),
@@ -81,15 +81,15 @@ namespace SideHustle.Menu
                         Preferences.ShowUninstalledGamemodes, v => Preferences.ShowUninstalledGamemodes = v),
                     PageSwitch(pv, L10n.T("Share play counts"), L10n.T("Sends which gamemode you start, nothing else."),
                         Preferences.SharePlayCounts, v => Preferences.SharePlayCounts = v)),
-                pv.Card("MESSAGES", false,
+                pv.Card(L10n.T("MESSAGES"), false,
                     PageSwitch(pv, L10n.T("Let strangers message you"), L10n.T("Shown in the Lobby app on your phone."),
                         Preferences.AcceptStrangerMessages, v => Preferences.AcceptStrangerMessages = v)),
-                pv.Card("MODS", false,
+                pv.Card(L10n.T("MODS"), false,
                     PageSwitch(pv, L10n.T("Load mods when a lobby starts"), L10n.T("Takes effect after a restart."),
                         Preferences.DeferModsUntilLobby, v => Preferences.DeferModsUntilLobby = v,
                         waiting <= 0 ? null : waiting == 1 ? L10n.T("1 mod waits for a lobby.") : L10n.T("{0} mods wait for a lobby.", waiting)),
                     pv.Set(L10n.T("Always load these mods"), L10n.T("File names, comma-separated. Takes effect after a restart."),
-                        pv.Input("keep", _keepDraft ?? Preferences.AlwaysLoadMods, L10n.T("SomeMod.dll, Other.dll"),
+                        pv.Input("keep", _keepDraft ?? Preferences.AlwaysLoadMods, "SomeMod.dll, Other.dll",
                             v => _keepDraft = v, SaveKeepList))),
             }));
         }

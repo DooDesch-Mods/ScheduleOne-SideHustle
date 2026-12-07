@@ -96,17 +96,17 @@ namespace SideHustle.Menu
             string lower = (reason ?? "").ToLowerInvariant();
             // The specific abort reasons first: some carry a watchdog detail ("world not ready - timed out ...") that
             // the generic words below would misread.
-            if (lower.Contains("world not ready") || lower.Contains("could not start the save")) return "World failed to load";
-            if (lower.Contains("lobby did not open") || lower.Contains("could not set up the lobby")) return "Could not host";
+            if (lower.Contains("world not ready") || lower.Contains("could not start the save")) return L10n.T("World failed to load");
+            if (lower.Contains("lobby did not open") || lower.Contains("could not set up the lobby")) return L10n.T("Could not host");
             if (lower.Contains("could not enter the lobby") || lower.Contains("could not ask steam to join")
-                || lower.Contains("never started the game")) return "Could not join";
-            if (lower.Contains("gamemode callback threw")) return "Gamemode error";
+                || lower.Contains("never started the game")) return L10n.T("Could not join");
+            if (lower.Contains("gamemode callback threw")) return L10n.T("Gamemode error");
             if (lower.Contains("no progress") || lower.Contains("did not complete")
-                || lower.Contains("timed out") || lower.Contains("timeout")) return "Could not join";
-            if (lower.Contains("kick")) return "Removed from the lobby";
-            if (lower.Contains("lost") || lower.Contains("disconnect")) return "Disconnected";
-            if (lower.Contains("could not create a lobby")) return "Could not host";
-            if (lower.Contains("world boot")) return "World failed to load";
+                || lower.Contains("timed out") || lower.Contains("timeout")) return L10n.T("Could not join");
+            if (lower.Contains("kick")) return L10n.T("Removed from the lobby");
+            if (lower.Contains("lost") || lower.Contains("disconnect")) return L10n.T("Disconnected");
+            if (lower.Contains("could not create a lobby")) return L10n.T("Could not host");
+            if (lower.Contains("world boot")) return L10n.T("World failed to load");
             return L10n.T("Session ended");
         }
 
@@ -127,25 +127,25 @@ namespace SideHustle.Menu
             if (r.Length == 0) return L10n.T("Try again.");
             string lower = r.ToLowerInvariant();
 
-            if (lower.Contains("world not ready") || lower.Contains("could not start the save")) return "The world could not be loaded.";
-            if (lower.Contains("lobby did not open")) return "Steam did not open a lobby. Try again.";
-            if (lower.Contains("could not set up the lobby")) return "Steam did not accept the lobby settings. Try again.";
-            if (lower.Contains("could not enter the lobby")) return "The lobby may be full or closed. Try another one.";
-            if (lower.Contains("could not ask steam to join")) return "Steam did not start the join. Try again.";
-            if (lower.Contains("never started the game")) return "The host has not started the game yet. Try again soon.";
-            if (lower.Contains("gamemode callback threw")) return "The gamemode failed to start. Its error is in the log.";
+            if (lower.Contains("world not ready") || lower.Contains("could not start the save")) return L10n.T("The world could not be loaded.");
+            if (lower.Contains("lobby did not open")) return L10n.T("Steam did not open a lobby. Try again.");
+            if (lower.Contains("could not set up the lobby")) return L10n.T("Steam did not accept the lobby settings. Try again.");
+            if (lower.Contains("could not enter the lobby")) return L10n.T("The lobby may be full or closed. Try another one.");
+            if (lower.Contains("could not ask steam to join")) return L10n.T("Steam did not start the join. Try again.");
+            if (lower.Contains("never started the game")) return L10n.T("The host has not started the game yet. Try again soon.");
+            if (lower.Contains("gamemode callback threw")) return L10n.T("The gamemode failed to start. Its error is in the log.");
             if (lower.Contains("no progress") || lower.Contains("did not complete")
                 || lower.Contains("timed out") || lower.Contains("timeout"))
-                return "No response from the host. Try again.";
-            if (lower.Contains("kick")) return "The host removed you from the lobby.";
-            if (lower.Contains("lost") || lower.Contains("disconnect")) return "Join again from the lobby list.";
-            if (lower.Contains("could not create a lobby")) return "Steam did not open a lobby. Try again.";
-            if (lower.Contains("world boot")) return "The world could not be loaded.";
+                return L10n.T("No response from the host. Try again.");
+            if (lower.Contains("kick")) return L10n.T("The host removed you from the lobby.");
+            if (lower.Contains("lost") || lower.Contains("disconnect")) return L10n.T("Join again from the lobby list.");
+            if (lower.Contains("could not create a lobby")) return L10n.T("Steam did not open a lobby. Try again.");
+            if (lower.Contains("world boot")) return L10n.T("The world could not be loaded.");
             // Deliberately states the OBSERVATION, not a cause. All this path knows is that we believed we were
             // connected and are now back in the menu without the clean exit having run. Whether the host closed the
             // session, kicked us, or the connection died is not distinguishable from here - and claiming one of them
             // would send the player after the wrong fix.
-            if (lower.Contains("stopped unexpectedly")) return "Join again from the lobby list.";
+            if (lower.Contains("stopped unexpectedly")) return L10n.T("Join again from the lobby list.");
 
             // An unknown reason is an internal log line, not something to read out to the player. It is already in
             // the log; the dialog says the session ended and what to do.
