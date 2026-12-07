@@ -211,13 +211,7 @@ namespace SideHustle.Sync
                 // unpublish - the world stays loaded, so the keys stay honest and a Steam invite keeps working.
                 try
                 {
-                    // Through Steam directly (the game's Lobby wrapper returns nothing), so a refused write is seen.
-                    var sid = new CSteamID(Multiplayer.LobbyCoordinator.CurrentLobbyId);
-                    bool loadingOff = SteamMatchmaking.SetLobbyData(sid, "host_loading", "false");
-                    bool readyOn = SteamMatchmaking.SetLobbyData(sid, "ready", "true");
-                    if (loadingOff && readyOn) Core.Log?.Msg("[sync] lobby marked ready to join.");
-                    else Core.Log?.Warning($"[sync] Steam refused the ready flags on the live-published lobby (host_loading={loadingOff}, ready={readyOn}) - joiners may stay in the menu.");
-                    lobby.SendLobbyMessage("ready");
+                    MarkLobbyReady(lobby, new CSteamID(Multiplayer.LobbyCoordinator.CurrentLobbyId));
                 }
                 catch (Exception e) { Core.Log?.Warning("[sync] could not mark the lobby ready to join: " + e.Message); }
 
@@ -226,6 +220,31 @@ namespace SideHustle.Sync
                 Core.Log?.Msg($"[sync] lobby published live ({plan.AutoCount + plan.GhCount}/{plan.LinkCount}/{plan.DroppedCount} mods).");
             }
             catch (Exception e) { Core.Log?.Warning("[sync] publish toggle failed: " + e.Message); }
+        }
+
+        /// <summary>Tells the lobby the host's world is up so a joiner starts loading on entry.
+        /// 0.4.7 reads the lobby keys "ready" / "host_loading" and a "ready" chat line, written here straight through
+        /// Steam so a refused write is seen. 0.4.8 replaced all three with one lobby state (ELobbyState.InGame), set
+        /// through the game's own Lobby.SetLobbyState and read back from Steam.</summary>
+        private static void MarkLobbyReady(Lobby lobby, CSteamID sid)
+        {
+            var setState = DooDesch.Compat.GameCompat.FindMethodByShape(typeof(Lobby), "SetLobbyState", new[] { "ELobbyState" });
+            if (setState != null)
+            {
+                setState.Invoke(lobby, new[] { Enum.Parse(setState.GetParameters()[0].ParameterType, "InGame") });
+                string state = SteamMatchmaking.GetLobbyData(sid, VanillaLobby.KeyLobbyState);
+                if (state == VanillaLobby.StateInGame) Core.Log?.Msg("[sync] lobby marked ready to join (lobby state InGame).");
+                else Core.Log?.Warning($"[sync] the lobby state reads '{state}' after setting InGame - joiners may stay in the menu.");
+                return;
+            }
+
+            bool loadingOff = SteamMatchmaking.SetLobbyData(sid, VanillaLobby.KeyHostLoading, "false");
+            bool readyOn = SteamMatchmaking.SetLobbyData(sid, VanillaLobby.KeyReady, "true");
+            if (loadingOff && readyOn) Core.Log?.Msg("[sync] lobby marked ready to join.");
+            else Core.Log?.Warning($"[sync] Steam refused the ready flags on the live-published lobby (host_loading={loadingOff}, ready={readyOn}) - joiners may stay in the menu.");
+            var sendMessage = typeof(Lobby).GetMethod("SendLobbyMessage", new[] { typeof(string) });
+            if (sendMessage == null) { Core.Log?.Warning("[sync] Lobby.SendLobbyMessage not found; waiting joiners only learn from the lobby keys."); return; }
+            sendMessage.Invoke(lobby, new object[] { "ready" });
         }
 
         /// <summary>A session end / menu return tears the listing down (the lobby is gone).

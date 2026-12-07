@@ -582,6 +582,23 @@ namespace SideHustle.Sync
         /// </summary>
         internal static bool AcceptsJoiners(VanillaLobbyRow row) => row != null && (row.HostReady || row.HostLoading);
 
+        // The game's own join signal. 0.4.7 writes the keys "ready" and "host_loading"; 0.4.8 writes one key,
+        // "lobbyState", holding an ELobbyState name. Whichever the host's game wrote is read, the other stays empty.
+        internal const string KeyReady = "ready";
+        internal const string KeyHostLoading = "host_loading";
+        internal const string KeyLobbyState = "lobbyState";
+        internal const string StateInGame = "InGame";
+        internal const string StateHostLoading = "HostLoading";
+
+        /// <summary>Whether the lobby's host has a world up (<paramref name="ready"/>) or is still loading it
+        /// (<paramref name="loading"/>), under either game version's signal.</summary>
+        internal static void ReadJoinState(CSteamID sid, out bool ready, out bool loading)
+        {
+            string state = SteamMatchmaking.GetLobbyData(sid, KeyLobbyState);
+            ready = SteamMatchmaking.GetLobbyData(sid, KeyReady) == "true" || state == StateInGame;
+            loading = SteamMatchmaking.GetLobbyData(sid, KeyHostLoading) == "true" || state == StateHostLoading;
+        }
+
         internal static VanillaLobbyRow ReadSummary(ulong lobbyId)
         {
             var row = new VanillaLobbyRow { LobbyId = lobbyId };
@@ -597,8 +614,7 @@ namespace SideHustle.Sync
                 row.MHash = SteamMatchmaking.GetLobbyData(sid, KeyMHash);
                 row.Enforced = SteamMatchmaking.GetLobbyData(sid, KeyEnforce) == "1";
                 ulong.TryParse(SteamMatchmaking.GetLobbyData(sid, "owner"), out row.OwnerSteamId);   // the game's own key
-                row.HostReady = SteamMatchmaking.GetLobbyData(sid, "ready") == "true";               // ditto
-                row.HostLoading = SteamMatchmaking.GetLobbyData(sid, "host_loading") == "true";
+                ReadJoinState(sid, out row.HostReady, out row.HostLoading);                         // the game's own keys
                 row.Runtime = SteamMatchmaking.GetLobbyData(sid, LobbyCoordinator.KeyRuntime);
                 row.AcceptsMessages = SteamMatchmaking.GetLobbyData(sid, KeyMessages) == "1";
                 int.TryParse(SteamMatchmaking.GetLobbyData(sid, LobbyCoordinator.KeyMax), out row.MaxPlayers);

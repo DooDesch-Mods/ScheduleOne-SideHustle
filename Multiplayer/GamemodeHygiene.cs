@@ -129,10 +129,15 @@ namespace SideHustle.Multiplayer
         private static bool QuestBeginPrefix(Quest __instance)
         {
             if (!BlockQuestsActive) return true;
-            try { if (__instance != null && _allowedQuestTitles.Count > 0 && _allowedQuestTitles.Contains(__instance.title)) return true; }
+            try { if (__instance != null && _allowedQuestTitles.Count > 0 && _allowedQuestTitles.Contains(QuestTitle(__instance))) return true; }
             catch (Exception e) { WarnOnce("Quest.Begin allow-list check", e); }
             return false;
         }
+
+        // 0.4.8 shows a quest through DisplayTitle (which S1API answers with a custom quest's plain title) and keeps
+        // the old title field only as an unused legacy value; 0.4.7 has no DisplayTitle and uses that field.
+        private static string QuestTitle(Quest q) =>
+            DooDesch.Compat.GameCompat.TryGet(q, out string shown, "DisplayTitle") ? shown : q.title;
 
         // Return false = skip the save while a save-blocking session is active.
         private static bool SaveGatePrefix() => !BlockSaveActive;

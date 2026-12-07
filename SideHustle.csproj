@@ -31,16 +31,26 @@
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/DooDeschUI.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/DooDeschUI.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Workspace/build/DooDeschUI.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/DooDeschUI.props')" />
 
+  <!-- DooDesch.Compat.GameCompat: reaches game members that exist in only one of 0.4.7 / 0.4.8 by name at runtime, so
+       one DLL runs on both. Linked source; same sibling-or-subfolder import as DooDesch.UI above. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props')" />
+
   <!-- Shared FullHouse cap engine (namespace DooDesch.FullHouse) from the public Stash repo - linked source. Raises
        the co-op lobby cap natively so Side Hustle needs no external BiggerLobbies dependency. Local: Stash is a
        sibling (../Stash). CI checks it out as a subfolder (./Stash). Import whichever exists. -->
-  <Import Project="$(MSBuildThisFileDirectory)../Stash/build/FullHouse.props" Condition="Exists('$(MSBuildThisFileDirectory)../Stash/build/FullHouse.props')" />
+  <PropertyGroup>
+    <!-- Override with -p:StashDir=<folder> to build against another Stash checkout (a worktree). -->
+    <StashDir Condition="'$(StashDir)' == ''">$(MSBuildThisFileDirectory)../Stash/</StashDir>
+    <StashRoot>$([MSBuild]::EnsureTrailingSlash('$(StashDir)'))</StashRoot>
+  </PropertyGroup>
+  <Import Project="$(StashRoot)build/FullHouse.props" Condition="Exists('$(StashRoot)build/FullHouse.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Stash/build/FullHouse.props" Condition="Exists('$(MSBuildThisFileDirectory)Stash/build/FullHouse.props')" />
 
   <!-- Shared Nudge update check (namespace DooDesch.Nudge) from the public Stash repo - linked source. Announces
        every loaded mod that has a newer GitHub release. Same sibling-or-subfolder import as FullHouse above; the
        props also defines NO_EXTERNAL_FETCH for the Thunderstore build, which compiles the endpoint out. -->
-  <Import Project="$(MSBuildThisFileDirectory)../Stash/build/Nudge.props" Condition="Exists('$(MSBuildThisFileDirectory)../Stash/build/Nudge.props')" />
+  <Import Project="$(StashRoot)build/Nudge.props" Condition="Exists('$(StashRoot)build/Nudge.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Stash/build/Nudge.props" Condition="Exists('$(MSBuildThisFileDirectory)Stash/build/Nudge.props')" />
   <!-- Where a build is allowed to install: the test copy by default, and never a real game installation
        without saying so out loud. See Workspace/build/Deploy.props. -->

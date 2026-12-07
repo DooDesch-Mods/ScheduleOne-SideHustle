@@ -77,7 +77,7 @@ namespace SideHustle.Internal
 
         // --- client exit guard ---
         internal static readonly GameTarget<MethodBase> LoadManagerExitToMenu =
-            Method("LoadManager.ExitToMenu", "client exit guard", () => Instance(typeof(LoadManager), "ExitToMenu"));
+            Method("LoadManager.ExitToMenu", "client exit guard", Multiplayer.LoadCompat.ExitToMenuImplementation);
 
         // IsGameLoaded / IsLoading have protected setters; the interop wrapper exposes them as set_ methods.
         private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -101,7 +101,8 @@ namespace SideHustle.Internal
         internal static readonly GameTarget<MethodBase> PlayerOnLocalPlayerLoaded =
             Method("Player.OnLocalPlayerLoaded", "skip intro", () => Instance(typeof(Player), "OnLocalPlayerLoaded"));
         internal static readonly GameTarget<MethodBase> QuestBegin =
-            Method("Quest.Begin", "vanilla quest blocking", () => Instance(typeof(Quest), "Begin"));
+            // 0.4.8 adds a parameterless Begin() beside Begin(bool network); the name alone would resolve to the forwarder.
+            Method("Quest.Begin", "vanilla quest blocking", () => Instance(typeof(Quest), "Begin", new[] { typeof(bool) }));
         internal static readonly GameTarget<MethodBase> SaveManagerSave =
             Method("SaveManager.Save()", "save blocking", () => Instance(typeof(SaveManager), nameof(SaveManager.Save), Type.EmptyTypes));
         internal static readonly GameTarget<MethodBase> SaveManagerSavePath =
