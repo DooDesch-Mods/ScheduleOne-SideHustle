@@ -201,6 +201,7 @@ namespace SideHustle.Menu
                 {
                     Button b = buttons[i];
                     if (b == null || !b.gameObject.activeInHierarchy) continue;
+                    if (NameMatchesAny(b.gameObject.name, new[] { want })) return b;
                     string lbl = GetLabel(b.gameObject);
                     if (!string.IsNullOrEmpty(lbl) && lbl.IndexOf(want, StringComparison.OrdinalIgnoreCase) >= 0)
                         return b;
@@ -282,14 +283,15 @@ namespace SideHustle.Menu
                     if (n == GamemodeButtonName) { existing = b; continue; }
                     if (n == MenuButtonName || n == RestoreButtonName) continue;
                     string lbl = GetLabel(b.gameObject);
-                    if (MatchesAny(lbl, HiddenInProfileLabels))
+                    if (MatchesAny(lbl, HiddenInProfileLabels) || NameMatchesAny(n, HiddenInProfileLabels))
                     {
                         topIdx = Math.Min(topIdx, b.transform.GetSiblingIndex());
                         if (!namedProfile)
                         {
                             if (b.gameObject.activeSelf) b.gameObject.SetActive(false);   // policy/gamemode profile: no campaign
                         }
-                        else if (lbl != null && lbl.IndexOf("continue", StringComparison.OrdinalIgnoreCase) >= 0)
+                        else if ((lbl != null && lbl.IndexOf("continue", StringComparison.OrdinalIgnoreCase) >= 0)
+                                 || NameMatchesAny(n, ContinueLabel))
                         {
                             // Named profile: Continue opens the gamemode chooser DIRECTLY (no vanilla save picker), so it
                             // never pops the picker with the chooser overlaid on top. Idempotent - NeutralizeClick drops
@@ -365,6 +367,20 @@ namespace SideHustle.Menu
             string id = Preferences.ActiveGamemodeId;
             if (string.IsNullOrEmpty(id)) return null;
             return API.Registered.FirstOrDefault(d => d != null && d.Id == id);
+        }
+
+        private static readonly string[] ContinueLabel = { "continue" };
+
+        /// <summary>Whether the button's GameObject name ("Continue", "NewGame", "Settings", ...) is one of
+        /// <paramref name="wants"/>, ignoring case and spaces. The name does not change with the player's game
+        /// language, which the label text does since 0.4.8; the label match stays as the fallback.</summary>
+        private static bool NameMatchesAny(string objectName, string[] wants)
+        {
+            if (string.IsNullOrEmpty(objectName)) return false;
+            string name = objectName.Replace(" ", "");
+            for (int i = 0; i < wants.Length; i++)
+                if (string.Equals(name, wants[i].Replace(" ", ""), StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         private static bool MatchesAny(string label, string[] wants)

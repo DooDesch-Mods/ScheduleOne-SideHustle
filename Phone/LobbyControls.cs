@@ -417,7 +417,18 @@ namespace SideHustle.Phone
         /// get one on its own - which is why a published session could look perfect and admit nobody. The host sees
         /// the answer here instead of finding out from somebody else's silence.
         /// </summary>
-        internal static bool JoinableNow => Read("ready") == "true" || Read("host_loading") == "true";
+        internal static bool JoinableNow
+        {
+            get
+            {
+                try
+                {
+                    VanillaLobby.ReadJoinState(Sid, out bool ready, out bool loading);
+                    return ready || loading;
+                }
+                catch (Exception e) { Menu.Safe.Report("reading the lobby's join state", e); return false; }
+            }
+        }
 
         /// <summary>Forget the remembered plaintext and the friendship cache. Called when a session ends - the next
         /// one is a different lobby, and showing the previous password there would be wrong as well as careless.</summary>

@@ -1,7 +1,8 @@
 using System;
 using System.IO;
 using Il2CppFishNet;                         // InstanceFinder (dropping a dangling client connection)
-using Il2CppScheduleOne.DevUtilities;        // Singleton<>, GameSettings
+using Il2CppScheduleOne.DevUtilities;        // Singleton<>, NetworkSingleton<>, GameSettings
+using Il2CppScheduleOne.Networking;          // ReplicationQueue
 using Il2CppScheduleOne.Persistence;         // LoadManager, SaveManager, SaveInfo
 using Il2CppScheduleOne.Persistence.Datas;   // GameData, MetaData, DateTimeData
 using UnityEngine;
@@ -33,7 +34,11 @@ namespace SideHustle.Multiplayer
 
         internal static string ScratchPath()
         {
-            try { return Path.Combine(Singleton<SaveManager>.Instance.IndividualSavesContainerPath, ScratchName); }
+            try
+            {
+                string container = LoadCompat.SaveContainerPath(Singleton<SaveManager>.Instance);
+                return container == null ? null : Path.Combine(container, ScratchName);
+            }
             catch (Exception e) { WarnOnce("scratch path lookup", e); return null; }
         }
 
@@ -54,7 +59,7 @@ namespace SideHustle.Multiplayer
             try
             {
                 return lm != null && lm.IsGameLoaded && !lm.IsLoading
-                       && lm.LoadStatus == LoadManager.ELoadStatus.None
+                       && LoadCompat.IsStatus(lm, "None")
                        && SceneManager.GetActiveScene().name == "Main";
             }
             catch (Exception e) { WarnOnce("IsWorldReady", e); return false; }
@@ -74,7 +79,7 @@ namespace SideHustle.Multiplayer
             get
             {
                 var lm = LoadOrNull();
-                try { return lm != null ? lm.LoadStatus.ToString() : "?"; }
+                try { return lm != null ? LoadCompat.StatusName(lm) : "?"; }
                 catch (Exception e) { WarnOnce("LoadStatus", e); return "?"; }
             }
         }
@@ -98,7 +103,7 @@ namespace SideHustle.Multiplayer
                 {
                     if (SceneManager.GetActiveScene().name != "Menu") return true;
                     if (lm == null) return false;
-                    return lm.IsGameLoaded || lm.IsLoading || lm.LoadStatus != LoadManager.ELoadStatus.None;
+                    return lm.IsGameLoaded || lm.IsLoading || !LoadCompat.IsStatus(lm, "None");
                 }
                 catch (Exception e)
                 {
@@ -116,14 +121,15 @@ namespace SideHustle.Multiplayer
             get
             {
                 var lm = LoadOrNull();
-                try { return lm != null && lm.LoadStatus == LoadManager.ELoadStatus.LoadingScene; }
+                try { return lm != null && LoadCompat.IsStatus(lm, "LoadingScene"); }
                 catch (Exception e) { WarnOnce("IsLoadingScene", e); return false; }
             }
         }
 
         /// <summary>A cheap fingerprint of "where the load currently is". Any change means the load is alive.
-        /// The status TEXT is part of it on purpose: during syncing it names the task being replicated, so a slow
-        /// but healthy sync keeps changing this string instead of looking frozen.</summary>
+        /// The replication task is part of it on purpose: while a client syncs, the task being replicated keeps
+        /// changing, so a slow but healthy sync keeps changing this string instead of looking frozen. (The game's own
+        /// status text carries the same task, but 0.4.8 moved that text out of LoadManager.)</summary>
         internal static string ProgressSignature()
         {
             var lm = LoadOrNull();
@@ -131,7 +137,11 @@ namespace SideHustle.Multiplayer
             {
                 string scene = SceneManager.GetActiveScene().name;
                 if (lm == null) return scene + "|?";
-                return scene + "|" + lm.LoadStatus + "|" + lm.GetLoadStatusText();
+                string status = LoadCompat.StatusName(lm);
+                string task = "";
+                if (status == "Initializing" && !InstanceFinder.IsServer && NetworkSingleton<ReplicationQueue>.InstanceExists)
+                    task = NetworkSingleton<ReplicationQueue>.Instance.CurrentReplicationTask;
+                return scene + "|" + status + "|" + task;
             }
             catch (Exception e) { WarnOnce("ProgressSignature", e); return "?"; }
         }
@@ -151,7 +161,7 @@ namespace SideHustle.Multiplayer
                                       Application.version, Application.version, false);
                 var info = new SaveInfo(folder, -1, orgName, nowDt, nowDt, 0f, Application.version, md);
                 Core.Log?.Msg($"[mp] booting world at {folder} (slot -1, tutorial off)...");
-                Singleton<LoadManager>.Instance.StartGame(info, false, false);
+                LoadCompat.StartGame(Singleton<LoadManager>.Instance, info, allowSaveBackup: false);
                 return true;
             }
             catch (Exception e) { Core.Log?.Error("[mp] BootHostWorld failed: " + e); return false; }
@@ -184,7 +194,7 @@ namespace SideHustle.Multiplayer
             try
             {
                 var lm = LoadOrNull();
-                if (lm != null && lm.IsGameLoaded) lm.ExitToMenu();
+                if (lm != null && lm.IsGameLoaded) LoadCompat.ExitToMenu(lm);
             }
             catch (Exception e) { Core.Log?.Warning("[mp] ExitToMenu failed: " + e.Message); }
         }
@@ -210,8 +220,8 @@ namespace SideHustle.Multiplayer
             try
             {
                 // The world did come up after all - the normal path handles it (and leaves the lobby).
-                if (lm.IsGameLoaded) { lm.ExitToMenu(); return true; }
-                if (!lm.IsLoading && lm.LoadStatus == LoadManager.ELoadStatus.None) return false;   // nothing to undo
+                if (lm.IsGameLoaded) { LoadCompat.ExitToMenu(lm); return true; }
+                if (!lm.IsLoading && LoadCompat.IsStatus(lm, "None")) return false;   // nothing to undo
 
                 // The load coroutine is parked on an await that may never complete; leaving it running
                 // would drop us into the world minutes later, on top of the menu.
@@ -228,7 +238,7 @@ namespace SideHustle.Multiplayer
                 catch (Exception e) { Core.Log?.Warning("[mp] could not stop the client connection: " + e.Message); }
 
                 lm.IsLoading = false;
-                lm.LoadStatus = LoadManager.ELoadStatus.None;
+                LoadCompat.ClearStatus(lm);
 
                 CloseLoadingScreenHard();
 
@@ -325,7 +335,9 @@ namespace SideHustle.Multiplayer
             {
                 var sm = Singleton<SaveManager>.Instance;
                 if (sm == null) { Core.Log?.Warning("[mp] SaveManager unavailable; save folder unknown."); return null; }
-                return Path.Combine(sm.IndividualSavesContainerPath, "SaveGame_" + (slot + 1));
+                string container = LoadCompat.SaveContainerPath(sm);
+                if (container == null) { Core.Log?.Warning("[mp] save container path unavailable; save folder unknown."); return null; }
+                return Path.Combine(container, "SaveGame_" + (slot + 1));
             }
             catch (Exception e) { Core.Log?.Warning("[mp] save folder lookup failed: " + e.Message); return null; }
         }

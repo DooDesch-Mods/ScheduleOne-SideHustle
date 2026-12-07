@@ -79,6 +79,7 @@ namespace SideHustle.Menu
         private static string _hubCover = "";
 
         private static Il2CppScheduleOne.UI.MainMenu.Disclaimer _disclaimer;
+        private static CanvasGroup _disclaimerGroup;   // the disclaimer's fading group: "_mainCanvasGroup" on 0.4.8, "Group" on 0.4.7
         private static bool _disclaimerLooked;
         private static Il2CppScheduleOne.UI.LoadingScreen _loading;
         private static bool _hubFadeWarned;
@@ -236,6 +237,7 @@ namespace SideHustle.Menu
             _hubFade = 0f;
             _hubCover = "";
             _disclaimer = null;
+            _disclaimerGroup = null;
             _disclaimerLooked = false;
             // A wish left from the last menu visit would make the next menu skip reopening its home screen.
             _homeWant = null;
@@ -618,12 +620,14 @@ namespace SideHustle.Menu
                 {
                     _disclaimerLooked = true;
                     _disclaimer = UnityEngine.Object.FindObjectOfType<Il2CppScheduleOne.UI.MainMenu.Disclaimer>(true);
+                    _disclaimerGroup = _disclaimer != null
+                        ? DooDesch.Compat.GameCompat.Get<CanvasGroup>(_disclaimer, "_mainCanvasGroup", "Group") : null;
                     Core.Log?.Msg(_disclaimer != null ? "[hub3] the menu disclaimer is in the scene; the page waits for it."
                                                       : "[hub3] no menu disclaimer in this scene.");
                 }
-                if (_disclaimer != null && _disclaimer.gameObject.activeInHierarchy && _disclaimer.Group != null
-                    && _disclaimer.Group.alpha > cover && UnderPage(_disclaimer.GetComponentInParent<Canvas>()))
-                { cover = _disclaimer.Group.alpha; by = "disclaimer"; }
+                if (_disclaimer != null && _disclaimer.gameObject.activeInHierarchy && _disclaimerGroup != null
+                    && _disclaimerGroup.alpha > cover && UnderPage(_disclaimer.GetComponentInParent<Canvas>()))
+                { cover = _disclaimerGroup.alpha; by = "disclaimer"; }
 
                 // Persistent across scenes, so one lookup holds until the game drops it.
                 if (_loading == null) _loading = UnityEngine.Object.FindObjectOfType<Il2CppScheduleOne.UI.LoadingScreen>(true);

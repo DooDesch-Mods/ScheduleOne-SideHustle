@@ -371,8 +371,9 @@ namespace SideHustle.Sync
                         try
                         {
                             // The player's REAL save: keep the game's save backup on (unlike gamemode scratch saves).
-                            Il2CppScheduleOne.DevUtilities.Singleton<Il2CppScheduleOne.Persistence.LoadManager>
-                                .Instance.StartGame(_save, false, true);
+                            Multiplayer.LoadCompat.StartGame(
+                                Il2CppScheduleOne.DevUtilities.Singleton<Il2CppScheduleOne.Persistence.LoadManager>.Instance,
+                                _save, allowSaveBackup: true);
                         }
                         catch (Exception e) { Abort("could not start the save: " + e.Message); break; }
                         _timer = 0f;
