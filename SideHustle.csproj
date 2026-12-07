@@ -25,6 +25,11 @@
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/L10n.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/L10n.props')" />
 
+  <!-- The shared FullHouse engine (imported below) translates its lobby title and setting text through L10n when this is set. -->
+  <PropertyGroup Condition="'$(DooDeschL10nImported)' == 'true'">
+    <DefineConstants>$(DefineConstants);FULLHOUSE_L10N</DefineConstants>
+  </PropertyGroup>
+
   <!-- Generates DooDesch.ModVersion.Current from this project's own version property, so MelonInfo carries the
        released version and cannot drift out of it. MUST come after the Workspace Remove so CI keeps the file. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props')" />
