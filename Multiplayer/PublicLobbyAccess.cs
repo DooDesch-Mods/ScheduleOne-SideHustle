@@ -209,8 +209,7 @@ namespace SideHustle.Multiplayer
             {
                 _shapeChanged = true;
                 _modeAnyone = _modeDefault = null;
-                Core.Log?.Warning("[mp] the Steam auth mode enum lost a value we use (Anyone / FriendOfAnyExistingPlayer) - "
-                                  + "public lobbies may reject non-friends: " + e.Message);
+                Core.Log?.Warning("[mp] the Steam auth mode enum lost a value we use (Anyone / FriendOfAnyExistingPlayer) - public lobbies may reject non-friends: " + e.Message);
                 return false;
             }
         }

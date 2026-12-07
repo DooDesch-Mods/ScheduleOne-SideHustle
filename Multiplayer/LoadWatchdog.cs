@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using UnityEngine;
 
 namespace SideHustle.Multiplayer
@@ -50,13 +51,13 @@ namespace SideHustle.Multiplayer
             if (_stall > limit)
             {
                 why = blindScenePhase
-                    ? $"scene load exceeded {SceneTimeout:F0}s (scene={WorldBoot.CurrentScene}, status={WorldBoot.LoadStatus})"
-                    : $"no progress for {StallTimeout:F0}s (scene={WorldBoot.CurrentScene}, status={WorldBoot.LoadStatus})";
+                    ? string.Format("scene load exceeded {0:F0}s (scene={1}, status={2})", SceneTimeout, WorldBoot.CurrentScene, WorldBoot.LoadStatus)
+                    : string.Format("no progress for {0:F0}s (scene={1}, status={2})", StallTimeout, WorldBoot.CurrentScene, WorldBoot.LoadStatus);
                 return true;
             }
             if (_total > HardCeiling)
             {
-                why = $"load exceeded {HardCeiling:F0}s (scene={WorldBoot.CurrentScene}, status={WorldBoot.LoadStatus})";
+                why = string.Format("load exceeded {0:F0}s (scene={1}, status={2})", HardCeiling, WorldBoot.CurrentScene, WorldBoot.LoadStatus);
                 return true;
             }
             why = null;

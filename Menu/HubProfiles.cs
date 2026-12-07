@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -214,26 +215,26 @@ namespace SideHustle.Menu
             if (ShowProfilesPage(null)) return;
 
             ClearFormHost();
-            SetTmp(_clone.transform, "Title", "Mod profiles");
+            SetTmp(_clone.transform, "Title", L10n.T("Mod profiles"));
             var host = CreateFormHost("SH_ProfilesList");
             var recent = Sync.LastSync.Load();
             ProfilesViews.BuildList(host,
                 onOpen: ShowProfileDetail,
-                onSwitchFullSet: () => ConfirmSwitch("", "your full mod set"),
+                onSwitchFullSet: () => ConfirmSwitch("", L10n.T("your full mod set")),
                 onNew: PromptNewProfile,
                 onBack: ProfilesBack,
-                lastSync: recent != null ? (string.IsNullOrWhiteSpace(recent.Host) ? "a lobby" : recent.Host, recent.ModCount) : ((string, int)?)null,
+                lastSync: recent != null ? (string.IsNullOrWhiteSpace(recent.Host) ? L10n.T("a lobby") : recent.Host, recent.ModCount) : ((string, int)?)null,
                 onCreateFromLastSync: CreateFromLastSync,
                 onSwitch: ConfirmSwitch);
         }
 
         private static void PromptNewProfile()
         {
-            AskText("New profile", "Name the new mod profile.", "profile name", "", "Create", name =>
+            AskText(L10n.T("New profile"), L10n.T("Name the new mod profile."), L10n.T("profile name"), "", L10n.T("Create"), name =>
             {
-                if (string.IsNullOrWhiteSpace(name)) return "Enter a name.";
+                if (string.IsNullOrWhiteSpace(name)) return L10n.T("Enter a name.");
                 var def = ProfileEngine.CreateProfile(name.Trim());
-                if (def == null) return "Couldn't create the profile. The profile file isn't writable.";
+                if (def == null) return L10n.T("Couldn't create the profile. The profile file isn't writable.");
                 SeedEssentials(def.Id);
                 ShowProfileDetail(def.Id);
                 return null;
@@ -245,13 +246,13 @@ namespace SideHustle.Menu
         private static void CreateFromLastSync()
         {
             var rec = Sync.LastSync.Load();
-            if (rec == null) { ShowToast("No recent lobby to create a profile from.", Severity.Info); return; }
+            if (rec == null) { ShowToast(L10n.T("No recent lobby to create a profile from."), Severity.Info); return; }
             var manifest = Sync.SyncManifest.Parse(rec.Manifest);
-            if (manifest == null) { ShowToast("The saved lobby data was unreadable.", Severity.Warning); return; }
+            if (manifest == null) { ShowToast(L10n.T("The saved lobby data was unreadable."), Severity.Warning); return; }
 
             string name = string.IsNullOrWhiteSpace(rec.Host) ? "Synced lobby" : rec.Host.Trim() + "'s mods";
             var def = ProfileEngine.CreateProfile(name);
-            if (def == null) { ShowToast("Couldn't create the profile. The profile file isn't writable.", Severity.Warning); return; }
+            if (def == null) { ShowToast(L10n.T("Couldn't create the profile. The profile file isn't writable."), Severity.Warning); return; }
             SeedEssentials(def.Id);
 
             var pins = new List<(string, string)>();
@@ -262,17 +263,17 @@ namespace SideHustle.Menu
             }
             ProfileEngine.PinThunderstoreMods(def.Id, pins);
             Sync.LastSync.Clear();   // one-shot: the quick-create row disappears and cannot spawn duplicate profiles
-            ShowToast($"Created '{name}' from the last lobby.", Severity.Success);
+            ShowToast(L10n.T("Created '{0}' from the last lobby.", name), Severity.Success);
             ShowProfileDetail(def.Id);
         }
 
         private static void PromptRenameProfile(string profileId, string currentName)
         {
-            AskText("Rename profile", "Give this profile a new name.", "profile name", currentName, "Rename", name =>
+            AskText(L10n.T("Rename profile"), L10n.T("Give this profile a new name."), L10n.T("profile name"), currentName, L10n.T("Rename"), name =>
             {
-                if (string.IsNullOrWhiteSpace(name)) return "Enter a name.";
+                if (string.IsNullOrWhiteSpace(name)) return L10n.T("Enter a name.");
                 if (!ProfileEngine.RenameProfile(profileId, name.Trim())) return "Couldn't rename the profile. The profile file isn't writable.";
-                ShowToast("Profile renamed.", Severity.Success);
+                ShowToast(L10n.T("Profile renamed."), Severity.Success);
                 ShowProfileDetail(profileId);
                 return null;
             });
@@ -280,11 +281,11 @@ namespace SideHustle.Menu
 
         private static void PromptEditDescription(string profileId, string currentNotes)
         {
-            AskText("Edit description", "A short note about this profile. Empty clears it.",
-                "e.g. lightweight co-op set", currentNotes, "Save", notes =>
+            AskText(L10n.T("Edit description"), L10n.T("A short note about this profile. Empty clears it."),
+                L10n.T("e.g. lightweight co-op set"), currentNotes, L10n.T("Save"), notes =>
             {
-                if (!ProfileEngine.SetDescription(profileId, notes)) return "Couldn't save the description. The profile file isn't writable.";
-                ShowToast("Description saved.", Severity.Success);
+                if (!ProfileEngine.SetDescription(profileId, notes)) return L10n.T("Couldn't save the description. The profile file isn't writable.");
+                ShowToast(L10n.T("Description saved."), Severity.Success);
                 ShowProfileDetail(profileId);
                 return null;
             });
@@ -300,7 +301,7 @@ namespace SideHustle.Menu
                 if (string.IsNullOrEmpty(dir) || !System.IO.Directory.Exists(dir))
                 {
                     Core.Log?.Warning("[profiles] no folder yet for '" + profileId + "' - activate the profile once to build it.");
-                    ShowToast("This profile has no folder yet. Switch to it once to build it.", Severity.Info);
+                    ShowToast(L10n.T("This profile has no folder yet. Switch to it once to build it."), Severity.Info);
                     return;
                 }
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
@@ -308,7 +309,7 @@ namespace SideHustle.Menu
             catch (Exception e)
             {
                 Core.Log?.Warning("[profiles] could not open the profile folder: " + e.Message);
-                ShowToast("Couldn't open the profile folder.", Severity.Warning);
+                ShowToast(L10n.T("Couldn't open the profile folder."), Severity.Warning);
             }
         }
 
@@ -383,7 +384,7 @@ namespace SideHustle.Menu
                     Core.Log?.Msg($"[profiles] added {f} to '{profileId}', the list stays open.");
                     _hubSinceState = 999f;
                 }
-                else ShowToast("Couldn't add " + f + ". The profile file isn't writable.", Severity.Warning);
+                else ShowToast(L10n.T("Couldn't add {0}. The profile file isn't writable.", f), Severity.Warning);
             };
             string profileName = p.Name;
             if (ShowOnPage("profiles.add", "profiles", pv => BuildAddBasePage(pv, profileId, profileName, candidates, added, onPageAdd))) return;
@@ -391,13 +392,13 @@ namespace SideHustle.Menu
             // The classic screen cannot redraw one row, so it goes back to the profile as before.
             Action<string> onAdd = f =>
             {
-                if (AddBaseMod(profileId, f)) ShowToast("Added " + f + ".", Severity.Success);
-                else ShowToast("Couldn't add " + f + ". The profile file isn't writable.", Severity.Warning);
+                if (AddBaseMod(profileId, f)) ShowToast(L10n.T("Added {0}.", f), Severity.Success);
+                else ShowToast(L10n.T("Couldn't add {0}. The profile file isn't writable.", f), Severity.Warning);
                 ShowProfileDetail(profileId);
             };
 
             ClearFormHost();
-            SetTmp(_clone.transform, "Title", "Add an installed mod");
+            SetTmp(_clone.transform, "Title", L10n.T("Add an installed mod"));
             var host = CreateFormHost("SH_AddBaseMod");
             ProfilesViews.BuildAddBase(host, candidates, onAdd, onBack: () => ShowProfileDetail(profileId));
         }
@@ -419,22 +420,23 @@ namespace SideHustle.Menu
 
             if (dependants.Count == 0)
             {
-                AskConfirm("Remove from profile",
-                    $"Remove {what} from this profile? The files themselves are not deleted.", "Remove",
+                AskConfirm(L10n.T("Remove from profile"),
+                    L10n.T("Remove {0} from this profile? The files themselves are not deleted.", what), L10n.T("Remove"),
                     () => ExecuteRemoval(profileId, new List<ProfileModRef> { mref }, what), danger: true);
                 return;
             }
 
             var items = dependants.Select(RefDisplayName).OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
-            string message = (dependants.Count == 1 ? "1 mod in this profile depends" : dependants.Count + " mods in this profile depend")
-                             + $" on {what} and may break without it.";
-            AskChoice("Other mods need " + what, message, items,
-                ("Remove all (recommended)", false, true, () =>
+            string message = dependants.Count == 1
+                ? L10n.T("1 mod in this profile depends on {0} and may break without it.", what)
+                : L10n.T("{0} mods in this profile depend on {1} and may break without it.", dependants.Count, what);
+            AskChoice(L10n.T("Other mods need {0}", what), message, items,
+                (L10n.T("Remove all (recommended)"), false, true, () =>
                 {
                     var all = new List<ProfileModRef>(dependants) { mref };
-                    ExecuteRemoval(profileId, all, $"{what} and {Words.Plural(dependants.Count, "dependent mod", "dependent mods")}");
+                    ExecuteRemoval(profileId, all, L10n.T("{0} and {1}", what, Words.Plural(dependants.Count, "dependent mod", "dependent mods")));
                 }),
-                ($"Remove only {what}", false, false, () =>
+                (L10n.T("Remove only {0}", what), false, false, () =>
                     ExecuteRemoval(profileId, new List<ProfileModRef> { mref }, what)));
         }
 
@@ -443,12 +445,12 @@ namespace SideHustle.Menu
         {
             if (!ProfileEngine.RemoveMods(profileId, refs))
             {
-                ShowToast("Nothing was removed - the profile may be read-only.", Severity.Warning);
+                ShowToast(L10n.T("Nothing was removed - the profile may be read-only."), Severity.Warning);
                 ShowProfileDetail(profileId);
                 return;
             }
             RebuildInBackground(profileId);
-            ShowToast("Removed " + what + ".", Severity.Success);
+            ShowToast(L10n.T("Removed {0}.", what), Severity.Success);
             ShowProfileDetail(profileId);
             OfferOrphanCleanup(profileId);
         }
@@ -463,19 +465,20 @@ namespace SideHustle.Menu
             if (orphans.Count == 0) return;
 
             var items = orphans.Select(RefDisplayName).OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
-            string message = (orphans.Count == 1 ? "1 dependency was installed automatically and is" : orphans.Count + " dependencies were installed automatically and are")
-                             + " no longer needed by any mod in this profile.";
-            AskChoice("Unused dependencies", message, items,
-                ("Remove them (recommended)", true, false, () =>
+            string message = orphans.Count == 1
+                ? L10n.T("1 dependency was installed automatically and is no longer needed by any mod in this profile.")
+                : L10n.T("{0} dependencies were installed automatically and are no longer needed by any mod in this profile.", orphans.Count);
+            AskChoice(L10n.T("Unused dependencies"), message, items,
+                (L10n.T("Remove them (recommended)"), true, false, () =>
                 {
                     if (ProfileEngine.RemoveMods(profileId, orphans))
                     {
                         RebuildInBackground(profileId);
-                        ShowToast("Removed " + (orphans.Count == 1 ? "1 unused dependency." : orphans.Count + " unused dependencies."), Severity.Success);
+                        ShowToast(orphans.Count == 1 ? L10n.T("Removed 1 unused dependency.") : L10n.T("Removed {0} unused dependencies.", orphans.Count), Severity.Success);
                     }
                     ShowProfileDetail(profileId);
                 }),
-                ("Keep them", false, false, () =>
+                (L10n.T("Keep them"), false, false, () =>
                 {
                     // Kept dependencies count as deliberately chosen from now on - they are never offered again.
                     ProfileEngine.PromoteToManual(profileId, orphans);
@@ -519,7 +522,7 @@ namespace SideHustle.Menu
                              : e.Source + "|" + e.FileName, StringComparer.OrdinalIgnoreCase))
                 {
                     bool wholeRef = group.Any(e => !e.HasSurvivingSibling);
-                    notes[group.Key] = wholeRef ? "Other game version - disabled" : "Other game version skipped";
+                    notes[group.Key] = wholeRef ? L10n.T("Other game version - disabled") : L10n.T("Other game version skipped");
                 }
             }
             catch (Exception e) { Safe.Report("reading the per-mod runtime notes", e); }
@@ -581,17 +584,18 @@ namespace SideHustle.Menu
                     ProfileEngine.MarkRuntimeNoticeShown(profileId, key);
                     var items = list.Select(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? f.Substring(0, f.Length - 4) : f)
                                     .OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
-                    Components.ChoiceDialog(root, "Some mods were disabled",
-                        (list.Count == 1 ? "1 mod in this profile is" : list.Count + " mods in this profile are")
-                        + " made for another game version and cannot load. They were left out of this profile.",
+                    Components.ChoiceDialog(root, L10n.T("Some mods were disabled"),
+                        list.Count == 1
+                            ? L10n.T("1 mod in this profile is made for another game version and cannot load. It was left out of this profile.")
+                            : L10n.T("{0} mods in this profile are made for another game version and cannot load. They were left out of this profile.", list.Count),
                         items,
-                        ("Got it", Theme.Accent, () => { }));
+                        (L10n.T("Got it"), Theme.Accent, () => { }));
                 }
                 else
                 {
                     ShowToast(list.Count == 1
-                        ? "1 mod stays disabled: other game version."
-                        : list.Count + " mods stay disabled: other game version.", Severity.Warning);
+                        ? L10n.T("1 mod stays disabled: other game version.")
+                        : L10n.T("{0} mods stay disabled: other game version.", list.Count), Severity.Warning);
                 }
             }
             catch (Exception e) { Core.Log?.Warning("[profiles] runtime notice failed: " + e.Message); }
@@ -614,19 +618,19 @@ namespace SideHustle.Menu
 
         private static void ConfirmDeleteProfile(string profileId, string name)
         {
-            AskConfirm("Delete profile", $"Delete '{name}'? Your Mods folder stays as it is.", "Delete", () =>
+            AskConfirm(L10n.T("Delete profile"), L10n.T("Delete '{0}'? Your Mods folder stays as it is.", name), L10n.T("Delete"), () =>
             {
-                if (ProfileEngine.DeleteProfile(profileId)) ShowToast($"Deleted '{name}'.", Severity.Success);
-                else ShowToast("Couldn't delete the profile. The profile file isn't writable.", Severity.Warning);
+                if (ProfileEngine.DeleteProfile(profileId)) ShowToast(L10n.T("Deleted '{0}'.", name), Severity.Success);
+                else ShowToast(L10n.T("Couldn't delete the profile. The profile file isn't writable."), Severity.Warning);
                 ShowProfilesList();
             }, danger: true);
         }
 
         private static void ConfirmSwitch(string profileId, string label)
         {
-            AskConfirm("Restart into " + label,
-                "The game restarts with this profile's mods.",
-                "Restart now", () => ProfileEngine.SwitchTo(profileId));
+            AskConfirm(L10n.T("Restart into {0}", label),
+                L10n.T("The game restarts with this profile's mods."),
+                L10n.T("Restart now"), () => ProfileEngine.SwitchTo(profileId));
         }
 
         private static void RunUpdateCheck(string profileId)
@@ -639,7 +643,7 @@ namespace SideHustle.Menu
             if (!onPage)
             {
                 ClearFormHost();
-                SetTmp(_clone.transform, "Title", "Updates");
+                SetTmp(_clone.transform, "Title", L10n.T("Updates"));
                 var host = CreateFormHost("SH_Updates");
                 ProfilesViews.BuildUpdatesPending(host, () => ShowProfileDetail(profileId));
             }
@@ -653,7 +657,7 @@ namespace SideHustle.Menu
                 try
                 {
                     index = await ThunderstoreClient.GetIndexAsync(ProfileEngine.GameRoot, true, System.Threading.CancellationToken.None);
-                    if (index == null) { error = "Mod index unavailable. Are you offline?"; }
+                    if (index == null) { error = L10n.T("Mod index unavailable. Are you offline?"); }
                     else
                     {
                         var doc = ProfileEngine.LoadStore(out _);
@@ -707,7 +711,7 @@ namespace SideHustle.Menu
             if (_clone == null) return;
             if (_installCts != null)
             {
-                ShowToast("An install is already running.", Severity.Warning);
+                ShowToast(L10n.T("An install is already running."), Severity.Warning);
                 return;
             }
             _back = null;   // no backing out mid-install; Cancel on the screen is the only escape
@@ -716,7 +720,7 @@ namespace SideHustle.Menu
 
             var cts = new System.Threading.CancellationTokenSource();
             Action cancel = () => { try { cts.Cancel(); } catch (Exception e) { Core.Log?.Warning("[profiles] install cancel threw: " + e.Message); } };
-            string headline = $"Installing {fullName} {version}";
+            string headline = L10n.T("Installing {0} {1}", fullName, version);
             InstallProgressView.Controller ui = InstallProgressView.Controller.ForPage(headline, plan, unresolved, cancel);
             var pageUi = ui;
             if (!ShowOnPage("profiles.install", "profiles", pv => pageUi.BuildPage(pv)))
@@ -847,18 +851,18 @@ namespace SideHustle.Menu
                 var (allWrong, dualSkipped) = PackageRuntimeSummary(fullName, version);
                 if (allWrong)
                 {
-                    ui.ShowWarning($"Installed, but {fullName} is made for another game version and cannot load.",
+                    ui.ShowWarning(L10n.T("Installed, but {0} is made for another game version and cannot load.", fullName),
                         onBack: () => ShowProfileDetail(profileId));
-                    ShowToast($"{fullName} is for another game version and stays disabled.", Severity.Warning);
+                    ShowToast(L10n.T("{0} is for another game version and stays disabled.", fullName), Severity.Warning);
                 }
                 else
                 {
-                    ui.ShowSuccess(fromUpdate ? "Updated." : "Installed.");
+                    ui.ShowSuccess(fromUpdate ? L10n.T("Updated.") : L10n.T("Installed."));
                     ShowToast($"{(fromUpdate ? "Updated" : "Installed")} {fullName} {version}.", Severity.Success);
                     MelonLoader.MelonCoroutines.Start(ReturnToDetailAfter(profileId, 1.2f, offerOrphans: fromUpdate));
                 }
                 if (dualSkipped)
-                    ui.SetRuntimeNote($"{fullName} {version}", "Other game version skipped", warn: false);
+                    ui.SetRuntimeNote($"{fullName} {version}", L10n.T("Other game version skipped"), warn: false);
 
                 // Dependencies that turned out to be Mono-only get flagged on their rows too.
                 foreach (var key in ui.Plan.Keys.ToList())
@@ -866,22 +870,22 @@ namespace SideHustle.Menu
                     var row = ui.Plan[key];
                     if (string.Equals(row.FullName, fullName, StringComparison.OrdinalIgnoreCase)) continue;
                     var (depAllWrong, depDual) = PackageRuntimeSummary(row.FullName, row.Version);
-                    if (depAllWrong) ui.SetRuntimeNote(key, "Other game version - will not load", warn: true);
-                    else if (depDual) ui.SetRuntimeNote(key, "Other game version skipped", warn: false);
+                    if (depAllWrong) ui.SetRuntimeNote(key, L10n.T("Other game version - will not load"), warn: true);
+                    else if (depDual) ui.SetRuntimeNote(key, L10n.T("Other game version skipped"), warn: false);
                 }
                 return;
             }
             if (status == EnsureStatus.Cancelled)
             {
-                ShowToast("Install cancelled.", Severity.Info);
+                ShowToast(L10n.T("Install cancelled."), Severity.Info);
                 ShowProfileDetail(profileId);
                 return;
             }
             Core.Log?.Error($"[profiles] install of {fullName} {version} failed ({status}).");
             ui.ShowError(
                 status == EnsureStatus.Blocked
-                    ? "Nothing to install: the package was not found in the index."
-                    : "The install failed. Check your connection and try again.",
+                    ? L10n.T("Nothing to install: the package was not found in the index.")
+                    : L10n.T("The install failed. Check your connection and try again."),
                 onRetry: () => InstallIntoProfile(profileId, fullName, version, fromUpdate),
                 onBack: () => ShowProfileDetail(profileId));
         }
@@ -942,7 +946,7 @@ namespace SideHustle.Menu
                     .Select(m => m.FullName),
                 StringComparer.OrdinalIgnoreCase);
 
-            var browse = new BrowsePage { ProfileId = profileId, Name = p?.Name ?? "this profile", Installed = installed };
+            var browse = new BrowsePage { ProfileId = profileId, Name = p?.Name ?? L10n.T("this profile"), Installed = installed };
             if (ShowOnPage("profiles.browse", "profiles", pv => BuildBrowsePage(pv, browse)))
             {
                 LoadBrowseIndex(browse);

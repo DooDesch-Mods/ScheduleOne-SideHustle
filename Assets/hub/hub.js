@@ -113,15 +113,15 @@ function toast(text, tone) {
 
 /* ---------- top bar ---------- */
 
-const TABS = [['play', 'Play'], ['lobbies', 'Lobbies'], ['profiles', 'Profiles'], ['settings', 'Settings']];
+const TABS = [['play', t('Play')], ['lobbies', t('Lobbies')], ['profiles', t('Profiles')], ['settings', t('Settings')]];
 
 function renderTop() {
   const live = S ? S.live : 0;
   const steam = S ? S.steam : 'loading';
   const ver = document.getElementById('ver');
-  ver.textContent = steam === 'error' ? 'Steam is not answering'
-    : steam === 'loading' && live === 0 ? 'Looking for lobbies...'
-    : live === 0 ? 'No open lobbies'
+  ver.textContent = steam === 'error' ? t('Steam is not answering')
+    : steam === 'loading' && live === 0 ? t('Looking for lobbies...')
+    : live === 0 ? t('No open lobbies')
     : live === 1 ? '1 lobby live' : live + ' lobbies live';
   ver.className = live > 0 ? 'ver' : 'ver off';
 
@@ -172,7 +172,7 @@ function renderPlay(main) {
     playTop = el('div', 'slot');
     playTop.style.flex = 'none';
     main.appendChild(playTop);
-    main.appendChild(el('div', 'h', 'GAMEMODES'));
+    main.appendChild(el('div', 'h', t('GAMEMODES')));
     const scroll = el('div', 'tilescroll');
     playTiles = el('div', 'tiles');
     scroll.appendChild(playTiles);
@@ -198,7 +198,7 @@ function renderPlay(main) {
   if (changed('tiles', [S.modes, S.busy, ui.sel])) {
     playTiles.replaceChildren();
     for (const m of S.modes || []) playTiles.appendChild(buildTile(m));
-    if (!S.modes || S.modes.length === 0) playTiles.appendChild(el('div', 'quiet', 'No gamemodes installed.'));
+    if (!S.modes || S.modes.length === 0) playTiles.appendChild(el('div', 'quiet', t('No gamemodes installed.')));
   }
 }
 
@@ -212,8 +212,8 @@ function buildFeature(v, cont) {
   const head = el('div', 'fh');
   if (v.icon) head.appendChild(icon(v.icon));
   const t = el('div', 't');
-  t.appendChild(el('div', 'k', 'PUBLIC CO-OP'));
-  t.appendChild(el('div', 'nm', 'Play your save with anyone'));
+  t.appendChild(el('div', 'k', t(t('PUBLIC CO-OP'))));
+  t.appendChild(el('div', 'nm', t('Play your save with anyone')));
   t.appendChild(el('div', 'd', cont ? cont.summary : v.detail));
   head.appendChild(t);
   left.appendChild(head);
@@ -221,7 +221,7 @@ function buildFeature(v, cont) {
   const acts = el('div', 'acts');
   if (cont) acts.appendChild(btn(cont.label, 'go' + off, () => act('hub.' + cont.action, cont.id)));
   else if (v.canHost) acts.appendChild(btn(v.hostLabel, 'go' + off, () => act('hub.vanillaHost', 'vanilla')));
-  acts.appendChild(btn(v.canHost ? 'Other save' : 'Pick a save', (v.canHost || cont ? '' : 'go') + off, () => act('hub.legacy', 'vanillasaves')));
+  acts.appendChild(btn(v.canHost ? t('Other save') : t('Pick a save'), (v.canHost || cont ? '' : 'go') + off, () => act('hub.legacy', 'vanillasaves')));
   left.appendChild(acts);
   box.appendChild(left);
 
@@ -231,10 +231,10 @@ function buildFeature(v, cont) {
   const state = el('div', 'fs');
   const live = el('div', list.length > 0 ? 'live' : 'quiet');
   if (list.length > 0) live.appendChild(el('div', 'dot'));
-  live.appendChild(el('div', null, list.length === 0 ? (S.steam === 'error' ? 'Steam is not answering.' : 'Nobody is hosting right now.')
+  live.appendChild(el('div', null, list.length === 0 ? (S.steam === 'error' ? t('Steam is not answering.') : t('Nobody is hosting right now.'))
     : list.length === 1 ? '1 public lobby live' : list.length + ' public lobbies live'));
   state.appendChild(live);
-  state.appendChild(btn(list.length > 3 ? 'All ' + list.length : 'Browse lobbies', 'sm',
+  state.appendChild(btn(list.length > 3 ? t('All {0}', list.length) : t('Browse lobbies'), 'sm',
     () => { ui.chip = 'vanilla'; ui.lobby = null; go('lobbies'); }));
   right.appendChild(state);
   for (const l of list.slice(0, 3)) {
@@ -244,7 +244,7 @@ function buildFeature(v, cont) {
     lt.appendChild(el('div', 'sub ' + stateClass(l.state), l.stateText));
     r.appendChild(lt);
     r.appendChild(el('div', 'cnt', seatText(l)));
-    r.appendChild(btn('Join', 'sm' + (l.canJoin && !S.busy ? '' : ' off'), () => join(l)));
+    r.appendChild(btn(t('Join'), 'sm' + (l.canJoin && !S.busy ? '' : ' off'), () => join(l)));
     right.appendChild(r);
   }
   box.appendChild(right);
@@ -257,13 +257,13 @@ function buildContinue(c) {
   box.appendChild(icon(c.icon, c.name));
   const t = el('div', 't');
   const line = el('div', 'line');
-  line.appendChild(el('div', 'k', 'LAST GAMEMODE'));
+  line.appendChild(el('div', 'k', t('LAST GAMEMODE')));
   line.appendChild(el('div', 'nm', c.name));
   t.appendChild(line);
   t.appendChild(el('div', 'd', c.summary));
   box.appendChild(t);
   const off = S.busy ? ' off' : '';
-  if (c.settings) box.appendChild(btn('Change settings', 'sm' + off, () => openForm(c.id)));
+  if (c.settings) box.appendChild(btn(t('Change settings'), 'sm' + off, () => openForm(c.id)));
   box.appendChild(btn(c.label, 'go' + off, () => act('hub.' + c.action, c.id)));
   return box;
 }
@@ -286,14 +286,14 @@ function buildTile(m) {
     live.appendChild(el('div', null, m.live === 1 ? '1 lobby live' : m.live + ' lobbies live'));
     box.appendChild(live);
   } else {
-    box.appendChild(el('div', 'quiet', m.desc || (m.kind === 'mode' && m.join ? 'No lobbies' : ' ')));
+    box.appendChild(el('div', 'quiet', m.desc || (m.kind === 'mode' && m.join ? t('No lobbies') : ' ')));
   }
 
   // The gamemode's own Discord: the link it opens, and the button. The card stays on its one row.
   if (m.discord) {
     const disc = el('div', 'disc');
     disc.appendChild(el('div', 'lk', 'discord.gg/' + m.discord));
-    disc.appendChild(btn('Open', 'sm', () => act('hub.discord', m.id)));
+    disc.appendChild(btn(t('Open'), 'sm', () => act('hub.discord', m.id)));
     box.appendChild(disc);
   }
 
@@ -324,7 +324,7 @@ function openForm(id) {
   const raw = call('hub.hostForm', id);
   let f = null;
   try { f = raw ? JSON.parse(raw) : null; } catch (e) { console.error('unreadable host form: ' + e.message); }
-  if (!f || f.error) { toast(f && f.error ? f.error : 'This gamemode cannot be hosted.'); return; }
+  if (!f || f.error) { toast(f && f.error ? f.error : t('This gamemode cannot be hosted.')); return; }
   f.password = '';
   ui.form = f;
   ui.sel = id;
@@ -343,21 +343,21 @@ function buildForm(f) {
 
   const head = el('div', 'dhead');
   head.appendChild(icon(f.icon, f.name));
-  const t = el('div', 't');
-  t.appendChild(el('div', 'nm', f.name));
-  t.appendChild(el('div', 'sub', f.author ? 'by ' + f.author : 'Host a lobby'));
-  head.appendChild(t);
+  const tcol = el('div', 't');
+  tcol.appendChild(el('div', 'nm', f.name));
+  tcol.appendChild(el('div', 'sub', f.author ? t('by {0}', f.author) : t('Host a lobby')));
+  head.appendChild(tcol);
   const hacts = el('div', 'acts');
-  if (f.solo) hacts.appendChild(btn('Play solo', null, () => act('hub.play', f.id)));
+  if (f.solo) hacts.appendChild(btn(t('Play solo'), null, () => act('hub.play', f.id)));
   head.appendChild(hacts);
   box.appendChild(head);
 
   const cols = el('div', 'cols');
   const form = el('div', 'form');
-  form.appendChild(el('div', 'h', 'HOST'));
+  form.appendChild(el('div', 'h', t('HOST')));
 
   // Players: a stepper between 2 and what Steam and the gamemode allow.
-  const pRow = field('Players');
+  const pRow = field(t('Players'));
   const step = el('div', 'step');
   const minus = el('div', 'pm', '-');
   const val = el('div', 'v', f.players);
@@ -370,31 +370,31 @@ function buildForm(f) {
   pRow.appendChild(el('div', 'cap', 'max ' + f.max));
   form.appendChild(pRow);
 
-  form.appendChild(toggleRow('Lobby', [['0', 'Public'], ['1', 'Friends only']], String(f.visibility),
+  form.appendChild(toggleRow(t('Lobby'), [['0', t('Public')], ['1', t('Friends only')]], String(f.visibility),
     v => { f.visibility = Number(v); }));
 
-  const nRow = field('Name');
+  const nRow = field(t('Name'));
   const name = el('input', 'inp');
   name.value = f.lobbyName || '';
-  name.setAttribute('placeholder', f.defaultName || 'Lobby name');
+  name.setAttribute('placeholder', f.defaultName || t('Lobby name'));
   name.addEventListener('input', e => { f.lobbyName = valueOf(e); });
   name.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
   nRow.appendChild(name);
   form.appendChild(nRow);
 
-  const wRow = field('Password');
+  const wRow = field(t('Password'));
   const pw = el('input', 'inp');
   pw.setAttribute('type', 'password');
-  pw.setAttribute('placeholder', 'None');
+  pw.setAttribute('placeholder', t('None'));
   pw.addEventListener('input', e => { f.password = valueOf(e); });
   pw.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
   wRow.appendChild(pw);
   form.appendChild(wRow);
 
   if (f.policy) {
-    form.appendChild(toggleRow('Mods', [['0', 'All installed'], ['1', 'Required only']], String(f.policyMode),
+    form.appendChild(toggleRow(t('Mods'), [['0', t('All installed')], ['1', t('Required only')]], String(f.policyMode),
       v => { f.policyMode = Number(v); }));
-    form.appendChild(el('div', 'fnote', 'Required only restarts the game with just the mods this gamemode needs.'));
+    form.appendChild(el('div', 'fnote', t('Required only restarts the game with just the mods this gamemode needs.')));
   }
 
   const err = el('div', 'ferr', ui.formError || '');
@@ -403,10 +403,10 @@ function buildForm(f) {
   form.appendChild(el('div', 'sp'));
 
   const acts = el('div', 'facts');
-  acts.appendChild(btn('Host lobby', 'go big', submit));
-  acts.appendChild(btn('Cancel', null, closeForm));
+  acts.appendChild(btn(t('Host lobby'), 'go big', submit));
+  acts.appendChild(btn(t('Cancel'), null, closeForm));
   acts.appendChild(el('div', 'sp'));
-  if (f.settings) acts.appendChild(btn('More settings', 'sm', () => act('hub.legacy', 'hostform:' + f.id)));
+  if (f.settings) acts.appendChild(btn(t('More settings'), 'sm', () => act('hub.legacy', 'hostform:' + f.id)));
   form.appendChild(acts);
   cols.appendChild(form);
 
@@ -460,9 +460,9 @@ function lobbiesOf(id) { return (S && S.lobbies ? S.lobbies : []).filter(l => mo
 function fillFormLobbies() {
   if (!formLobbies || !ui.form) return;
   formLobbies.replaceChildren();
-  formLobbies.appendChild(el('div', 'h', 'LOBBIES'));
+  formLobbies.appendChild(el('div', 'h', t('LOBBIES')));
   const list = lobbiesOf(ui.form.id);
-  if (list.length === 0) { formLobbies.appendChild(el('div', 'quiet', 'Nobody is hosting this right now.')); return; }
+  if (list.length === 0) { formLobbies.appendChild(el('div', 'quiet', t('Nobody is hosting this right now.'))); return; }
   for (const l of list.slice(0, 5)) {
     const r = el('div', 'lr');
     const t = el('div', 't');
@@ -470,11 +470,11 @@ function fillFormLobbies() {
     t.appendChild(el('div', 'sub ' + stateClass(l.state), l.stateText));
     r.appendChild(t);
     r.appendChild(el('div', 'cnt', seatText(l)));
-    r.appendChild(btn('Join', 'sm' + (l.canJoin && !S.busy ? '' : ' off'), () => join(l)));
+    r.appendChild(btn(t('Join'), 'sm' + (l.canJoin && !S.busy ? '' : ' off'), () => join(l)));
     formLobbies.appendChild(r);
   }
   if (list.length > 5) {
-    const more = btn('All ' + list.length + ' lobbies', 'sm', () => { ui.chip = ui.form.id; go('lobbies'); });
+    const more = btn(t('All {0} lobbies', list.length), 'sm', () => { ui.chip = ui.form.id; go('lobbies'); });
     formLobbies.appendChild(more);
   }
 }
@@ -526,7 +526,7 @@ let searchField = null;
 function searchBox() {
   if (searchField) return searchField;
   searchField = el('input', 'search');
-  searchField.setAttribute('placeholder', 'Search host or gamemode');
+  searchField.setAttribute('placeholder', t('Search host or gamemode'));
   searchField.value = ui.search;
   searchField.addEventListener('input', e => { ui.search = valueOf(e); syncRows(); renderPass(); });
   return searchField;
@@ -539,7 +539,7 @@ function buildBoard(main, chips) {
   const board = el('div', 'glass board');
 
   const ttl = el('div', 'ttl');
-  ttl.appendChild(el('div', 'nm', 'Open lobbies'));
+  ttl.appendChild(el('div', 'nm', t('Open lobbies')));
   if (S.live > 0) {
     const live = el('div', 'live');
     live.appendChild(el('div', 'dot'));
@@ -551,12 +551,12 @@ function buildBoard(main, chips) {
   board.appendChild(ttl);
 
   const row = el('div', 'chips');
-  row.appendChild(chip('All', ui.chip === 'all', () => setChip('all')));
+  row.appendChild(chip(t('All'), ui.chip === 'all', () => setChip('all')));
   for (const c of chips) row.appendChild(chip(c.name + ' ' + c.n, ui.chip === c.id, () => setChip(c.id)));
   row.appendChild(el('div', 'sp'));
   const prefs = S.prefs || {};
-  row.appendChild(chip('Hide full', !!prefs.hideFull, () => act('hub.pref', { hideFull: !prefs.hideFull })));
-  row.appendChild(chip('Hide locked', !!prefs.hideLocked, () => act('hub.pref', { hideLocked: !prefs.hideLocked })));
+  row.appendChild(chip(t('Hide full'), !!prefs.hideFull, () => act('hub.pref', { hideFull: !prefs.hideFull })));
+  row.appendChild(chip(t('Hide locked'), !!prefs.hideLocked, () => act('hub.pref', { hideLocked: !prefs.hideLocked })));
   board.appendChild(row);
 
   boardList = el('div', 'list');
@@ -604,17 +604,17 @@ function syncRows() {
 function buildEmpty() {
   const box = el('div', 'empty');
   if (S.steam === 'error') {
-    box.appendChild(el('div', 'msg', 'Steam is not answering.'));
-    box.appendChild(btn('Retry', null, () => act('hub.refresh')));
+    box.appendChild(el('div', 'msg', t('Steam is not answering.')));
+    box.appendChild(btn(t('Retry'), null, () => act('hub.refresh')));
     return box;
   }
   const filtered = (S.lobbies || []).length > 0;
   const m = ui.chip !== 'all' ? modeById(ui.chip) : null;
-  box.appendChild(el('div', 'msg', filtered ? 'No lobby matches.'
-    : S.steam === 'loading' ? 'Looking for lobbies...'
-    : m ? 'Nobody is hosting ' + m.name + ' right now.' : 'Nobody is hosting right now.'));
-  if (m && m.actions && m.actions.some(a => a.id === 'host')) box.appendChild(btn('Host ' + m.name, 'go', () => openForm(m.id)));
-  else if (!filtered) box.appendChild(btn('Host a lobby', 'go', () => go('play')));
+  box.appendChild(el('div', 'msg', filtered ? t('No lobby matches.')
+    : S.steam === 'loading' ? t('Looking for lobbies...')
+    : m ? t('Nobody is hosting {0} right now.', m.name) : t('Nobody is hosting right now.')));
+  if (m && m.actions && m.actions.some(a => a.id === 'host')) box.appendChild(btn(t('Host {0}', m.name), 'go', () => openForm(m.id)));
+  else if (!filtered) box.appendChild(btn(t('Host a lobby'), 'go', () => go('play')));
   return box;
 }
 
@@ -638,7 +638,7 @@ function buildRow(l) {
   return r;
 }
 
-function lockText(l) { return l.locked ? 'Password' : l.host ? 'Host ' + l.host : 'Open'; }
+function lockText(l) { return l.locked ? t('Password') : l.host ? t('Host {0}', l.host) : t('Open'); }
 
 function updateRow(r, l, first) {
   const key = [l.members, l.max, l.locked, l.state, l.stateText, l.name, l.host].join('|');
@@ -685,23 +685,23 @@ function renderPass() {
   boardPass.replaceChildren();
   if (!l) return;
   const pass = el('div', 'pass');
-  const m = seg('GAMEMODE', l.modeName);
+  const m = seg(t('GAMEMODE'), l.modeName);
   m.className = 'seg gm';
   pass.appendChild(m);
-  pass.appendChild(seg('HOST', l.host || 'Unknown'));
-  pass.appendChild(seg('SEATS', l.max > 0 ? l.members + ' of ' + l.max : String(l.members)));
-  const w = seg('BEFORE YOU JOIN', l.before);
+  pass.appendChild(seg(t('HOST'), l.host || t('Unknown')));
+  pass.appendChild(seg(t('SEATS'), l.max > 0 ? l.members + ' of ' + l.max : String(l.members)));
+  const w = seg(t('BEFORE YOU JOIN'), l.before);
   w.className = 'seg w';
   pass.appendChild(w);
   // A host who takes messages can be asked first, for a password or a seat.
   if (l.chat) {
     const c = el('div', l.chatOpen ? 'ask on' : 'ask');
     c.appendChild(lu('chat'));
-    c.appendChild(el('div', null, l.chatOpen ? 'Close chat' : 'Chat'));
+    c.appendChild(el('div', null, l.chatOpen ? t('Close chat') : t('Chat')));
     c.addEventListener('click', () => act('hub.chat', l.id));
     pass.appendChild(c);
   }
-  const j = el('div', l.canJoin && !S.busy ? 'join' : 'join off', 'Join');
+  const j = el('div', l.canJoin && !S.busy ? 'join' : 'join off', t('Join'));
   j.addEventListener('click', () => { if (l.canJoin && !S.busy) join(l); });
   pass.appendChild(j);
   boardPass.appendChild(pass);
@@ -733,8 +733,8 @@ function confirmJoin(l) {
   box.appendChild(el('div', 'nm', l.stateText));
   box.appendChild(el('div', 'sub', l.warn));
   const acts = el('div', 'acts');
-  acts.appendChild(btn('Cancel', null, closeDialog));
-  acts.appendChild(btn('Try anyway', 'go', () => { closeDialog(); join(l, true); }));
+  acts.appendChild(btn(t('Cancel'), null, closeDialog));
+  acts.appendChild(btn(t('Try anyway'), 'go', () => { closeDialog(); join(l, true); }));
   box.appendChild(acts);
   scrim.appendChild(box);
   scrim.addEventListener('click', e => { if (e.target === scrim) closeDialog(); });
@@ -746,11 +746,11 @@ function askPassword(l, anyway) {
   closeDialog();
   const scrim = el('div', 'scrim');
   const box = el('div', 'glass dialog');
-  box.appendChild(el('div', 'nm', 'Password required'));
-  box.appendChild(el('div', 'sub', 'Enter the password for ' + (l.host ? l.host + "'s" : 'this') + ' lobby.'));
+  box.appendChild(el('div', 'nm', t('Password required')));
+  box.appendChild(el('div', 'sub', (l.host ? t("Enter the password for {0}'s lobby.", l.host) : t('Enter the password for this lobby.'))));
   const input = el('input', 'inp');
   input.setAttribute('type', 'password');
-  input.setAttribute('placeholder', 'Password');
+  input.setAttribute('placeholder', t('Password'));
   let typed = '';
   input.addEventListener('input', e => { typed = valueOf(e); });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
@@ -759,8 +759,8 @@ function askPassword(l, anyway) {
   err.style.display = 'none';
   box.appendChild(err);
   const acts = el('div', 'acts');
-  acts.appendChild(btn('Cancel', null, closeDialog));
-  acts.appendChild(btn('Join', 'go', send));
+  acts.appendChild(btn(t('Cancel'), null, closeDialog));
+  acts.appendChild(btn(t('Join'), 'go', send));
   box.appendChild(acts);
   scrim.appendChild(box);
   scrim.addEventListener('click', e => { if (e.target === scrim) closeDialog(); });
@@ -881,7 +881,7 @@ function part(p) {
       if (p.back) {
         const b = el('div', 'back');
         b.appendChild(lu('back'));
-        b.appendChild(document.createTextNode(p.backLabel || 'Back'));
+        b.appendChild(document.createTextNode(p.backLabel || t('Back')));
         b.addEventListener('click', () => viewAct(p.back));
         n.appendChild(b);
       }
@@ -1280,3 +1280,5 @@ s1.on('hub.toast', raw => {
   catch (e) { console.error('unreadable hub toast: ' + e.message); }
 });
 refresh();
+
+window.addEventListener('languagechange', render);

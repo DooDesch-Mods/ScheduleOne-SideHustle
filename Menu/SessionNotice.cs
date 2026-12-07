@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using UnityEngine;
 using DooDesch.UI;
@@ -67,7 +68,7 @@ namespace SideHustle.Menu
             {
                 // An alert, not a choice: there is nothing here to cancel, and a second button would only make the
                 // reader hunt for a difference between it and OK.
-                Components.AlertDialog(root, title, text, "OK", () => Dismiss());
+                Components.AlertDialog(root, title, text, L10n.T("OK"), () => Dismiss());
                 Core.Log?.Msg($"[notice] shown to the player: {title} - {text}");
             }
             catch (Exception e)
@@ -106,7 +107,7 @@ namespace SideHustle.Menu
             if (lower.Contains("lost") || lower.Contains("disconnect")) return "Disconnected";
             if (lower.Contains("could not create a lobby")) return "Could not host";
             if (lower.Contains("world boot")) return "World failed to load";
-            return "Session ended";
+            return L10n.T("Session ended");
         }
 
         /// <summary>
@@ -123,7 +124,7 @@ namespace SideHustle.Menu
         private static string Sentence(string reason)
         {
             string r = (reason ?? "").Trim();
-            if (r.Length == 0) return "Try again.";
+            if (r.Length == 0) return L10n.T("Try again.");
             string lower = r.ToLowerInvariant();
 
             if (lower.Contains("world not ready") || lower.Contains("could not start the save")) return "The world could not be loaded.";
@@ -149,7 +150,7 @@ namespace SideHustle.Menu
             // An unknown reason is an internal log line, not something to read out to the player. It is already in
             // the log; the dialog says the session ended and what to do.
             Core.Log?.Msg("[notice] unrecognised session end reason: " + r);
-            return "The session ended. Try again.";
+            return L10n.T("The session ended. Try again.");
         }
     }
 }

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using Sideload.Api;
 using SideHustle.Config;
@@ -189,7 +190,7 @@ namespace SideHustle.Menu
             ChatRelay.TakeArrival();
             try
             {
-                DooDesch.UI.Toast.Show(ChatRelay.NameOf(from) + " answered.", DooDesch.UI.Severity.Info);
+                DooDesch.UI.Toast.Show(L10n.T("{0} answered.", ChatRelay.NameOf(from)), DooDesch.UI.Severity.Info);
             }
             catch (Exception e) { Core.Log?.Warning("[chat] could not announce a reply: " + e.Message); }
         }

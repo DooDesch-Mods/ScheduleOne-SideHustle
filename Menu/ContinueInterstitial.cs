@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using HarmonyLib;
 using Il2CppScheduleOne.UI.MainMenu;
@@ -47,8 +48,7 @@ namespace SideHustle.Menu
                 // One line per click, naming every reason this can bow out. Without it a click that
                 // loads nothing is indistinguishable from a click that never reached this method,
                 // and those two have completely different causes.
-                Core.Log?.Msg($"[sync] LoadGame({index}) prefix: bypass={_bypass} ask={Preferences.AskHostOnContinue} " +
-                              $"alt={Mods.AltBase.IsAltSession()} lobby={Multiplayer.LobbyCoordinator.IsInLobby}");
+                Core.Log?.Msg($"[sync] LoadGame({index}) prefix: bypass={_bypass} ask={Preferences.AskHostOnContinue} alt={Mods.AltBase.IsAltSession()} lobby={Multiplayer.LobbyCoordinator.IsInLobby}");
 
                 if (_bypass) return true;                                   // our own resumed "Just play"
                 if (!Preferences.AskHostOnContinue) return true;           // player opted out
@@ -96,9 +96,9 @@ namespace SideHustle.Menu
             }
 
             GameObject scrim = DooDesch.UI.Components.CountdownDialog(root,
-                "Host this save publicly?",
-                $"Open '{SafeOrg(save)}' as a public lobby, or play solo.",
-                "Host publicly", "Just play",
+                L10n.T("Host this save publicly?"),
+                L10n.T("Open '{0}' as a public lobby, or play solo.", SafeOrg(save)),
+                L10n.T("Host publicly"), L10n.T("Just play"),
                 onConfirm: () =>
                 {
                     DestroyScrim();
@@ -130,7 +130,7 @@ namespace SideHustle.Menu
             {
                 Preferences.AskHostOnContinue = false;
                 Core.Log?.Msg("[sync] the host prompt was turned off from the prompt itself.");
-                Hub.Notify("Won't ask again. Turn it back on in the Side Hustle settings.", DooDesch.UI.Severity.Info);
+                Hub.Notify(L10n.T("Won't ask again. Turn it back on in the Side Hustle settings."), DooDesch.UI.Severity.Info);
                 JustPlay(screen, index);
             });
             return true;
@@ -153,7 +153,7 @@ namespace SideHustle.Menu
             var crt = card.GetComponent<RectTransform>();
             crt.sizeDelta = new Vector2(crt.sizeDelta.x, crt.sizeDelta.y + 48f);
 
-            var (go, btn, _) = S1API.UI.UIFactory.ButtonWithLabel("DontAsk", "Don't ask again", card, DooDesch.UI.Theme.Button, 420, 40);
+            var (go, btn, _) = S1API.UI.UIFactory.ButtonWithLabel("DontAsk", L10n.T("Don't ask again"), card, DooDesch.UI.Theme.Button, 420, 40);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0); rt.pivot = new Vector2(0.5f, 0);
             rt.anchoredPosition = new Vector2(0, 66); rt.sizeDelta = new Vector2(420, 40);
@@ -189,7 +189,7 @@ namespace SideHustle.Menu
 
         private static string SafeOrg(Il2CppScheduleOne.Persistence.SaveInfo save)
         {
-            try { return string.IsNullOrEmpty(save.OrganisationName) ? "this save" : save.OrganisationName; }
+            try { return string.IsNullOrEmpty(save.OrganisationName) ? L10n.T("this save") : save.OrganisationName; }
             catch (Exception e) { Safe.Report("reading the organisation name for the host prompt", e); return "this save"; }
         }
     }

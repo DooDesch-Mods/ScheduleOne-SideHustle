@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using SideHustle.Sync;
@@ -58,7 +59,7 @@ namespace SideHustle.Menu
             {
                 pv.Frame = "board";
                 pv.Lock = true;
-                pv.Add(pv.Big("refresh", headline, body, pct, label, "done", pv.Btn("Cancel", cancel)));
+                pv.Add(pv.Big("refresh", headline, body, pct, label, "done", pv.Btn(L10n.T("Cancel"), cancel)));
             });
         }
     }

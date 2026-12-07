@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 
 namespace SideHustle.Menu
@@ -76,7 +77,7 @@ namespace SideHustle.Menu
             _shown += dt;
             if (_cancelOffered || _shown < CancelAfter || _cancel == null) return;
             _cancelOffered = true;
-            notice.AddButton("Cancel and go back", () =>
+            notice.AddButton(L10n.T("Cancel and go back"), () =>
             {
                 var cancel = _cancel;
                 Core.Log?.Msg("[sync] the player cancelled the rejoin.");

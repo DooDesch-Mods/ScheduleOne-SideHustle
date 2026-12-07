@@ -259,10 +259,7 @@ namespace SideHustle.Multiplayer
                     CSteamID id = SteamMatchmaking.GetLobbyByIndex(i);
                     if (id.m_SteamID == 0UL) break;
                     n++;
-                    Core.Log?.Msg($"[mp] probe: lobby {id.m_SteamID} adv='{SteamMatchmaking.GetLobbyData(id, LobbyCoordinator.KeyAdvertise)}' " +
-                                  $"gm='{SteamMatchmaking.GetLobbyData(id, LobbyCoordinator.KeyGamemode)}' " +
-                                  $"vanilla='{SteamMatchmaking.GetLobbyData(id, Sync.VanillaLobby.KeyVanilla)}' " +
-                                  $"members={SteamMatchmaking.GetNumLobbyMembers(id)}");
+                    Core.Log?.Msg($"[mp] probe: lobby {id.m_SteamID} adv='{SteamMatchmaking.GetLobbyData(id, LobbyCoordinator.KeyAdvertise)}' gm='{SteamMatchmaking.GetLobbyData(id, LobbyCoordinator.KeyGamemode)}' vanilla='{SteamMatchmaking.GetLobbyData(id, Sync.VanillaLobby.KeyVanilla)}' members={SteamMatchmaking.GetNumLobbyMembers(id)}");
                 }
                 Core.Log?.Msg($"[mp] probe: {n} lobby(ies) visible without any filter.");
             }

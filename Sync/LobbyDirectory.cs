@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -80,13 +81,13 @@ namespace SideHustle.Sync
             try
             {
                 using var body = new StringContent(JsonSerializer.Serialize(new { secret, members }, Json), Encoding.UTF8, "application/json");
-                using var r = await Http.PostAsync($"{BaseUrl}/api/lobbies/{lobbyId}/heartbeat", body).ConfigureAwait(false);
+                using var r = await Http.PostAsync(string.Format("{0}/api/lobbies/{1}/heartbeat", BaseUrl, lobbyId), body).ConfigureAwait(false);
                 if (r.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
                     Core.Log?.Msg($"[dir] the backend no longer lists lobby {lobbyId}; re-publishing.");
                     return false;
                 }
-                if (!r.IsSuccessStatusCode) HeartbeatFailed($"HTTP {(int)r.StatusCode}");
+                if (!r.IsSuccessStatusCode) HeartbeatFailed(string.Format("HTTP {0}", (int)r.StatusCode));
                 else _heartbeatFailing = false;
                 return true;
             }
@@ -104,7 +105,7 @@ namespace SideHustle.Sync
             if (string.IsNullOrEmpty(lobbyId)) { Log("remove skipped: no lobby id"); return; }
             try
             {
-                using var req = new HttpRequestMessage(HttpMethod.Delete, $"{BaseUrl}/api/lobbies/{lobbyId}")
+                using var req = new HttpRequestMessage(HttpMethod.Delete, string.Format("{0}/api/lobbies/{1}", BaseUrl, lobbyId))
                 {
                     Content = new StringContent(JsonSerializer.Serialize(new { secret }, Json), Encoding.UTF8, "application/json"),
                 };

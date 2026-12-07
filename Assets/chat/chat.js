@@ -39,7 +39,7 @@ function render() {
     // can also just let you in, or answer a question that is not about a mod at all.
     const box = el('div', 'empty');
     box.appendChild(el('div', 'empty-note',
-      'They are the only one who can send you a mod they built themselves, or let you in without it.'));
+      t('They are the only one who can send you a mod they built themselves, or let you in without it.')));
     log.appendChild(box);
   } else {
     for (const m of msgs) {
@@ -68,7 +68,7 @@ function send() {
     const log = $('log');
     const old = log.querySelector('.said');
     if (old) old.remove();
-    log.appendChild(el('div', 'said', 'Not sent. Wait a moment and send again.'));
+    log.appendChild(el('div', 'said', t('Not sent. Wait a moment and send again.')));
     log.scrollToEnd();
     return;
   }
@@ -87,3 +87,5 @@ $('reply').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); }
 s1.on('chat.changed', render);
 
 render();
+
+window.addEventListener('languagechange', render);

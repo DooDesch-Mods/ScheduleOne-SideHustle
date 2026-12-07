@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace SideHustle.Menu
     internal static class VanillaHostView
     {
         /// <summary>The screen title and host button for a lobby that is, or is not, listed publicly.</summary>
-        internal static string HostLabel(int visibility) => visibility == 1 ? "Host" : "Host publicly";
+        internal static string HostLabel(int visibility) => visibility == 1 ? L10n.T("Host") : L10n.T("Host publicly");
 
         /// <summary>What the host form holds while the player fills it in, on the classic screen and on the hub page.</summary>
         internal sealed class HostForm
@@ -55,7 +56,7 @@ namespace SideHustle.Menu
                 Visibility = saved != null ? saved.Visibility : 0,
                 // Default ON: co-op is most stable when everyone runs the host's synced set.
                 Enforce = saved != null ? saved.Enforce : true,
-                Name = saved != null && !string.IsNullOrWhiteSpace(saved.LobbyName) ? saved.LobbyName : LobbyCoordinator.LocalPersonaName() + " Lobby",
+                Name = saved != null && !string.IsNullOrWhiteSpace(saved.LobbyName) ? saved.LobbyName : L10n.T("{0} Lobby", LobbyCoordinator.LocalPersonaName()),
                 Discord = saved != null && DiscordInvite.IsCode(saved.DiscordCode) ? DiscordInvite.LinkFor(saved.DiscordCode) : "",
             };
             foreach (var c in f.Cats.Where(c => c.SyncByDefault)) f.SyncPrefs.Add(c.Id);
@@ -98,9 +99,9 @@ namespace SideHustle.Menu
         {
             int auto = plan.AutoCount + plan.GhCount;
             int total = auto + plan.LinkCount + plan.DroppedCount;
-            return $"Joiners get your mod set: {auto} of {total} install automatically"
-                   + (plan.LinkCount > 0 ? $", {plan.LinkCount} need a download link" : "")
-                   + (plan.DroppedCount > 0 ? $", {plan.DroppedCount} cannot sync" : "") + ".";
+            return L10n.T("Joiners get your mod set: {0} of {1} install automatically", auto, total)
+                   + (plan.LinkCount > 0 ? L10n.T(", {0} need a download link", plan.LinkCount) : "")
+                   + (plan.DroppedCount > 0 ? L10n.T(", {0} cannot sync", plan.DroppedCount) : "") + ".";
         }
 
         private static string Clip(string s, int max) => s == null ? "" : s.Length <= max ? s : s.Substring(0, max);
@@ -114,32 +115,32 @@ namespace SideHustle.Menu
             if (f.Plan == null)
             {
                 pv.Add(f.Failed
-                    ? pv.Say("bad", "bad", "Couldn't prepare your mod list.", null)
-                    : pv.Say("now", "busy", "Preparing your mod list...", null));
+                    ? pv.Say("bad", "bad", L10n.T("Couldn't prepare your mod list."), null)
+                    : pv.Say("now", "busy", L10n.T("Preparing your mod list..."), null));
                 return;
             }
             if (!string.IsNullOrEmpty(f.Error)) pv.Add(pv.Say("bad", "bad", f.Error, null));
 
             var left = new List<Json>
             {
-                pv.Field("Lobby name", pv.Input("lobby", f.Name, "lobby name", v => f.Name = Clip(v, 40))),
-                pv.Field("Players", pv.Stepper(f.Players, 2, f.Cap, v => f.Players = v), $"2 to {f.Cap}."),
-                pv.Field("Visibility", pv.Seg(new[] { "Public", "Private" }, f.Visibility, i => f.Visibility = i)),
+                pv.Field(L10n.T("Lobby name"), pv.Input("lobby", f.Name, L10n.T("lobby name"), v => f.Name = Clip(v, 40))),
+                pv.Field(L10n.T("Players"), pv.Stepper(f.Players, 2, f.Cap, v => f.Players = v), L10n.T("2 to {0}.", f.Cap)),
+                pv.Field(L10n.T("Visibility"), pv.Seg(new[] { L10n.T("Public"), L10n.T("Private") }, f.Visibility, i => f.Visibility = i)),
             };
             if (f.Visibility == 0)
-                left.Add(pv.Field("Password", pv.Input("password", f.Password, "no password", v => f.Password = Clip(v, 32)), "Empty = open lobby."));
-            left.Add(pv.Field("Discord invite", pv.Input("discord", f.Discord, "discord.gg/invite", v => f.Discord = Clip(v, 80)), "Optional."));
+                left.Add(pv.Field(L10n.T("Password"), pv.Input("password", f.Password, L10n.T("no password"), v => f.Password = Clip(v, 32)), L10n.T("Empty = open lobby.")));
+            left.Add(pv.Field(L10n.T("Discord invite"), pv.Input("discord", f.Discord, "discord.gg/invite", v => f.Discord = Clip(v, 80)), L10n.T("Optional.")));
 
             var right = new List<Json>
             {
-                pv.Heading("MOD SYNC"),
+                pv.Heading(L10n.T("MOD SYNC")),
                 pv.FNote(SyncSummary(f.Plan)),
-                pv.Set("Synced clients only", "Kick joiners whose mods don't match (friends included).", pv.Toggle(f.Enforce, v => f.Enforce = v)),
+                pv.Set(L10n.T("Synced clients only"), L10n.T("Kick joiners whose mods don't match (friends included)."), pv.Toggle(f.Enforce, v => f.Enforce = v)),
             };
             if (f.Cats.Count > 0)
             {
-                right.Add(pv.Heading("MOD SETTINGS TO SYNC"));
-                right.Add(pv.FNote("Applied to joiners for this lobby only."));
+                right.Add(pv.Heading(L10n.T("MOD SETTINGS TO SYNC")));
+                right.Add(pv.FNote(L10n.T("Applied to joiners for this lobby only.")));
                 foreach (var cat in f.Cats)
                 {
                     var c = cat;
@@ -155,8 +156,8 @@ namespace SideHustle.Menu
 
         private static string CategoryHint(PrefsCategory c) =>
             !string.IsNullOrEmpty(c.Description) ? c.Description
-            : c.SecretRisk ? "Off by default - may contain secrets (lobby data is public)."
-            : "Apply your values to joiners.";
+            : c.SecretRisk ? L10n.T("Off by default - may contain secrets (lobby data is public).")
+            : L10n.T("Apply your values to joiners.");
 
         internal static void Build(Transform formHost, PublishPlan plan, System.Collections.Generic.List<PrefsCategory> prefsCats,
             int maxClients, Action onBack, Action<HostOptions, bool, System.Collections.Generic.List<string>> onHost,
@@ -180,40 +181,40 @@ namespace SideHustle.Menu
             var page = Scaffold.Create(formHost);
             var content = page.Content;
 
-            Components.SectionHeader(content, "Lobby");
+            Components.SectionHeader(content, L10n.T("Lobby"));
 
-            Components.FormRow(content, "Lobby name", "Shown to players in the lobby browser.", out var lnSlot, stacked: true);
-            var lobbyName = Components.TextInput(lnSlot, form.Name, null, "lobby name", 40);
+            Components.FormRow(content, L10n.T("Lobby name"), L10n.T("Shown to players in the lobby browser."), out var lnSlot, stacked: true);
+            var lobbyName = Components.TextInput(lnSlot, form.Name, null, L10n.T("lobby name"), 40);
             Components.FillSlot(lobbyName.gameObject, 6f);
 
-            Components.FormRow(content, "Players", $"2 to {cap}.", out var pSlot);
+            Components.FormRow(content, L10n.T("Players"), L10n.T("2 to {0}.", cap), out var pSlot);
             BuildSlider(pSlot, 2, cap, players, v => players = Mathf.RoundToInt(v));
 
             InputField password = null;
             GameObject passwordRow = null;
-            Components.FormRow(content, "Visibility", "Private = friends only, not listed.", out var vSlot);
-            Components.FillSlot(Components.Segmented(vSlot, new[] { "Public", "Private" }, visibility,
+            Components.FormRow(content, L10n.T("Visibility"), L10n.T("Private = friends only, not listed."), out var vSlot);
+            Components.FillSlot(Components.Segmented(vSlot, new[] { L10n.T("Public"), L10n.T("Private") }, visibility,
                 i => { visibility = i; if (passwordRow != null) passwordRow.SetActive(i == 0); RefreshHostLabel(); }, out _));
 
-            passwordRow = Components.FormRow(content, "Password", "Empty = open lobby.", out var pwSlot);
-            password = Components.TextInput(pwSlot, "", null, "no password", 32);
+            passwordRow = Components.FormRow(content, L10n.T("Password"), L10n.T("Empty = open lobby."), out var pwSlot);
+            password = Components.TextInput(pwSlot, "", null, L10n.T("no password"), 32);
             Components.FillSlot(password.gameObject, 6f);
             if (visibility == 1) passwordRow.SetActive(false);
 
-            Components.FormRow(content, "Discord invite", "Optional. Shown with your lobby.", out var dcSlot, stacked: true);
+            Components.FormRow(content, L10n.T("Discord invite"), L10n.T("Optional. Shown with your lobby."), out var dcSlot, stacked: true);
             var discordField = Components.TextInput(dcSlot, form.Discord, null, "discord.gg/invite", 80);
             Components.FillSlot(discordField.gameObject, 6f);
 
-            Components.SectionHeader(content, "Mod sync");
+            Components.SectionHeader(content, L10n.T("Mod sync"));
             Scaffold.Note(content, SyncSummary(plan));
 
-            Components.FormRow(content, "Synced clients only", "Kick joiners whose mods don't match (friends included).", out var eSlot);
+            Components.FormRow(content, L10n.T("Synced clients only"), L10n.T("Kick joiners whose mods don't match (friends included)."), out var eSlot);
             Components.Toggle(eSlot, enforce, v => enforce = v);
 
             if (prefsCats != null && prefsCats.Count > 0)
             {
-                Components.SectionHeader(content, "Mod settings to sync");
-                Scaffold.Note(content, "Applied to joiners for this lobby only.");
+                Components.SectionHeader(content, L10n.T("Mod settings to sync"));
+                Scaffold.Note(content, L10n.T("Applied to joiners for this lobby only."));
                 foreach (var cat in prefsCats)
                 {
                     var c = cat;
@@ -222,7 +223,7 @@ namespace SideHustle.Menu
                 }
             }
 
-            Scaffold.FooterButton(page.Footer, "Back", Theme.Button, left: true, onClick: onBack);
+            Scaffold.FooterButton(page.Footer, L10n.T("Back"), Theme.Button, left: true, onClick: onBack);
 
             var (hostGO, hostBtn, hostLbl) = UIFactory.ButtonWithLabel("Host", HostLabel(visibility), page.Footer, Theme.Accent, Scaffold.PrimaryWidth, Scaffold.ButtonHeight);
             hostButton = hostBtn; hostLabel = hostLbl;

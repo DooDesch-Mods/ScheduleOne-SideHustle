@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -164,7 +165,7 @@ namespace SideHustle.Mods
             internal string ModName;
             internal string Loaded;
             internal string Wanted;
-            public override string ToString() => $"{ModName} {Loaded} is running, the session wants {Wanted}";
+            public override string ToString() => L10n.T("{0} {1} is running, the session wants {2}", ModName, Loaded, Wanted);
         }
 
         /// <summary>

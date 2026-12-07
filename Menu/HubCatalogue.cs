@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +36,7 @@ namespace SideHustle.Menu
                 {
                     Name = e.Name,
                     Subtitle = e.Subtitle,
-                    Corner = "Not installed",
+                    Corner = L10n.T("Not installed"),
                     OnClick = () => ShowUninstalledChoice(new Ghost { Name = e.Name, Url = e.Url, GamemodeId = e.Id })
                 });
             }
@@ -49,7 +50,7 @@ namespace SideHustle.Menu
             if (profiles.Count == 0)
             {
                 Core.Log?.Msg("[catalogue] install requested but there is no profile yet.");
-                Notify("No profile yet. Make one under Profiles.", Severity.Warning);
+                Notify(L10n.T("No profile yet. Make one under Profiles."), Severity.Warning);
                 return;
             }
             if (profiles.Count == 1)
@@ -66,25 +67,25 @@ namespace SideHustle.Menu
                 return new Row
                 {
                     Name = p.Name,
-                    Subtitle = p.Mods.Count == 1 ? "1 mod" : $"{p.Mods.Count} mods",
+                    Subtitle = p.Mods.Count == 1 ? L10n.T("1 mod") : L10n.T("{0} mods", p.Mods.Count),
                     OnClick = () => InstallCatalogueEntry(id, entry)
                 };
             }).ToList();
-            rows.Add(new Row { Name = "Back", Subtitle = "Back to " + entry.Name + ".", OnClick = back });
+            rows.Add(new Row { Name = "Back", Subtitle = L10n.T("Back to {0}.", entry.Name), OnClick = back });
             _back = back;
-            ShowRows("Install into a profile", rows);
+            ShowRows(L10n.T("Install into a profile"), rows);
         }
 
         private static void BuildCatalogueProfilePage(PageView pv, GamemodeCatalogue.Entry entry, Action back)
         {
             pv.Frame = "board";
-            pv.Add(pv.Head("Add " + entry.Name, "Installs into a profile, dependencies included.", "Play", back));
+            pv.Add(pv.Head(L10n.T("Add {0}", entry.Name), L10n.T("Installs into a profile, dependencies included."), L10n.T("Play"), back));
             var rows = new List<Json>();
             foreach (var p in ProfileEngine.LoadStore(out _).Profiles)
             {
                 string id = p.Id;
-                rows.Add(pv.Item(p.Name, p.Mods.Count == 1 ? "1 mod" : $"{p.Mods.Count} mods",
-                    acts: new[] { pv.Btn("Install", () => InstallCatalogueEntry(id, entry), "sm go", "download") }));
+                rows.Add(pv.Item(p.Name, p.Mods.Count == 1 ? L10n.T("1 mod") : L10n.T("{0} mods", p.Mods.Count),
+                    acts: new[] { pv.Btn(L10n.T("Install"), () => InstallCatalogueEntry(id, entry), "sm go", "download") }));
             }
             pv.Add(pv.Scroll(rows));
         }
@@ -92,7 +93,7 @@ namespace SideHustle.Menu
         private static void InstallCatalogueEntry(string profileId, GamemodeCatalogue.Entry entry)
         {
             Core.Log?.Msg($"[catalogue] looking up the latest {entry.Package}.");
-            Notify("Looking up " + entry.Name + "...", Severity.Info);
+            Notify(L10n.T("Looking up {0}...", entry.Name), Severity.Info);
             System.Threading.Tasks.Task.Run(async () =>
             {
                 string version = null;
@@ -110,7 +111,7 @@ namespace SideHustle.Menu
                     if (version == null)
                     {
                         Core.Log?.Warning($"[catalogue] no version found for {entry.Package}.");
-                        Notify("Couldn't reach Thunderstore.", Severity.Danger);
+                        Notify(L10n.T("Couldn't reach Thunderstore."), Severity.Danger);
                         return;
                     }
                     InstallIntoProfile(profileId, entry.Package, version);

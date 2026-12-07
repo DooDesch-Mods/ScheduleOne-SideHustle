@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,8 +74,8 @@ namespace SideHustle.Menu
                 a.Paint();
                 int ready = a._ready.Count;
                 a._ui.ShowSuccess(a._total > 0
-                    ? $"{ready} of {a._total} mods ready"
-                    : "Mods ready");
+                    ? L10n.T("{0} of {1} mods ready", ready, a._total)
+                    : L10n.T("Mods ready"));
             }
             catch (Exception e) { Fault("finishing the progress view", e); }
         }
@@ -111,8 +112,8 @@ namespace SideHustle.Menu
             if (_ui.Status != null)
             {
                 string cur = done >= _total || string.IsNullOrEmpty(_ui.ActiveKey) ? "" : "  -  " + _ui.ActiveKey;
-                string bad = _failed.Count > 0 ? $", {_failed.Count} failed" : "";
-                _ui.Status.text = $"{done} of {_total} mods ready{bad}{cur}";
+                string bad = _failed.Count > 0 ? L10n.T(", {0} failed", _failed.Count) : "";
+                _ui.Status.text = L10n.T("{0} of {1} mods ready{2}{3}", done, _total, bad, cur);
             }
         }
 

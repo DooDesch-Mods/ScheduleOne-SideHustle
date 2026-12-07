@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using Il2CppSteamworks;
 using SideHustle.Multiplayer;
@@ -90,13 +91,13 @@ namespace SideHustle.Sync
         {
             if (_state != State.Idle)
             {
-                _lastRefusal = "A session is already starting.";
+                _lastRefusal = L10n.T("A session is already starting.");
                 Core.Log?.Warning($"[sync] {what} refused: a vanilla co-op session is already {_state}.");
                 return false;
             }
             if (MultiplayerCoordinator.IsBusy)
             {
-                _lastRefusal = "A gamemode session is already starting.";
+                _lastRefusal = L10n.T("A gamemode session is already starting.");
                 Core.Log?.Warning($"[sync] {what} refused: a gamemode session is in progress.");
                 return false;
             }
@@ -132,7 +133,7 @@ namespace SideHustle.Sync
 
             Core.Log?.Msg($"[sync] hosting vanilla save '{_org}' publicly (max {_opts.MaxPlayers})...");
             _timer = 0f;
-            if (!LobbyCoordinator.CreateLobby(_opts.MaxPlayers, _opts.Visibility)) { Abort("could not create a lobby"); return false; }
+            if (!LobbyCoordinator.CreateLobby(_opts.MaxPlayers, _opts.Visibility)) { Abort(L10n.T("could not create a lobby")); return false; }
             return true;
         }
 
@@ -175,14 +176,14 @@ namespace SideHustle.Sync
                     _dataCallback = Callback<LobbyDataUpdate_t>.Create((Callback<LobbyDataUpdate_t>.DispatchDelegate)OnLobbyData);
                 if (!SteamMatchmaking.RequestLobbyData(new CSteamID(_joinLobbyId)))
                 {
-                    RejoinFailed("the lobby no longer exists");
+                    RejoinFailed(L10n.T("the lobby no longer exists"));
                     return false;
                 }
             }
-            catch (Exception e) { RejoinFailed("lobby lookup failed: " + e.Message); return false; }
+            catch (Exception e) { RejoinFailed(L10n.T("lobby lookup failed: {0}", e.Message)); return false; }
 
             Core.Log?.Msg($"[sync] rejoining lobby {_joinLobbyId} after the mod-sync restart...");
-            Menu.RejoinNotice.Show("Looking for the lobby and checking its mod list has not changed...");
+            Menu.RejoinNotice.Show(L10n.T("Looking for the lobby and checking its mod list has not changed..."));
             Menu.RejoinNotice.SetCancel(CancelRejoin);
             _timer = 0f;
             _lobbyRetry = 0f;
@@ -201,7 +202,7 @@ namespace SideHustle.Sync
         /// restart path would otherwise be kicked as "unsynced". Reuses the ClientJoining wait-for-world + sh_sync.</summary>
         internal static bool StartInPlaceJoin(ulong lobbyId, string mhash)
         {
-            if (!CanStart("in-place join")) return false;
+            if (!CanStart(L10n.T("in-place join"))) return false;
             if (lobbyId == 0) { Core.Log?.Warning("[sync] in-place join refused: no lobby id."); _lastRefusal = "No lobby selected."; return false; }
             _state = State.ClientJoining;   // claimed before anything else, so a second click is refused
             // The one path where the gate pays off immediately: our mods already match the host's, so loading them
@@ -219,7 +220,7 @@ namespace SideHustle.Sync
             _watchdog.Reset();
             Menu.RejoinNotice.SetCancel(CancelRejoin);   // no notice up on this path yet, but the step owns the way out
             Core.Log?.Msg($"[sync] in-place synced join to lobby {lobbyId}.");
-            if (!LobbyCoordinator.JoinLobby(lobbyId)) { RejoinFailed("Steam did not accept the join request"); return false; }
+            if (!LobbyCoordinator.JoinLobby(lobbyId)) { RejoinFailed(L10n.T("Steam did not accept the join request")); return false; }
             return true;   // the state machine waits for the world, sets sh_sync, then InSession
         }
 
@@ -237,10 +238,10 @@ namespace SideHustle.Sync
         {
             Core.Log?.Warning("[sync] rejoin failed: " + reason);
             Aborts++;
-            LastFailure = "Couldn't join: " + reason;
+            LastFailure = L10n.T("Couldn't join: {0}", reason);
             AbandonJoin();
             // Tell the player why, instead of a silent bounce back to the menu - their mods are already restored.
-            Toast("Couldn't join: " + reason + ". Your mods are restored - try again.", DooDesch.UI.Severity.Warning);
+            Toast(L10n.T("Couldn't join: {0}. Your mods are restored - try again.", reason), DooDesch.UI.Severity.Warning);
         }
 
         /// <summary>The player took the way out of the rejoin notice. Same teardown as a failure, different story:
@@ -249,7 +250,7 @@ namespace SideHustle.Sync
         {
             Core.Log?.Msg("[sync] rejoin cancelled; leaving the lobby.");
             AbandonJoin();
-            Toast("Stopped looking for that lobby. Your mods are still set up for it - use \"Restore my mods\" when you're done.",
+            Toast(L10n.T("Stopped looking for that lobby. Your mods are still set up for it - use \"Restore my mods\" when you're done."),
                   DooDesch.UI.Severity.Info);
         }
 
@@ -295,24 +296,24 @@ namespace SideHustle.Sync
                     if (_dataArrived)
                     {
                         var summary = VanillaLobby.ReadSummary(_joinLobbyId);
-                        if (string.IsNullOrEmpty(summary.MHash)) { RejoinFailed("the lobby is no longer published"); break; }
+                        if (string.IsNullOrEmpty(summary.MHash)) { RejoinFailed(L10n.T("the lobby is no longer published")); break; }
                         if (!string.IsNullOrEmpty(_joinMHash) && !string.Equals(summary.MHash, _joinMHash, StringComparison.Ordinal))
                         {
-                            RejoinFailed("the host changed their mods while you restarted - check the lobby again");
+                            RejoinFailed(L10n.T("the host changed their mods while you restarted - check the lobby again"));
                             break;
                         }
                         Core.Log?.Msg("[sync] lobby verified; joining...");
                         // The notice comes down on its own when the menu scene unloads for the world - from there the
                         // game's own loading screen is the better signal.
-                        Menu.RejoinNotice.Update("Lobby verified - loading the world...");
+                        Menu.RejoinNotice.Update(L10n.T("Lobby verified - loading the world..."));
                         _timer = 0f;
                         _loadStarted = false;
                         _handshakeWritten = false;
                         _watchdog.Reset();
                         _state = State.ClientJoining;
-                        if (!LobbyCoordinator.JoinLobby(_joinLobbyId)) RejoinFailed("Steam did not accept the join request");
+                        if (!LobbyCoordinator.JoinLobby(_joinLobbyId)) RejoinFailed(L10n.T("Steam did not accept the join request"));
                     }
-                    else if (_timer > 20f) RejoinFailed("the lobby could not be reached (host may have left, or a network issue)");
+                    else if (_timer > 20f) RejoinFailed(L10n.T("the lobby could not be reached (host may have left, or a network issue)"));
                     else
                     {
                         // Keep re-requesting the lobby data and re-running discovery while we wait: a restarted
@@ -321,7 +322,7 @@ namespace SideHustle.Sync
                         if (_lobbyRetry >= 2f)
                         {
                             _lobbyRetry = 0f;
-                            Menu.RejoinNotice.Update($"Looking for the lobby... {(int)_timer}s of 20");
+                            Menu.RejoinNotice.Update(L10n.T("Looking for the lobby... {0}s of 20", (int)_timer));
                             try { SteamMatchmaking.RequestLobbyData(new CSteamID(_joinLobbyId)); }
                             catch (Exception e) { Core.Log?.Warning("[sync] lobby data re-request failed: " + e.Message); }
                             try { Multiplayer.ServerBrowser.BeginQueryVanilla(_ => { }); }
@@ -338,13 +339,13 @@ namespace SideHustle.Sync
                         _handshakeRetry -= Time.unscaledDeltaTime;
                         if (_handshakeRetry <= 0f)
                         {
-                            _handshakeWritten = WriteSyncHandshake("lobby entered");
+                            _handshakeWritten = WriteSyncHandshake(L10n.T("lobby entered"));
                             _handshakeRetry = 2f;
                         }
                     }
                     if (WorldBoot.IsWorldReady())
                     {
-                        WriteSyncHandshake("world ready");   // re-asserted once the world is up; also logs if it did not stick
+                        WriteSyncHandshake(L10n.T("world ready"));   // re-asserted once the world is up; also logs if it did not stick
                         _state = State.InSession;
                         Core.Log?.Msg($"[sync] SYNCED JOIN complete: lobby {_joinLobbyId}, {LobbyCoordinator.MemberCount} player(s).");
                         break;
@@ -357,11 +358,10 @@ namespace SideHustle.Sync
                     if (!_loadStarted)
                     {
                         if (_timer > NeverStartedSeconds)
-                            RejoinFailed("the host let us in but their lobby never started the game - it is not marked "
-                                         + "ready for players. Ask them to unpublish and publish again");
+                            RejoinFailed(L10n.T("the host let us in but their lobby never started the game - it is not marked ready for players. Ask them to unpublish and publish again"));
                     }
                     else if (_watchdog.HasGivenUp(out string loadWhy))
-                        RejoinFailed("world never arrived - " + loadWhy);
+                        RejoinFailed(L10n.T("world never arrived - {0}", loadWhy));
                     break;
 
                 case State.HostCreatingLobby:
@@ -374,12 +374,12 @@ namespace SideHustle.Sync
                             Il2CppScheduleOne.DevUtilities.Singleton<Il2CppScheduleOne.Persistence.LoadManager>
                                 .Instance.StartGame(_save, false, true);
                         }
-                        catch (Exception e) { Abort("could not start the save: " + e.Message); break; }
+                        catch (Exception e) { Abort(L10n.T("could not start the save: {0}", e.Message)); break; }
                         _timer = 0f;
                         _watchdog.Reset();
                         _state = State.HostBootingWorld;
                     }
-                    else if (_timer > 10f) Abort("lobby did not open within 10s");
+                    else if (_timer > 10f) Abort(L10n.T("lobby did not open within 10s"));
                     break;
 
                 case State.HostBootingWorld:
@@ -398,15 +398,12 @@ namespace SideHustle.Sync
                             {
                                 _enforce = false;
                                 VanillaLobby.AdvertiseEnforce(false);
-                                Core.Log?.Warning("[sync] this lobby carries no mod-set hash, so the requirement is "
-                                                  + "off - nobody is removed for a list they cannot read. Publish "
-                                                  + "again from the Lobby app to turn it back on.");
+                                Core.Log?.Warning("[sync] this lobby carries no mod-set hash, so the requirement is off - nobody is removed for a list they cannot read. Publish again from the Lobby app to turn it back on.");
                             }
                         }
-                        Core.Log?.Msg($"[sync] vanilla session live: '{_org}' lobby {LobbyCoordinator.CurrentLobbyId}, " +
-                                      $"{LobbyCoordinator.MemberCount} player(s), enforce={_enforce}.");
+                        Core.Log?.Msg($"[sync] vanilla session live: '{_org}' lobby {LobbyCoordinator.CurrentLobbyId}, {LobbyCoordinator.MemberCount} player(s), enforce={_enforce}.");
                     }
-                    else if (_watchdog.HasGivenUp(out string hostWhy)) Abort("world not ready - " + hostWhy);
+                    else if (_watchdog.HasGivenUp(out string hostWhy)) Abort(L10n.T("world not ready - {0}", hostWhy));
                     break;
             }
         }

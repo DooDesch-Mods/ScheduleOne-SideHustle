@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -348,7 +349,7 @@ namespace SideHustle.Menu
             _gamemodeListShowing = false;
             _shownRows = null;
             _secondaryTargets.Clear();
-            SetTmp(_clone.transform, "Title", "Side Hustle");
+            SetTmp(_clone.transform, "Title", L10n.T("Side Hustle"));
 
             // A launch that had not started yet was left behind by this navigation. A running or failed one stays:
             // its status is what the player needs to see.
@@ -381,7 +382,7 @@ namespace SideHustle.Menu
         private static bool HubFlowRefused(string why)
         {
             if (_flow == null || !HubReady) return false;
-            HubFlowFail(string.IsNullOrEmpty(why) ? "The session could not start." : why);
+            HubFlowFail(string.IsNullOrEmpty(why) ? L10n.T("The session could not start.") : why);
             return true;
         }
 
@@ -392,7 +393,7 @@ namespace SideHustle.Menu
             if (f == null || f.Error != null || !_hubShown) return false;
             if (!f.Labels.Contains("Restart"))
             {
-                f.Labels.Insert(1, "Restart");
+                f.Labels.Insert(1, L10n.T("Restart"));
                 if (f.Step >= 1) f.Step++;
             }
             f.Step = f.Labels.IndexOf("Restart");
@@ -428,7 +429,7 @@ namespace SideHustle.Menu
 
         private static void FlowHost(GamemodeDescriptor desc, string modsNote)
         {
-            var f = NewFlow("HOSTING " + Upper(desc.DisplayName ?? desc.Id), "mp");
+            var f = NewFlow(L10n.T("HOSTING {0}", Upper(desc.TName)), "mp");
             f.Labels.Add("Mods checked");
             f.Notes[0] = modsNote;
             f.Labels.Add("Creating lobby");
@@ -438,7 +439,7 @@ namespace SideHustle.Menu
 
         private static void FlowVanillaHost(string org)
         {
-            var f = NewFlow("HOSTING " + Upper(org), "sync");
+            var f = NewFlow(L10n.T("HOSTING {0}", Upper(org)), "sync");
             f.Labels.Add("Mod list");
             f.Labels.Add("Creating lobby");
             f.Labels.Add("Loading save");
@@ -448,7 +449,7 @@ namespace SideHustle.Menu
 
         private static void FlowJoin(string what, string host, string coordinator, bool world)
         {
-            var f = NewFlow("JOINING " + Upper(what), coordinator);
+            var f = NewFlow(L10n.T("JOINING {0}", Upper(what)), coordinator);
             f.Labels.Add("Lobby found");
             f.Notes[0] = host ?? "";
             f.Labels.Add("Mods compared");
@@ -717,7 +718,7 @@ namespace SideHustle.Menu
                 if (aborts != f.AbortsAtStart)
                 {
                     string why = sync ? SyncCoordinator.LastFailure : MultiplayerCoordinator.LastFailure;
-                    HubFlowFail(string.IsNullOrEmpty(why) ? "The session stopped." : Sentence(why));
+                    HubFlowFail(string.IsNullOrEmpty(why) ? L10n.T("The session stopped.") : Sentence(why));
                 }
                 else
                 {
@@ -929,12 +930,12 @@ namespace SideHustle.Menu
                     catch (Exception e) { org = "Your save"; Core.Log?.Warning("[hub3] could not read the organisation name of the remembered save: " + e.Message); }
                     _vanillaDetail = $"{org} - {HostAgainSummary(again)}";
                 }
-                else _vanillaDetail = "Host one of your saves as an open lobby.";
+                else _vanillaDetail = L10n.T("Host one of your saves as an open lobby.");
             }
             return Json.Object()
                 .Add("icon", "")
                 .Add("detail", _vanillaDetail ?? "")
-                .Add("hostLabel", _vanillaCanHost ? "Host again" : "")
+                .Add("hostLabel", _vanillaCanHost ? L10n.T("Host again") : "")
                 .Add("canHost", _vanillaCanHost);
         }
 
@@ -950,10 +951,10 @@ namespace SideHustle.Menu
                 if (again == null && !lastSolo) continue;
                 return Json.Object()
                     .Add("id", desc.Id)
-                    .Add("name", desc.DisplayName ?? desc.Id)
+                    .Add("name", desc.TName)
                     .Add("icon", HubIcon(desc))
-                    .Add("summary", lastSolo ? "Solo" : HostAgainSummary(again))
-                    .Add("label", lastSolo ? "Play" : "Host again")
+                    .Add("summary", lastSolo ? L10n.T("Solo") : HostAgainSummary(again))
+                    .Add("label", lastSolo ? L10n.T("Play") : L10n.T("Host again"))
                     .Add("action", lastSolo ? "play" : "hostAgain")
                     .Add("settings", !lastSolo);
             }
@@ -969,18 +970,18 @@ namespace SideHustle.Menu
                 var acts = Json.Array();
                 if (desc.AllowsMultiplayer)
                 {
-                    acts.Item(Json.Object().Add("id", "host").Add("label", "Host").Add("go", true));
-                    acts.Item(Json.Object().Add("id", "join").Add("label", "Join").Add("go", false));
+                    acts.Item(Json.Object().Add("id", "host").Add("label", L10n.T("Host")).Add("go", true));
+                    acts.Item(Json.Object().Add("id", "join").Add("label", L10n.T("Join")).Add("go", false));
                 }
                 if (desc.AllowsSingleplayer)
-                    acts.Item(Json.Object().Add("id", "play").Add("label", desc.AllowsMultiplayer ? "Solo" : "Play").Add("go", !desc.AllowsMultiplayer));
+                    acts.Item(Json.Object().Add("id", "play").Add("label", desc.AllowsMultiplayer ? L10n.T("Solo") : L10n.T("Play")).Add("go", !desc.AllowsMultiplayer));
                 string author = string.IsNullOrWhiteSpace(desc.Author) ? "" : "by " + desc.Author.Trim();
                 arr.Item(Json.Object()
                     .Add("id", desc.Id)
-                    .Add("name", desc.DisplayName ?? desc.Id)
+                    .Add("name", desc.TName)
                     .Add("icon", HubIcon(desc))
                     .Add("sub", SupportBadge(desc.Support) + (author.Length > 0 ? "  " + author : ""))
-                    .Add("desc", desc.Description ?? "")
+                    .Add("desc", desc.TDesc ?? "")
                     .Add("discord", DiscordInvite.CodeOf(desc))
                     .Add("kind", "mode")
                     .Add("join", desc.AllowsMultiplayer)
@@ -995,11 +996,11 @@ namespace SideHustle.Menu
                     .Add("id", "waiting:" + c.File)
                     .Add("name", c.Name ?? c.File)
                     .Add("icon", HubIconFile(c.IconFile))
-                    .Add("sub", string.IsNullOrWhiteSpace(c.Version) ? "Ready" : c.Version)
-                    .Add("desc", "Click to start.")
+                    .Add("sub", string.IsNullOrWhiteSpace(c.Version) ? L10n.T("Ready") : c.Version)
+                    .Add("desc", L10n.T("Click to start."))
                     .Add("kind", "waiting")
                     .Add("live", 0)
-                    .Add("actions", Json.Array().Item(Json.Object().Add("id", "load").Add("label", "Start").Add("go", true))));
+                    .Add("actions", Json.Array().Item(Json.Object().Add("id", "load").Add("label", L10n.T("Start")).Add("go", true))));
             }
 
             if (!Preferences.ShowUninstalledGamemodes) return arr;
@@ -1043,14 +1044,14 @@ namespace SideHustle.Menu
                     .Add("kind", "ghost")
                     .Add("live", 0)
                     .Add("actions", Json.Array()
-                        .Item(Json.Object().Add("id", "info").Add("label", "Info").Add("go", false))
-                        .Item(Json.Object().Add("id", "add").Add("label", "Add to a profile").Add("go", true))));
+                        .Item(Json.Object().Add("id", "info").Add("label", L10n.T("Info")).Add("go", false))
+                        .Item(Json.Object().Add("id", "add").Add("label", L10n.T("Add to a profile")).Add("go", true))));
             }
             return arr;
         }
 
         private static string NotInstalledSub(int plays) =>
-            plays <= 0 ? "Not installed" : "Not installed  -  " + (plays == 1 ? "1 play this week" : plays + " plays this week");
+            plays <= 0 ? L10n.T("Not installed") : (plays == 1 ? L10n.T("Not installed  -  1 play this week") : L10n.T("Not installed  -  {0} plays this week", plays));
 
         /// <summary>The package icon from the cached Thunderstore index, or "" (the page draws initials then). No
         /// request of its own: the index is cached once the Profiles tab or an install has fetched it.</summary>
@@ -1097,16 +1098,16 @@ namespace SideHustle.Menu
             string localBuild = desc != null ? LobbyCoordinator.BuildIdOf(desc) : null;
             bool otherBuild = desc != null && !string.IsNullOrEmpty(r.BuildId) && !string.IsNullOrEmpty(localBuild)
                               && !string.Equals(r.BuildId, localBuild, StringComparison.Ordinal);
-            if (full) { state = "full"; text = "Full"; before = "Every seat is taken."; }
-            else if (desc == null) { state = "install"; text = "Not installed"; before = "Installs the gamemode in a separate profile, then restarts."; }
-            else if (otherBranch) { state = "version"; text = "Other game branch"; before = "The host plays on the " + r.Runtime + " branch. Joining may fail."; }
-            else if (otherBuild) { state = "version"; text = "Other version"; before = "The host runs another " + (desc.DisplayName ?? desc.Id) + " build. Joining may fail."; }
-            else { state = "ready"; text = "Ready"; before = "Checks your mods against the host's, then joins."; }
+            if (full) { state = "full"; text = "Full"; before = L10n.T("Every seat is taken."); }
+            else if (desc == null) { state = "install"; text = L10n.T("Not installed"); before = L10n.T("Installs the gamemode in a separate profile, then restarts."); }
+            else if (otherBranch) { state = "version"; text = L10n.T("Other game branch"); before = L10n.T("The host plays on the {0} branch. Joining may fail.", r.Runtime); }
+            else if (otherBuild) { state = "version"; text = L10n.T("Other version"); before = L10n.T("The host runs another {0} build. Joining may fail.", (desc.TName)); }
+            else { state = "ready"; text = L10n.T("Ready"); before = L10n.T("Checks your mods against the host's, then joins."); }
 
             return Json.Object()
                 .Add("id", r.LobbyId.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 .Add("mode", r.GamemodeId)
-                .Add("modeName", desc?.DisplayName ?? (string.IsNullOrEmpty(r.GamemodeName) ? r.GamemodeId : r.GamemodeName))
+                .Add("modeName", desc?.TName ?? (string.IsNullOrEmpty(r.GamemodeName) ? r.GamemodeId : r.GamemodeName))
                 .Add("icon", desc != null ? HubIcon(desc) : "")
                 .Add("host", r.HostName ?? "")
                 .Add("name", string.IsNullOrEmpty(r.LobbyName) ? (r.HostName ?? "") : r.LobbyName)
@@ -1129,21 +1130,21 @@ namespace SideHustle.Menu
             bool ready = VanillaLobby.AcceptsJoiners(r);
             bool otherBranch = !string.IsNullOrEmpty(r.Runtime) && !string.Equals(r.Runtime, LobbyCoordinator.ThisRuntime, StringComparison.OrdinalIgnoreCase);
             string state, text, before, warn = "";
-            if (full) { state = "full"; text = "Full"; before = "Every seat is taken."; }
+            if (full) { state = "full"; text = "Full"; before = L10n.T("Every seat is taken."); }
             else if (!ready)
             {
-                state = "notready"; text = "Not accepting joiners";
-                before = "The host's save never told the game it is ready for players.";
-                warn = $"{(string.IsNullOrEmpty(r.HostName) ? "This host" : r.HostName)}'s lobby never told the game it is ready for players. "
-                       + "Joining would install their mods, restart your game and leave you in the menu. Try anyway if they just finished loading.";
+                state = "notready"; text = L10n.T("Not accepting joiners");
+                before = L10n.T("The host's save never told the game it is ready for players.");
+                warn = L10n.T("{0}'s lobby never told the game it is ready for players. Joining would install their mods, restart your game and leave you in the menu. Try anyway if they just finished loading.",
+                    string.IsNullOrEmpty(r.HostName) ? L10n.T("This host") : r.HostName);
             }
-            else if (otherBranch) { state = "version"; text = "Other game branch"; before = "The host plays on the " + r.Runtime + " branch. Joining may fail."; }
-            else { state = "ready"; text = r.Enforced ? "Synced players only" : "Mods sync on join"; before = "Compares your mods with the host's before joining."; }
+            else if (otherBranch) { state = "version"; text = L10n.T("Other game branch"); before = L10n.T("The host plays on the {0} branch. Joining may fail.", r.Runtime); }
+            else { state = "ready"; text = r.Enforced ? L10n.T("Synced players only") : L10n.T("Mods sync on join"); before = L10n.T("Compares your mods with the host's before joining."); }
 
             return Json.Object()
                 .Add("id", r.LobbyId.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 .Add("mode", "vanilla")
-                .Add("modeName", "Vanilla co-op")
+                .Add("modeName", L10n.T("Vanilla co-op"))
                 .Add("icon", "")
                 .Add("host", r.HostName ?? "")
                 .Add("name", !string.IsNullOrEmpty(r.LobbyName) ? r.LobbyName : !string.IsNullOrEmpty(r.Org) ? r.Org : (r.HostName ?? ""))
@@ -1170,20 +1171,20 @@ namespace SideHustle.Menu
                 string state = i < f.Step ? "done" : i > f.Step ? "todo" : f.Error != null ? "fail" : "now";
                 string note = f.Notes.TryGetValue(i, out var n) ? n : "";
                 if (i == f.Step && f.Error == null && f.Labels[i] == "Restart" && RestartCountdownActive)
-                    note = _rcFire != null || _rcRemaining <= 0f ? "Restarting..." : $"in {Mathf.Max(0, Mathf.CeilToInt(_rcRemaining))}s";
+                    note = _rcFire != null || _rcRemaining <= 0f ? L10n.T("Restarting...") : L10n.T("in {0}s", Mathf.Max(0, Mathf.CeilToInt(_rcRemaining)));
                 stns.Item(Json.Object().Add("label", f.Labels[i]).Add("state", state).Add("note", note ?? ""));
             }
 
             var acts = Json.Array();
             if (f.Error != null)
-                acts.Item(Json.Object().Add("id", "close").Add("label", "Close").Add("go", false));
+                acts.Item(Json.Object().Add("id", "close").Add("label", L10n.T("Close")).Add("go", false));
             else if (RestartCountdownActive && _rcFire == null)
             {
-                acts.Item(Json.Object().Add("id", "restartNow").Add("label", "Restart now").Add("go", true));
-                acts.Item(Json.Object().Add("id", "cancel").Add("label", "Cancel").Add("go", false));
+                acts.Item(Json.Object().Add("id", "restartNow").Add("label", L10n.T("Restart now")).Add("go", true));
+                acts.Item(Json.Object().Add("id", "cancel").Add("label", L10n.T("Cancel")).Add("go", false));
             }
             else if (_rcFire == null)
-                acts.Item(Json.Object().Add("id", "cancel").Add("label", "Cancel").Add("go", false));
+                acts.Item(Json.Object().Add("id", "cancel").Add("label", L10n.T("Cancel")).Add("go", false));
 
             return Json.Object()
                 .Add("title", f.Title)
@@ -1391,7 +1392,7 @@ namespace SideHustle.Menu
                 return "";
             }
             FlowHost(desc, PolicyNote(desc, saved.PolicyMode));
-            HostWith(desc, saved, "Host again");
+            HostWith(desc, saved, L10n.T("Host again"));
             return "";
         }
 
@@ -1401,10 +1402,10 @@ namespace SideHustle.Menu
             try
             {
                 var plan = Mods.ModPolicyResolver.Resolve(desc);
-                if (plan == null || !plan.HasChanges) return "Ready";
+                if (plan == null || !plan.HasChanges) return L10n.T("Ready");
                 int mode = (!plan.Blocked && desc.DefaultRequiredModsOnly) ? 1 : 0;
                 if (!plan.Blocked && savedMode >= 0) mode = savedMode;
-                return mode == 1 ? "Required only" : "All installed";
+                return mode == 1 ? L10n.T("Required only") : L10n.T("All installed");
             }
             catch (Exception e) { Core.Log?.Warning($"[hub3] mod check of '{desc.Id}' failed for the status note: {e.Message}"); return ""; }
         }
@@ -1425,7 +1426,7 @@ namespace SideHustle.Menu
         {
             var desc = FindMode(id);
             if (desc == null) { Core.Log?.Warning($"[hub3] play: '{id}' is not registered."); return RefuseGone; }
-            if (!desc.AllowsSingleplayer) return "This gamemode has no solo mode.";
+            if (!desc.AllowsSingleplayer) return L10n.T("This gamemode has no solo mode.");
             if (HubBusy()) { Core.Log?.Msg("[hub3] play refused: busy."); return RefuseBusy; }
             Core.Log?.Msg($"[hub3] play '{desc.Id}'.");
             // A mod policy shows the classic mod check first; it needs the player's yes and a restart.
@@ -1475,7 +1476,7 @@ namespace SideHustle.Menu
         {
             var desc = FindMode(id);
             if (desc == null) return Json.Object().Add("error", RefuseGone).ToString();
-            if (!desc.AllowsMultiplayer) return Json.Object().Add("error", "This gamemode cannot be hosted.").ToString();
+            if (!desc.AllowsMultiplayer) return Json.Object().Add("error", L10n.T("This gamemode cannot be hosted.")).ToString();
             int cap = Mathf.Max(2, LobbyCaps.MaxClients());
             var saved = Preferences.GetHost(desc.Id);
             Mods.ModPlan plan = null;
@@ -1486,7 +1487,7 @@ namespace SideHustle.Menu
             if (hasPolicy && saved != null && saved.PolicyMode >= 0) policyMode = saved.PolicyMode;
             return Json.Object()
                 .Add("id", desc.Id)
-                .Add("name", desc.DisplayName ?? desc.Id)
+                .Add("name", desc.TName)
                 .Add("icon", HubIcon(desc))
                 .Add("author", desc.Author ?? "")
                 .Add("players", Mathf.Clamp(saved != null && saved.MaxPlayers >= 2 ? saved.MaxPlayers : Mathf.Min(4, cap), 2, cap))
@@ -1561,7 +1562,7 @@ namespace SideHustle.Menu
             });
             Core.Log?.Msg($"[hub3] host '{desc.Id}' from the page: {players} players, {(visibility == 1 ? "friends only" : "public")}, " +
                           $"password {(opts.Password != null ? "set" : "none")}, mod mode {mode}.");
-            FlowHost(desc, !hasPolicy ? (desc.Policy != null ? "Ready" : "") : mode == 1 ? "Required only" : "All installed");
+            FlowHost(desc, !hasPolicy ? (desc.Policy != null ? L10n.T("Ready") : "") : mode == 1 ? L10n.T("Required only") : L10n.T("All installed"));
             StartHostConfigured(desc, opts, mode, plan);
             return "";
         }
@@ -1587,8 +1588,8 @@ namespace SideHustle.Menu
 
             var row = _hubGameLobbies.FirstOrDefault(r => r.LobbyId == lobbyId);
             if (row == null) { Core.Log?.Warning($"[hub3] join: lobby {lobbyId} is not in the last result."); return "That lobby is gone. Refresh the list."; }
-            if (row.MaxPlayers > 0 && row.Members >= row.MaxPlayers) return "That lobby is full.";
-            if (!PasswordOk(row.HasPassword, row.PwHash, password)) return "Incorrect password.";
+            if (row.MaxPlayers > 0 && row.Members >= row.MaxPlayers) return L10n.T("That lobby is full.");
+            if (!PasswordOk(row.HasPassword, row.PwHash, password)) return L10n.T("Incorrect password.");
 
             var desc = FindMode(row.GamemodeId);
             if (desc == null)
@@ -1610,7 +1611,7 @@ namespace SideHustle.Menu
             }
 
             Core.Log?.Msg($"[hub3] join lobby {lobbyId} of '{desc.Id}' (host {row.HostName}).");
-            FlowJoin(desc.DisplayName ?? desc.Id, row.HostName, "mp", desc.Surface == GamemodeSurface.World);
+            FlowJoin(desc.TName, row.HostName, "mp", desc.Surface == GamemodeSurface.World);
             JoinNow(desc, row);
             return "";
         }
@@ -1640,7 +1641,7 @@ namespace SideHustle.Menu
             if (!ChatPanel.Possible(owner, accepts))
             {
                 Core.Log?.Warning($"[hub3] chat: refused for lobby {lobbyId} (owner {owner}, takes messages {accepts}, JoinChatPanel {Preferences.JoinChatPanel}).");
-                return "This host does not take messages.";
+                return L10n.T("This host does not take messages.");
             }
             ChatPanel.Toggle(owner, host);
             Core.Log?.Msg($"[hub3] chat: {(ChatPanel.OpenPeer == owner ? "opened" : "closed")} for {host} ({owner}), lobby {lobbyId}.");
@@ -1650,9 +1651,9 @@ namespace SideHustle.Menu
 
         private static string HubJoinVanilla(VanillaLobbyRow row, string password, bool anyway)
         {
-            if (row.MaxPlayers > 0 && row.Members >= row.MaxPlayers) return "That lobby is full.";
-            if (!anyway && !VanillaLobby.AcceptsJoiners(row)) return "That lobby is not accepting joiners.";
-            if (!PasswordOk(row.HasPassword, row.PwHash, password)) return "Incorrect password.";
+            if (row.MaxPlayers > 0 && row.Members >= row.MaxPlayers) return L10n.T("That lobby is full.");
+            if (!anyway && !VanillaLobby.AcceptsJoiners(row)) return L10n.T("That lobby is not accepting joiners.");
+            if (!PasswordOk(row.HasPassword, row.PwHash, password)) return L10n.T("Incorrect password.");
             Core.Log?.Msg($"[hub3] join vanilla lobby {row.LobbyId} (host {row.HostName}{(anyway ? ", not marked ready" : "")}).");
             InvalidateJoinChecks();
             _vanillaRetried = false;

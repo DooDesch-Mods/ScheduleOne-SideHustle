@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -57,8 +58,8 @@ namespace SideHustle.Sync
                     cats.Add(new PrefsCategory
                     {
                         Id = id,
-                        DisplayName = isFullHouse ? "Bigger lobbies" : (string.IsNullOrEmpty(c.DisplayName) ? id : c.DisplayName),
-                        Description = isFullHouse ? "Part of Side Hustle - keeps everyone's max lobby size in sync." : null,
+                        DisplayName = isFullHouse ? L10n.T("Bigger lobbies") : (string.IsNullOrEmpty(c.DisplayName) ? id : c.DisplayName),
+                        Description = isFullHouse ? L10n.T("Part of Side Hustle - keeps everyone's max lobby size in sync.") : null,
                         SyncByDefault = isFullHouse || !secret,
                         SecretRisk = secret,
                     });

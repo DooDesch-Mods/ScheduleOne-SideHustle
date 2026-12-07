@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using Il2CppScheduleOne.DevUtilities;   // PersistentSingleton<>
 using Il2CppScheduleOne.Networking;     // Lobby
@@ -274,8 +275,7 @@ namespace SideHustle.Multiplayer
                     Core.Log?.Warning($"[mp] the join mod set for '{desc.Id}' was not written to the lobby (see above); no directory listing either.");
                     return;
                 }
-                Core.Log?.Msg($"[mp] join mod set published: {plan.Manifest.Mods.Count} file(s) " +
-                              $"({plan.AutoCount} auto, {plan.GhCount} github, {plan.LinkCount} link, {plan.DroppedCount} unsourced).");
+                Core.Log?.Msg($"[mp] join mod set published: {plan.Manifest.Mods.Count} file(s) ({plan.AutoCount} auto, {plan.GhCount} github, {plan.LinkCount} link, {plan.DroppedCount} unsourced).");
 
                 // Also list this session in the public directory the website browses - PUBLIC lobbies only, a
                 // friends-only session is nobody else's business.
@@ -297,7 +297,7 @@ namespace SideHustle.Multiplayer
                 int members = 1;
                 try { var l = LobbyOrNull(); if (l != null) members = Math.Max(1, l.PlayerCount); }
                 catch (Exception e) { WarnOnce("directory member count", e); }
-                string summary = $"{plan.Manifest.Mods.Count} mod(s), {plan.AutoCount} auto-installable";
+                string summary = L10n.T("{0} mod(s), {1} auto-installable", plan.Manifest.Mods.Count, plan.AutoCount);
                 Sync.VanillaLobby.PublishDirectory(sid.m_SteamID, secret => new Sync.DirPublish
                 {
                     LobbyId = sid.m_SteamID.ToString(),

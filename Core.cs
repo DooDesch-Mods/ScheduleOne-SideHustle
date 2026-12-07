@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Linq;
 using MelonLoader;
@@ -207,7 +208,7 @@ namespace SideHustle
                     _reopenHubFrames = 90;
                     // Say so NOW, not in 90 frames. The game just closed and reopened itself; an idle main menu is
                     // exactly what a failed restart looks like, so the wait cannot be the first thing with no message.
-                    Menu.RejoinNotice.Show("Your mods are installed. Finding the session again - don't close the game.");
+                    Menu.RejoinNotice.Show(L10n.T("Your mods are installed. Finding the session again - don't close the game."));
                     // Nothing has been joined yet, so backing out here is just dropping the payload before it fires.
                     // The coordinator replaces this with its own way out the moment it takes the step over.
                     Menu.RejoinNotice.SetCancel(DropPendingJoin);
@@ -219,7 +220,7 @@ namespace SideHustle
                     Preferences.PendingGamemodeJoin = "";
                     _gamemodeJoinPayload = gmJoin;
                     _reopenHubFrames = 90;
-                    Menu.RejoinNotice.Show("Your mods are installed. Finding the session again - don't close the game.");
+                    Menu.RejoinNotice.Show(L10n.T("Your mods are installed. Finding the session again - don't close the game."));
                     Menu.RejoinNotice.SetCancel(DropPendingJoin);
                 }
                 // After relaunching into a gamemode profile, continue straight into the gamemode (mods are curated).
@@ -297,9 +298,7 @@ namespace SideHustle
                 { Preferences.ActiveAltBase = ab; restored++; }
 
                 if (restored > 0)
-                    Log.Warning($"[sync] MelonPreferences did not carry {restored} session token(s) - recovered them from " +
-                                "the profile. Something in MelonPreferences.cfg does not parse; the rest of your settings " +
-                                "are on their defaults this session.");
+                    Log.Warning($"[sync] MelonPreferences did not carry {restored} session token(s) - recovered them from the profile. Something in MelonPreferences.cfg does not parse; the rest of your settings are on their defaults this session.");
             }
             catch (Exception e) { Log.Warning("[sync] could not restore the pending tokens: " + e.Message); }
         }

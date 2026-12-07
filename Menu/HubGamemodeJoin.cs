@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,7 +39,7 @@ namespace SideHustle.Menu
             _back = ShowGamemodeList;
             if (RouteToHub("lobbies", g.GamemodeId, false)) return;
             ClearFormHost();
-            SetTmp(_clone.transform, "Title", "Join " + g.Name);
+            SetTmp(_clone.transform, "Title", L10n.T("Join {0}", g.Name));
             var host = CreateFormHost("SH_GhostBrowser");
             JoinBrowserView.Build(host, new JoinBrowserView.Options
             {
@@ -71,16 +72,16 @@ namespace SideHustle.Menu
         {
             var extras = new List<KeyValuePair<string, Action>>();
             if (DownloadLink.IsAllowed(g.Url))
-                extras.Add(new KeyValuePair<string, Action>("Download the mod", () => DownloadLink.Open(g.Url)));
+                extras.Add(new KeyValuePair<string, Action>(L10n.T("Download the mod"), () => DownloadLink.Open(g.Url)));
             else if (Sync.NexusLookup.CanLookUp(g.Name))
             {
                 Sync.NexusLookup.Prefetch(new[] { g.Name });
-                extras.Add(new KeyValuePair<string, Action>("Find it on Nexus", () => DownloadLink.Open(DownloadLink.NexusUrl(g.Name))));
+                extras.Add(new KeyValuePair<string, Action>(L10n.T("Find it on Nexus"), () => DownloadLink.Open(DownloadLink.NexusUrl(g.Name))));
             }
             else Core.Log?.Msg($"[browser] '{g.GamemodeId}' has no trusted download link and no Nexus lookup.");
             var catalogued = GamemodeCatalogue.Find(g.GamemodeId);
             if (catalogued != null)
-                extras.Add(new KeyValuePair<string, Action>("Add to a profile", () => StartCatalogueInstall(catalogued, () => ShowGhostBrowser(g))));
+                extras.Add(new KeyValuePair<string, Action>(L10n.T("Add to a profile"), () => StartCatalogueInstall(catalogued, () => ShowGhostBrowser(g))));
             return extras;
         }
 
@@ -97,9 +98,9 @@ namespace SideHustle.Menu
                 Transform root = canvas != null ? canvas.transform : (_clone != null ? _clone.transform : null);
                 if (root != null)
                 {
-                    DooDesch.UI.Components.PromptDialog(root, "Password required",
-                        $"Enter the password for {(string.IsNullOrEmpty(row.HostName) ? "this" : row.HostName + "'s")} lobby.",
-                        "password", "Continue",
+                    DooDesch.UI.Components.PromptDialog(root, L10n.T("Password required"),
+                        L10n.T("Enter the password for {0} lobby.", (string.IsNullOrEmpty(row.HostName) ? "this" : row.HostName + "'s")),
+                        "password", L10n.T("Continue"),
                         entered => string.Equals(LobbyCoordinator.HashPassword(entered ?? ""), row.PwHash, StringComparison.Ordinal)
                                    ? GhostPasswordAccepted(g, row)
                                    : "Incorrect password.");
@@ -115,7 +116,7 @@ namespace SideHustle.Menu
         {
             _back = () => ShowGhostBrowser(g);
             int gen = ++_joinGen;
-            ShowManifestWait(g.Name, "Reading the host's mod list...", 0, () => ShowGhostBrowser(g));
+            ShowManifestWait(g.Name, L10n.T("Reading the host's mod list..."), 0, () => ShowGhostBrowser(g));
             RequestLobbyData(row.LobbyId);
             WaitForGhostManifest(g, row, 0, gen);
         }
@@ -133,10 +134,10 @@ namespace SideHustle.Menu
         {
             ShowRows(title, new List<Row>
             {
-                new Row { Name = headline, Subtitle = $"Asking Steam - try {attempt + 1} of {JoinManifestAttempts}.", Disabled = true },
-                new Row { Name = "Cancel", Subtitle = "Back to the lobby list.", OnClick = () => { InvalidateJoinChecks(); cancel(); } }
+                new Row { Name = headline, Subtitle = L10n.T("Asking Steam - try {0} of {1}.", attempt + 1, JoinManifestAttempts), Disabled = true },
+                new Row { Name = "Cancel", Subtitle = L10n.T("Back to the lobby list."), OnClick = () => { InvalidateJoinChecks(); cancel(); } }
             });
-            HubFlowWait("Mods compared", attempt > 0 ? $"Try {attempt + 1} of {JoinManifestAttempts}" : "Reading the host's list");
+            HubFlowWait(L10n.T("Mods compared"), attempt > 0 ? L10n.T("Try {0} of {1}", attempt + 1, JoinManifestAttempts) : L10n.T("Reading the host's list"));
         }
 
         // Steam delivers the big chunked values late on a lobby-LIST snapshot, so re-request and retry before giving up.
@@ -154,7 +155,7 @@ namespace SideHustle.Menu
                 ShowGhostNoManifest(g, row);
                 return;
             }
-            if (attempt > 0) ShowManifestWait(g.Name, "Reading the host's mod list...", attempt, () => ShowGhostBrowser(g));
+            if (attempt > 0) ShowManifestWait(g.Name, L10n.T("Reading the host's mod list..."), attempt, () => ShowGhostBrowser(g));
             RequestLobbyData(row.LobbyId);
             System.Threading.Tasks.Task.Run(async () =>
             {
@@ -174,22 +175,22 @@ namespace SideHustle.Menu
                 new Row
                 {
                     Name = "This host can't install it for you",
-                    Subtitle = "The host's Side Hustle is too old to share its mod files.",
+                    Subtitle = L10n.T("The host's Side Hustle is too old to share its mod files."),
                     Disabled = true
                 },
                 new Row
                 {
-                    Name = DownloadLink.IsAllowed(g.Url) ? "Download the mod" : "Find it on Nexus",
-                    Subtitle = canLookUp ? "Install it yourself first." : "No trusted download link.",
+                    Name = DownloadLink.IsAllowed(g.Url) ? L10n.T("Download the mod") : L10n.T("Find it on Nexus"),
+                    Subtitle = canLookUp ? L10n.T("Install it yourself first.") : L10n.T("No trusted download link."),
                     OnClick = canLookUp
                         ? (Action)(() => DownloadLink.Open(DownloadLink.IsAllowed(g.Url) ? g.Url : DownloadLink.NexusUrl(g.Name)))
                         : null,
                     Disabled = !canLookUp
                 },
-                new Row { Name = "Back", Subtitle = "Back to the gamemode list.", OnClick = ShowGamemodeList }
+                new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             };
             if (row != null)
-                noManifest.Insert(noManifest.Count - 1, new Row { Name = "Try again", Subtitle = "Read the host's mod list again.", OnClick = () => ReadGhostManifest(g, row) });
+                noManifest.Insert(noManifest.Count - 1, new Row { Name = "Try again", Subtitle = L10n.T("Read the host's mod list again."), OnClick = () => ReadGhostManifest(g, row) });
             ShowRows(g.Name, noManifest);
         }
 
@@ -206,20 +207,20 @@ namespace SideHustle.Menu
             bool canLookUp = DownloadLink.IsAllowed(g.Url) || Sync.NexusLookup.CanLookUp(g.Name);
             var rows = new List<Row>
             {
-                new Row { Name = "The gamemode itself is still missing", Subtitle = "Nothing was installed.", Disabled = true },
+                new Row { Name = "The gamemode itself is still missing", Subtitle = L10n.T("Nothing was installed."), Disabled = true },
                 new Row
                 {
-                    Name = DownloadLink.IsAllowed(g.Url) ? "Download the mod" : "Find it on Nexus",
-                    Subtitle = canLookUp ? "Install it by hand first." : "No trusted download link.",
+                    Name = DownloadLink.IsAllowed(g.Url) ? L10n.T("Download the mod") : L10n.T("Find it on Nexus"),
+                    Subtitle = canLookUp ? L10n.T("Install it by hand first.") : L10n.T("No trusted download link."),
                     OnClick = canLookUp
                         ? (Action)(() => DownloadLink.Open(DownloadLink.IsAllowed(g.Url) ? g.Url : DownloadLink.NexusUrl(g.Name)))
                         : null,
                     Disabled = !canLookUp
                 },
-                new Row { Name = "Back", Subtitle = "Back to the gamemode list.", OnClick = ShowGamemodeList }
+                new Row { Name = "Back", Subtitle = L10n.T("Back to the gamemode list."), OnClick = ShowGamemodeList }
             };
             if (row != null)
-                rows.Insert(rows.Count - 1, new Row { Name = "Try again", Subtitle = "Fetch the mods again.", OnClick = () => StartGhostJoin(g, row) });
+                rows.Insert(rows.Count - 1, new Row { Name = "Try again", Subtitle = L10n.T("Fetch the mods again."), OnClick = () => StartGhostJoin(g, row) });
 
             // Insert the WHY between the headline and the manual link, so it is read before the button is pressed.
             if (reasons != null && reasons.Count > 0)
@@ -228,7 +229,7 @@ namespace SideHustle.Menu
                 foreach (var r in reasons)
                 {
                     if (string.IsNullOrWhiteSpace(r)) continue;
-                    rows.Insert(at++, new Row { Name = r, Subtitle = "Could not be downloaded.", Disabled = true });
+                    rows.Insert(at++, new Row { Name = r, Subtitle = L10n.T("Could not be downloaded."), Disabled = true });
                     if (at > 4) break;   // a wall of rows stops being read; the log carries the full list
                 }
             }
@@ -240,7 +241,7 @@ namespace SideHustle.Menu
         {
             ShowRows(g.Name, new List<Row>
             {
-                new Row { Name = "Checking what you need...", Subtitle = "Comparing the gamemode's mods with yours.", Disabled = true }
+                new Row { Name = "Checking what you need...", Subtitle = L10n.T("Comparing the gamemode's mods with yours."), Disabled = true }
             });
             System.Threading.Tasks.Task.Run(() =>
             {
@@ -265,11 +266,11 @@ namespace SideHustle.Menu
             SyncManualInstallView.PrefetchLinks(diff);
             Action onSyncJoin = () => GhostSyncAndJoin(g, row, manifest, diff, mhash, () => ShowGhostConsent(g, row, manifest, diff, mhash));
             Action onBack = () => ShowGhostBrowser(g);
-            string note = $"You don't have {g.Name} yet. Side Hustle installs it, restarts and joins the lobby - your own mods stay untouched.";
+            string note = L10n.T("You don't have {0} yet. Side Hustle installs it, restarts and joins the lobby - your own mods stay untouched.", g.Name);
             // enforced: a gamemode session always runs the host's set - joining "as you are" is not on offer here,
             // because without the gamemode's own mod there is nothing to join with.
             if (ShowConsentOnPage("play", g.Name, manifest, diff, enforced: true, hasPrefs: false,
-                    row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false, onSyncJoin, null, onBack, "Back", note)) return;
+                    row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false, onSyncJoin, null, onBack, L10n.T("Back"), note)) return;
             ClearFormHost();
             SetTmp(_clone.transform, "Title", g.Name);
             var host = CreateFormHost("SH_GhostConsent");
@@ -311,12 +312,12 @@ namespace SideHustle.Menu
             if (desc == null || row == null || row.LobbyId == 0 || joinAnyway == null) return false;
             if (_clone == null || _cloneScreen == null || !_cloneScreen.IsOpen) return false;
 
-            var g = new Ghost { Name = desc.DisplayName ?? desc.Id, GamemodeId = desc.Id };
+            var g = new Ghost { Name = desc.TName, GamemodeId = desc.Id };
             _ghostRetried = false;
             int gen = ++_joinGen;
 
             Action cancel = () => ShowBrowser(desc);
-            ShowManifestWait(g.Name, "Checking your mods...", 0, cancel);
+            ShowManifestWait(g.Name, L10n.T("Checking your mods..."), 0, cancel);
             RequestLobbyData(row.LobbyId);
             WaitForInstalledManifest(g, row, joinAnyway, gen, 0, cancel);
             return true;
@@ -347,11 +348,11 @@ namespace SideHustle.Menu
                 // own files. Joining beats refusing - the comparison is a safeguard, not something the session needs.
                 Core.Log?.Msg("[mp] join: no mod list on the lobby after " + JoinManifestAttempts +
                               " tries - joining without a comparison. " + VanillaLobby.DescribeReadFailure(row.LobbyId));
-                ShowToast("Mod check skipped: no mod list from the host.", DooDesch.UI.Severity.Warning);
+                ShowToast(L10n.T("Mod check skipped: no mod list from the host."), DooDesch.UI.Severity.Warning);
                 joinAnyway();
                 return;
             }
-            if (attempt > 0) ShowManifestWait(g.Name, "Checking your mods...", attempt, cancel);
+            if (attempt > 0) ShowManifestWait(g.Name, L10n.T("Checking your mods..."), attempt, cancel);
             RequestLobbyData(row.LobbyId);
             System.Threading.Tasks.Task.Run(async () =>
             {
@@ -365,9 +366,9 @@ namespace SideHustle.Menu
         {
             ShowRows(g.Name, new List<Row>
             {
-                new Row { Name = "Checking your mods...", Subtitle = "Comparing your set with the host's.", Disabled = true }
+                new Row { Name = "Checking your mods...", Subtitle = L10n.T("Comparing your set with the host's."), Disabled = true }
             });
-            HubFlowWait("Mods compared", "Comparing");
+            HubFlowWait(L10n.T("Mods compared"), "Comparing");
             System.Threading.Tasks.Task.Run(() =>
             {
                 SyncDiff diff = null;
@@ -380,9 +381,7 @@ namespace SideHustle.Menu
                     // Could not compare, or nothing to reconcile - join exactly as before.
                     if (diff == null || (!diff.NeedsRestart && !diff.AnyVersionWarn)) { joinAnyway(); return; }
 
-                    Core.Log?.Msg($"[mp] join: mod set differs from the host " +
-                                  $"(link/download {diff.Count(DiffStatus.Cached) + diff.Count(DiffStatus.Download)}, " +
-                                  $"ours-only {diff.LocalOnly.Count}) - asking the player.");
+                    Core.Log?.Msg($"[mp] join: mod set differs from the host (link/download {diff.Count(DiffStatus.Cached) + diff.Count(DiffStatus.Download)}, ours-only {diff.LocalOnly.Count}) - asking the player.");
                     ShowInstalledConsent(g, row, manifest, diff, mhash, joinAnyway);
                 });
             });
@@ -396,7 +395,7 @@ namespace SideHustle.Menu
             SyncManualInstallView.PrefetchLinks(diff);
             Action onSyncJoin = () => GhostSyncAndJoin(g, row, manifest, diff, mhash, () => ShowInstalledConsent(g, row, manifest, diff, mhash, joinAnyway));
             if (ShowConsentOnPage("play", g.Name, manifest, diff, enforced: false, hasPrefs: false,
-                    row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false, onSyncJoin, joinAnyway, ShowGamemodeList, "Play")) return;
+                    row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false, onSyncJoin, joinAnyway, ShowGamemodeList, L10n.T("Play"))) return;
             ClearFormHost();
             SetTmp(_clone.transform, "Title", g.Name);
             var host = CreateFormHost("SH_JoinModCheck");
@@ -420,10 +419,10 @@ namespace SideHustle.Menu
                 _back = () => ShowGhostConsent(g, row, manifest, diff, mhash);
                 Action onContinue = () => GhostBuildAndRestart(g, row, diff, mhash, consentBack);
                 Action onBack = () => ShowGhostConsent(g, row, manifest, diff, mhash);
-                if (ShowManualOnPage("play", "Manual installs", diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
-                        row?.AcceptsMessages ?? false, "Sync check", onContinue, onBack)) return;
+                if (ShowManualOnPage("play", L10n.T("Manual installs"), diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
+                        row?.AcceptsMessages ?? false, L10n.T("Sync check"), onContinue, onBack)) return;
                 ClearFormHost();
-                SetTmp(_clone.transform, "Title", "Manual installs");
+                SetTmp(_clone.transform, "Title", L10n.T("Manual installs"));
                 var mh = CreateFormHost("SH_GhostManual");
                 SyncManualInstallView.Build(mh, diff,
                     row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false, onContinue, onBack);
@@ -442,14 +441,14 @@ namespace SideHustle.Menu
                 _back = null;
                 // The real progress view, not a static card: this is the part of the flow that takes time, so it is the
                 // part that has to show what is happening. The card said nothing while several megabytes came down.
-                _installUi = ShowDownloadOnPage("play", "Installing " + g.Name, row?.HostName, "Installing " + g.Name,
+                _installUi = ShowDownloadOnPage("play", L10n.T("Installing {0}", g.Name), row?.HostName, L10n.T("Installing {0}", g.Name),
                     SyncDownloadProgress.PlanFrom(diff), diff.Unresolved, () => StopSyncDownload("cancel button"));
                 if (_installUi == null)
                 {
                     ClearFormHost();
-                    SetTmp(_clone.transform, "Title", "Installing " + g.Name);
+                    SetTmp(_clone.transform, "Title", L10n.T("Installing {0}", g.Name));
                     var host = CreateFormHost("SH_GhostInstalling");
-                    _installUi = InstallProgressView.Build(host, "Installing " + g.Name,
+                    _installUi = InstallProgressView.Build(host, L10n.T("Installing {0}", g.Name),
                         SyncDownloadProgress.PlanFrom(diff), diff.Unresolved, onCancel: () => StopSyncDownload("cancel button"));
                 }
             }
@@ -503,10 +502,10 @@ namespace SideHustle.Menu
                         _back = null;
                         Action retry = () => GhostBuildAndRestart(g, row, diff, mhash, cancelBack);
                         Action leave = () => ShowGhostBrowser(g);
-                        if (ShowManualOnPage("play", "Still missing", diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
-                                row?.AcceptsMessages ?? false, "Back", retry, leave)) return;
+                        if (ShowManualOnPage("play", L10n.T("Still missing"), diff, row?.OwnerSteamId ?? 0UL, row?.HostName,
+                                row?.AcceptsMessages ?? false, L10n.T("Back"), retry, leave)) return;
                         ClearFormHost();
-                        SetTmp(_clone.transform, "Title", "Still missing");
+                        SetTmp(_clone.transform, "Title", L10n.T("Still missing"));
                         var mh2 = CreateFormHost("SH_GhostManualRetry");
                         SyncManualInstallView.Build(mh2, diff,
                             row?.OwnerSteamId ?? 0UL, row?.HostName, row?.AcceptsMessages ?? false,
@@ -536,7 +535,7 @@ namespace SideHustle.Menu
                     // One shared commit point for both sync paths - see CommittedRestart.
                     CommittedRestart.Then(g.Name, () =>
                         Mods.ModSwitcher.RelaunchIntoSyncProfile("gmjoin-" + g.GamemodeId, inputs, tokens, prefsOverlay: null,
-                            logLabel: $"installing {inputs.Count} mod(s) to join '{g.Name}'", pluginInputs, userLibInputs),
+                            logLabel: string.Format("installing {0} mod(s) to join '{1}'", inputs.Count, g.Name), pluginInputs, userLibInputs),
                         onCancel: cancelBack ?? (() => ShowGhostBrowser(g)));
                 });
             });
@@ -597,7 +596,7 @@ namespace SideHustle.Menu
             {
                 if (attempt < RejoinDataAttempts)
                 {
-                    RejoinNotice.Update($"Looking for the lobby... attempt {attempt + 1} of {RejoinDataAttempts}");
+                    RejoinNotice.Update(L10n.T("Looking for the lobby... attempt {0} of {1}", attempt + 1, RejoinDataAttempts));
                     try { Il2CppSteamworks.SteamMatchmaking.RequestLobbyData(new Il2CppSteamworks.CSteamID(lobbyId)); }
                     catch (Exception e) { Core.Log?.Warning("[mp] lobby data re-request failed: " + e.Message); }
                     System.Threading.Tasks.Task.Run(async () =>
@@ -609,8 +608,7 @@ namespace SideHustle.Menu
                 }
                 // The lobby never answered - it is most likely gone. Joining would strand the player on a loading
                 // screen until the coordinator's timeout, so stay in the hub where the gamemode is now installed.
-                Core.Log?.Warning($"[mp] lobby {lobbyId} did not answer after the install - it is probably closed. " +
-                                  $"'{desc.DisplayName}' is installed; pick a session from the browser.");
+                Core.Log?.Warning($"[mp] lobby {lobbyId} did not answer after the install - it is probably closed. '{desc.TName}' is installed; pick a session from the browser.");
                 ShowInstalledButLobbyGone(desc);
                 return;
             }
@@ -628,14 +626,14 @@ namespace SideHustle.Menu
             if (!string.IsNullOrEmpty(wantHash) && liveHash != wantHash)
             {
                 Core.Log?.Warning($"[mp] lobby {lobbyId} now advertises a different mod set - not joining with the old one.");
-                ShowInstalledButLobbyGone(desc, $"{desc.DisplayName} is installed, but the host changed their mods.");
+                ShowInstalledButLobbyGone(desc, L10n.T("{0} is installed, but the host changed their mods.", desc.TName));
                 return;
             }
 
-            Core.Log?.Msg($"[mp] installed '{desc.DisplayName}'; joining lobby {lobbyId} now.");
+            Core.Log?.Msg($"[mp] installed '{desc.TName}'; joining lobby {lobbyId} now.");
             // Left up on purpose: it comes down when the menu scene unloads for the world, so the gap between the last
             // check and the game's loading screen is covered too.
-            RejoinNotice.Update($"Joining {desc.DisplayName} - loading the world...");
+            RejoinNotice.Update(L10n.T("Joining {0} - loading the world...", desc.TName));
             CloseHubScreen();
             bool started = MultiplayerCoordinator.StartJoin(desc, new LobbyRow
             {
@@ -661,7 +659,7 @@ namespace SideHustle.Menu
                 if (_cloneScreen == null) return;
                 if (!_cloneScreen.IsOpen) { ShowGamemodeList(); _cloneScreen.Open(); }
                 OpenGamemode(desc);
-                ShowToastSafe(message ?? $"{desc.DisplayName} is installed, but that lobby has closed.");
+                ShowToastSafe(message ?? L10n.T("{0} is installed, but that lobby has closed.", desc.TName));
             }
             catch (Exception e) { Core.Log?.Warning("[mp] could not show the post-install screen: " + e.Message); }
         }

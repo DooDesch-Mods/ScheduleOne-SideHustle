@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,20 +33,20 @@ namespace SideHustle.Menu
             string active = ProfileEngine.ActiveProfileId;
 
             if (!writable)
-                Scaffold.Note(content, "Profiles are read-only: the profile file is unreadable or newer than this Side Hustle.");
+                Scaffold.Note(content, L10n.T("Profiles are read-only: the profile file is unreadable or newer than this Side Hustle."));
 
             // Quick-create from the last lobby you synced into (its mods are still cached), pinned at the very top.
             if (writable && lastSync.HasValue && onCreateFromLastSync != null)
-                Row(content, "From last lobby: " + lastSync.Value.Host,
-                    $"Save the {Words.Plural(lastSync.Value.ModCount, "mod", "mods")} you synced there as a profile.",
-                    "Create", Theme.Accent, onCreateFromLastSync);
+                Row(content, L10n.T("From last lobby: {0}", lastSync.Value.Host),
+                    L10n.T("Save the {0} you synced there as a profile.", Words.Plural(lastSync.Value.ModCount, "mod", "mods")),
+                    L10n.T("Create"), Theme.Accent, onCreateFromLastSync);
 
             if (!string.IsNullOrEmpty(active))
-                Row(content, "Full mod set", "Switch back to everything in your Mods folder (restarts the game).",
+                Row(content, L10n.T("Full mod set"), L10n.T("Switch back to everything in your Mods folder (restarts the game)."),
                     "Switch", Theme.Button, onSwitchFullSet);
 
             if (doc.Profiles.Count == 0)
-                Scaffold.Note(content, "No profiles yet.");
+                Scaffold.Note(content, L10n.T("No profiles yet."));
 
             foreach (var p in doc.Profiles)
             {
@@ -56,17 +57,17 @@ namespace SideHustle.Menu
                 // are seeded into every profile and would otherwise make a brand-new, empty profile read "2 mods".
                 int modCount = (def.Mods ?? new List<ProfileModRef>())
                     .Count(m => !(m.Source == "base" && Essentials.IsEssentialFile(m.File)));
-                string sub = Words.Plural(modCount, "mod", "mods")
-                             + (isActive ? " - active" : isDefault ? " - default" : "")
+                string sub = Words.Plural(modCount, L10n.T("mod"), L10n.T("mods"))
+                             + (isActive ? L10n.T(" - active") : isDefault ? L10n.T(" - default") : "")
                              + (string.IsNullOrEmpty(def.Notes) ? "" : " - " + def.Notes);
                 // The active profile is already running, so only the others get a direct Switch.
-                Row(content, def.Name, sub, "Open", isActive ? Theme.Accent : Theme.Button, () => onOpen(def.Id),
+                Row(content, def.Name, sub, L10n.T("Open"), isActive ? Theme.Accent : Theme.Button, () => onOpen(def.Id),
                     extraLabel: !isActive && onSwitch != null ? "Switch" : null,
                     onExtra: !isActive && onSwitch != null ? () => onSwitch(def.Id, def.Name) : (Action)null);
             }
 
-            Scaffold.FooterButton(footer, "Back", Theme.Button, left: true, onBack);
-            if (writable) Scaffold.FooterButton(footer, "New profile", Theme.Accent, left: false, onNew);
+            Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
+            if (writable) Scaffold.FooterButton(footer, L10n.T("New profile"), Theme.Accent, left: false, onNew);
             Interactions.PolishButtons(formHost);
         }
 
@@ -86,26 +87,26 @@ namespace SideHustle.Menu
 
             if (writable)
             {
-                Components.SectionHeader(content, "Add mods to this profile");
+                Components.SectionHeader(content, L10n.T("Add mods to this profile"));
 #if NO_EXTERNAL_FETCH
                 // No downloads in this build, so there is no install to offer. Saying why beats a Browse button
                 // that lists the whole community index and then fails on the one thing it exists for.
-                Scaffold.Note(content, "Thunderstore installs are not part of this build.");
+                Scaffold.Note(content, L10n.T("Thunderstore installs are not part of this build."));
 #else
-                Row(content, "Thunderstore", "Browse Thunderstore and install, dependencies included.",
+                Row(content, "Thunderstore", L10n.T("Browse Thunderstore and install, dependencies included."),
                     "Browse", Theme.Button, onAddThunderstore);
 #endif
-                Row(content, "Pick from installed mods", "Add a mod from your Mods folder.",
+                Row(content, L10n.T("Pick from installed mods"), L10n.T("Add a mod from your Mods folder."),
                     "Pick", Theme.Button, onAddInstalled);
             }
 
-            Components.SectionHeader(content, "Mods in this profile");
+            Components.SectionHeader(content, L10n.T("Mods in this profile"));
             var essentials = (p.Mods ?? new List<ProfileModRef>())
                 .Where(m => m.Source == "base" && isEssential(m.File))
                 .Select(m => StripDllName(m.File))
                 .ToList();
             if (essentials.Count > 0)
-                Scaffold.Note(content, "Always included: " + string.Join(", ", essentials) + ".");
+                Scaffold.Note(content, L10n.T("Always included: {0}.", string.Join(", ", essentials)));
 
             // Split the removable mods into what the player chose ("manual" - base/local links and directly
             // installed Thunderstore packages) and what only came along as a dependency. The chosen mods sit on top
@@ -128,21 +129,21 @@ namespace SideHustle.Menu
                         // Lead with the dependency hint (the useful part) and fall back to the DLL list only when
                         // there is no hint, so "required by ..." is never pushed past the row's truncation.
                         sub = !string.IsNullOrEmpty(extra)
-                            ? $"Thunderstore {mref.Version}  -  {extra}"
-                            : $"Thunderstore {mref.Version} - {(mref.Files == null || mref.Files.Count == 0 ? "?" : string.Join(", ", mref.Files))}";
+                            ? L10n.T("Thunderstore {0}  -  {1}", mref.Version, extra)
+                            : L10n.T("Thunderstore {0} - {1}", mref.Version, (mref.Files == null || mref.Files.Count == 0 ? "?" : string.Join(", ", mref.Files)));
                         break;
                     case "local":
                         title = StripDllName(mref.File);
-                        sub = "Local file in this profile.";
+                        sub = L10n.T("Local file in this profile.");
                         if (!string.IsNullOrEmpty(extra)) sub += "  -  " + extra;
                         break;
                     default:
                         title = StripDllName(mref.File);
-                        sub = "Linked from your Mods folder.";
+                        sub = L10n.T("Linked from your Mods folder.");
                         if (!string.IsNullOrEmpty(extra)) sub += "  -  " + extra;
                         break;
                 }
-                if (writable) Row(content, title, sub, "Remove", Theme.Button, () => onRemoveMod(mref), dependency);
+                if (writable) Row(content, title, sub, L10n.T("Remove"), Theme.Button, () => onRemoveMod(mref), dependency);
                 else Scaffold.Note(content, title + " - " + sub);
             }
 
@@ -150,35 +151,35 @@ namespace SideHustle.Menu
 
             if (deps.Count > 0)
             {
-                Components.SectionHeader(content, "Dependencies (installed automatically)");
+                Components.SectionHeader(content, L10n.T("Dependencies (installed automatically)"));
                 foreach (var m in deps) EmitRow(m, dependency: true);
             }
 
             if (removable.Count == 0)
-                Scaffold.Note(content, "No extra mods yet.");
+                Scaffold.Note(content, L10n.T("No extra mods yet."));
 
             if (writable)
             {
                 Components.SectionHeader(content, "Maintain");
                 if (onRename != null)
-                    Row(content, "Rename profile", "Change the profile's name.",
-                        "Rename", Theme.Button, onRename);
+                    Row(content, L10n.T("Rename profile"), L10n.T("Change the profile's name."),
+                        L10n.T("Rename"), Theme.Button, onRename);
                 if (onEditDescription != null)
-                    Row(content, "Edit description", "Change the note under the profile's name.",
-                        "Edit", Theme.Button, onEditDescription);
+                    Row(content, L10n.T("Edit description"), L10n.T("Change the note under the profile's name."),
+                        L10n.T("Edit"), Theme.Button, onEditDescription);
                 if (onOpenFolder != null)
-                    Row(content, "Open folder", "Show the profile's folder in your file browser.",
-                        "Open", Theme.Button, onOpenFolder);
-                Row(content, "Check for updates", "Look for newer Thunderstore versions.",
+                    Row(content, L10n.T("Open folder"), L10n.T("Show the profile's folder in your file browser."),
+                        L10n.T("Open"), Theme.Button, onOpenFolder);
+                Row(content, L10n.T("Check for updates"), L10n.T("Look for newer Thunderstore versions."),
                     "Check", Theme.Button, onCheckUpdates);
-                Row(content, "Delete profile", "Cached downloads and your Mods folder stay as they are.",
-                    "Delete", Theme.Danger, onDelete);
+                Row(content, L10n.T("Delete profile"), L10n.T("Cached downloads and your Mods folder stay as they are."),
+                    L10n.T("Delete"), Theme.Danger, onDelete);
             }
 
-            Scaffold.FooterButton(footer, "Back", Theme.Button, left: true, onBack);
+            Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
             // When this profile is already active, Activate becomes "Restart" so an edit (a removed mod) can actually
             // be applied - SwitchTo rebuilds the profile and relaunches into it. Never a dead disabled button.
-            Scaffold.FooterButton(footer, isActive ? "Restart" : "Activate", Theme.Accent, left: false, onActivate);
+            Scaffold.FooterButton(footer, isActive ? L10n.T("Restart") : "Activate", Theme.Accent, left: false, onActivate);
             Interactions.PolishButtons(formHost);
         }
 
@@ -189,13 +190,13 @@ namespace SideHustle.Menu
             var content = page.Content;
             var footer = page.Footer;
             if (candidates.Count == 0)
-                Scaffold.Note(content, "Every installed mod is already in this profile.");
+                Scaffold.Note(content, L10n.T("Every installed mod is already in this profile."));
             foreach (var file in candidates)
             {
                 string f = file;
-                Row(content, StripDllName(f), f, "Add", Theme.Accent, () => onAdd(f));
+                Row(content, StripDllName(f), f, L10n.T("Add"), Theme.Accent, () => onAdd(f));
             }
-            Scaffold.FooterButton(footer, "Back", Theme.Button, left: true, onBack);
+            Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
             Interactions.PolishButtons(formHost);
         }
 
@@ -204,8 +205,8 @@ namespace SideHustle.Menu
             var page = Scaffold.Create(formHost);
             var content = page.Content;
             var footer = page.Footer;
-            Scaffold.Note(content, "Refreshing the Thunderstore index...");
-            Scaffold.FooterButton(footer, "Back", Theme.Button, left: true, onBack);
+            Scaffold.Note(content, L10n.T("Refreshing the Thunderstore index..."));
+            Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
             Interactions.PolishButtons(formHost);
         }
 
@@ -219,21 +220,21 @@ namespace SideHustle.Menu
             foreach (var e in essentials ?? new List<EssentialUpdate>())
             {
                 var ess = e;
-                Row(content, ess.Name, $"{ess.Installed} -> {ess.Latest} - update it in your mod manager", "Open page", Theme.Button,
+                Row(content, ess.Name, L10n.T("{0} -> {1} - update it in your mod manager", ess.Installed, ess.Latest), L10n.T("Open page"), Theme.Button,
                     () => DownloadLink.Open(ess.Url));
             }
             bool anyEssential = essentials != null && essentials.Count > 0;
             if (error != null)
-                Scaffold.Note(content, "Update check failed: " + error);
+                Scaffold.Note(content, L10n.T("Update check failed: {0}", error));
             else if (updates == null || updates.Count == 0)
-                Scaffold.Note(content, anyEssential ? "The mods in this profile are up to date." : "Everything is up to date.");
+                Scaffold.Note(content, anyEssential ? L10n.T("The mods in this profile are up to date.") : L10n.T("Everything is up to date."));
             else
                 foreach (var u in updates)
                 {
                     var upd = u;
                     Row(content, upd.FullName, $"{upd.Pinned} -> {upd.Latest}", "Update", Theme.Accent, () => onUpdate(upd));
                 }
-            Scaffold.FooterButton(footer, "Back", Theme.Button, left: true, onBack);
+            Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
             Interactions.PolishButtons(formHost);
         }
 
@@ -243,7 +244,7 @@ namespace SideHustle.Menu
             var content = page.Content;
             var footer = page.Footer;
             Scaffold.Note(content, label);
-            if (onBack != null) Scaffold.FooterButton(footer, "Back", Theme.Button, left: true, onBack);
+            if (onBack != null) Scaffold.FooterButton(footer, L10n.T("Back"), Theme.Button, left: true, onBack);
         }
 
         /// <summary>A prominent, centred "please wait" status - a large headline over a smaller subtitle - so the

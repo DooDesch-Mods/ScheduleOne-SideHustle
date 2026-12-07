@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -257,7 +258,7 @@ namespace SideHustle.Sync
                 Core.Log?.Warning($"[sync] '{e.Mod.File}': {reason}; falling back to the manual link.");
                 diff.Unresolved.Add($"{unresolvedLabel} - {reason}");
                 progress?.Report(SyncProgressEvent.Failed(e.Key, reason));
-                Downgrade(e, string.IsNullOrEmpty(reason) ? "Download failed" : char.ToUpperInvariant(reason[0]) + reason.Substring(1));
+                Downgrade(e, string.IsNullOrEmpty(reason) ? L10n.T("Download failed") : char.ToUpperInvariant(reason[0]) + reason.Substring(1));
                 allOk = false;
             }
 
@@ -275,7 +276,7 @@ namespace SideHustle.Sync
                     // Without the host's hash a GitHub download cannot be checked, and an unchecked DLL never enters
                     // a session.
                     if (string.IsNullOrEmpty(e.Mod.Sha256))
-                        ghWhy = "the host listed it without a hash, so a GitHub download cannot be checked";
+                        ghWhy = L10n.T("the host listed it without a hash, so a GitHub download cannot be checked");
                     else try
                     {
                         bytes = await GhReleases.TryFetchAsync(source.Substring(3), e.Mod.Version, e.Mod.Sha256, ct,
@@ -298,8 +299,8 @@ namespace SideHustle.Sync
                     {
                         // The one case where the checklist genuinely cannot be worked through is a host running a
                         // build they made themselves, which exists nowhere to download - say that, not "failed".
-                        string reason = bytes != null ? "the file could not be saved to the cache"
-                            : ghWhy ?? "no published file matches the host's build";
+                        string reason = bytes != null ? L10n.T("the file could not be saved to the cache")
+                            : ghWhy ?? L10n.T("no published file matches the host's build");
                         Fail(e, reason, $"{e.Mod.Name ?? e.Mod.File} {e.Mod.Version}");
                     }
                     continue;
@@ -310,7 +311,7 @@ namespace SideHustle.Sync
                 // would silently vanish from the profile inputs while the checklist (which lists manual/dropped rows)
                 // never shows it. Demote it to what it actually is - a mod the player has to fetch by hand.
                 if (source.Length <= 3 || !TsIndex.SplitDependency(source.Substring(3), out var fullName, out var version))
-                { Fail(e, "no usable download link", e.Mod.Name ?? e.Mod.File); continue; }
+                { Fail(e, L10n.T("no usable download link"), e.Mod.Name ?? e.Mod.File); continue; }
 
                 string tsWhy = null;
                 string dir = await ThunderstoreClient.EnsurePackageAsync(ProfileEngine.GameRoot, index, fullName, version,
@@ -318,7 +319,7 @@ namespace SideHustle.Sync
                 ct.ThrowIfCancellationRequested();   // EnsurePackageAsync reports a cancellation as a plain null
                 if (dir == null)
                 {
-                    Fail(e, tsWhy ?? "Thunderstore would not hand it over", $"{fullName} {version}");
+                    Fail(e, tsWhy ?? L10n.T("Thunderstore would not hand it over"), $"{fullName} {version}");
                     continue;
                 }
                 string src = PackageCache.FindExtractedFile(dir, e.Mod.File);
@@ -362,8 +363,8 @@ namespace SideHustle.Sync
                 {
                     // The package has no file by that name: a different package, not a different build.
                     Core.Log?.Warning($"[sync] '{e.Mod.File}': {fullName} {version} has no file named '{e.Mod.File}'; skipping.");
-                    progress?.Report(SyncProgressEvent.Failed(key, $"{fullName} {version} has no {e.Mod.File}"));
-                    Downgrade(e, $"{fullName} {version} does not contain {e.Mod.File}");
+                    progress?.Report(SyncProgressEvent.Failed(key, L10n.T("{0} {1} has no {2}", fullName, version, e.Mod.File)));
+                    Downgrade(e, L10n.T("{0} {1} does not contain {2}", fullName, version, e.Mod.File));
                     allOk = false;
                 }
                 else
@@ -373,8 +374,8 @@ namespace SideHustle.Sync
                     // "host runs their own build with a released version number" case, so SAY that - otherwise the
                     // player is told "Thunderstore" on the consent screen and then handed a manual checklist.
                     Core.Log?.Warning($"[sync] '{e.Mod.File}': downloaded {fullName} {version} does not match the host's hash; skipping.");
-                    progress?.Report(SyncProgressEvent.Failed(key, $"host's build differs from Thunderstore {version}"));
-                    Downgrade(e, $"Host's build differs from Thunderstore {version}");
+                    progress?.Report(SyncProgressEvent.Failed(key, L10n.T("host's build differs from Thunderstore {0}", version)));
+                    Downgrade(e, L10n.T("Host's build differs from Thunderstore {0}", version));
                     allOk = false;
                 }
             }

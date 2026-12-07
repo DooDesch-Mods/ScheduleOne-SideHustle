@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Linq;
 using Il2CppSteamworks;
@@ -288,8 +289,7 @@ namespace SideHustle.Phone
             // arm, nothing was advertised that the gate does not back up.
             if (!SyncCoordinator.SetEnforce(enforce, mhash))
             {
-                Core.Log?.Warning("[lobby] this session has no mod list to check joiners against - "
-                                  + "the requirement stays off.");
+                Core.Log?.Warning("[lobby] this session has no mod list to check joiners against - the requirement stays off.");
                 return false;
             }
 
