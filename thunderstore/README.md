@@ -7,6 +7,8 @@
 > - **Sideload:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2360) · [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Sideload/releases/latest)
 > - **WhatsDab:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2361) · [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-WhatsDab/releases/latest)
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2232) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-SideHustle/releases/latest).
+
 > **One hub for every gamemode.** Side Hustle opens a hub beside the main menu that lists every installed
 > gamemode mod and launches it straight from the menu - no savegame required. It is the shared hub that
 > gamemode mods plug into.
